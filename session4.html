@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4 · Heuristic Design &amp; Hill Climbing · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session4">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 4</div>
+    <h1>Designing Heuristics &amp; Local Search</h1>
+    <div class="session-meta">
+      <span class="pill">CS#4</span><span class="pill orange">Module 2/3</span>
+      <span class="dim">Effective branching factor · relaxed problems · pattern DBs · landmarks · learning · hill climbing</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#why">Why heuristics</a>
+      <a href="#good">What makes a good heuristic</a>
+      <a href="#ebf">Effective branching factor</a>
+      <a href="#relaxed">Relaxed problems</a>
+      <a href="#pdb">Pattern DBs &amp; landmarks</a>
+      <a href="#learn">Learning heuristics</a>
+      <a href="#puzzle">8-puzzle &amp; N-Queen heuristics</a>
+      <a href="#local">Local search</a>
+      <a href="#hill">Hill climbing</a>
+      <a href="#viz">Try it: hill climbing</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">A* is only as good as its heuristic. This session is the engineering of heuristics — how to <em>generate</em> admissible ones (relaxed problems, pattern databases, landmarks, learning) and how to measure them — and then pivots to <strong>local search</strong>, where the path is irrelevant and only the final state matters.</p>
+
+      <section id="why">
+        <h2>Why heuristics at all?</h2>
+        <p>State spaces explode: the 15-puzzle has ≈ 1.3 trillion states. Blind BFS/DFS is like "navigating a maze blindfolded". A heuristic is a <strong>rule of thumb</strong> (Greek <em>heuriskein</em>, "to discover") that prioritises promising paths — a compass instead of wandering.</p>
+        <div class="formula">Pruning payoff: a <strong>perfect</strong> heuristic makes search O(d); a <strong>zero</strong> heuristic gives O(b<sup>d</sup>). "The better the heuristic, the less time."</div>
+      </section>
+
+      <section id="good">
+        <h2>What makes a good heuristic?</h2>
+        <div class="grid cols-2">
+          <div class="card"><strong>Admissible</strong> — never overestimates true cost.</div>
+          <div class="card"><strong>Consistent</strong> — satisfies the triangle inequality across neighbours.</div>
+          <div class="card"><strong>Informative</strong> — close to the true cost \(h^*\) (dominates weaker ones).</div>
+          <div class="card"><strong>Fast</strong> — cheap to compute (a heuristic that costs as much as the search is useless).</div>
+        </div>
+        <div class="formula">If \(h_2(n) \ge h_1(n)\) and both admissible, \(h_2\) <strong>dominates</strong> \(h_1\) → fewer node expansions. Combine heuristics by taking the <strong>max</strong>: \(h(n)=\max(h_1,h_2,\dots)\) (still admissible).</div>
+      </section>
+
+      <section id="ebf">
+        <h2>Effective branching factor \(b^*\)</h2>
+        <p>A way to <em>measure</em> heuristic quality empirically. If a search generates \(N\) nodes and finds the solution at depth \(d\), then \(b^*\) is the branching factor a <em>uniform</em> tree of depth \(d\) with \(N+1\) nodes would have:</p>
+        <div class="formula">\( N + 1 = 1 + b^{*} + (b^{*})^{2} + \dots + (b^{*})^{d} \)</div>
+        <p>A good heuristic has \(b^*\) close to 1. (Advanced memory-bounded variants: <strong>IDA*</strong> — iterative-deepening A*; <strong>SMA*</strong> — drops worst nodes when memory is full.)</p>
+      </section>
+
+      <section id="relaxed">
+        <h2>Generating admissible heuristics from relaxed problems</h2>
+        <div class="box def"><div class="box-title">Key idea</div>A <strong>relaxed problem</strong> removes one or more constraints. Its optimal solution cost is a <strong>lower bound</strong> on the original cost → automatically an <strong>admissible</strong> heuristic.</div>
+        <p>For the 8-puzzle (a tile can move to an adjacent blank cell):</p>
+        <ul>
+          <li>Relax "must move to adjacent blank" → a tile can teleport anywhere ⟹ heuristic = <strong>number of misplaced tiles</strong> (\(h_1\)).</li>
+          <li>Relax "can't pass through other tiles" → ⟹ heuristic = <strong>sum of Manhattan distances</strong> (\(h_2\)). \(h_2\) dominates \(h_1\).</li>
+        </ul>
+      </section>
+
+      <section id="pdb">
+        <h2>Pattern databases &amp; landmarks</h2>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">Pattern databases</h3>Solve a <em>sub-problem</em> (e.g. just tiles 1–4, ignoring the rest), pre-compute and store the exact cost of <strong>every</strong> configuration in a table. During search, look up the cost — an admissible heuristic. Take the max over several disjoint pattern DBs.</div>
+          <div class="card"><h3 style="margin-top:0">Landmarks</h3>Pick a few "landmark" nodes (major cities/interchanges) and pre-compute shortest distances to them. \(h(n)\) = distance via the nearest landmark. More informed than simple relaxations on huge graphs.</div>
+        </div>
+      </section>
+
+      <section id="learn">
+        <h2>Learning heuristics from experience</h2>
+        <ul>
+          <li><strong>Metalevel learning</strong> — the agent "thinks about its own thinking", learning to avoid dead ends from past searches.</li>
+          <li><strong>Feature learning</strong> — solve thousands of instances, find features (e.g. # out-of-place tiles) that predict cost, and fit a formula.</li>
+          <li><strong>Neural heuristics</strong> — train a network \(h(s,\theta)\) to predict cost-to-go from the raw state, then plug it into A* / Greedy. (The CS4 reference paper uses CNN/CoAt blocks on grid domains: Sokoban, Maze-with-teleports, Sliding-tile.)</li>
+        </ul>
+        <div class="box warning"><div class="box-title">Caveat</div>Learned heuristics are usually <strong>not guaranteed admissible</strong> — so optimality can be lost, but they're often far more informative and faster in practice.</div>
+      </section>
+
+      <section id="puzzle">
+        <h2>Heuristics for N-Queens &amp; N-Tile</h2>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">N-Queens (one queen per row, build row by row)</h3>
+            <ul><li>\(H_1\): number of <strong>non-conflicting</strong> pairs of queens (maximise)</li>
+            <li>\(H_2\): number of <strong>conflicting</strong> pairs (minimise)</li>
+            <li>\(H_3\): number of <strong>safe</strong> queens (maximise)</li></ul>
+            State space size = \(n!\) (relaxed: place in any non-occupied row).</div>
+          <div class="card"><h3 style="margin-top:0">N-Tile / sliding puzzle</h3>
+            <ul><li>\(H_1\): Manhattan distance of the <strong>empty</strong> tile</li>
+            <li>\(H_2\): Manhattan distance of <strong>all labelled</strong> tiles (the strong one)</li>
+            <li>\(H_3\): number of <strong>misplaced</strong> tiles</li></ul>
+            State space size = \(9!\) for the 8-puzzle (only half reachable).</div>
+        </div>
+      </section>
+
+      <section id="local">
+        <h2>Local search &amp; optimisation</h2>
+        <p>So far the <em>path</em> to the goal was the solution. In <strong>local search</strong>, a complete <em>state</em> is the solution and the path is irrelevant (e.g. 8-queens — we only want a valid final board).</p>
+        <ul>
+          <li>Keep a <strong>single current state</strong>, move only to neighbours, ignore paths.</li>
+          <li>Uses very little memory; works in huge or continuous spaces.</li>
+          <li>An <strong>objective / fitness function</strong> scores each state; goal = max (or min).</li>
+        </ul>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><th>Single-instance based</th><th>Population based</th></tr>
+          <tr><td>Hill Climbing · Simulated Annealing · Local Beam Search · Tabu Search</td><td>Genetic Algorithm · Ant Colony Optimization · Particle Swarm</td></tr>
+        </table></div>
+      </section>
+
+      <section id="hill">
+        <h2>Hill climbing &amp; variants</h2>
+        <ol>
+          <li><strong>Steepest-ascent:</strong> evaluate all neighbours, move to the best. Stop when no neighbour improves.</li>
+          <li><strong>Random restart:</strong> when stuck, restart from a random state; repeat up to \(k\) times. <em>Guaranteed</em> to find the global optimum given infinite restarts.</li>
+          <li><strong>Stochastic hill climbing:</strong> pick a neighbour with probability proportional to its fitness — not always the steepest.</li>
+        </ol>
+        <div class="box warning"><div class="box-title">The three pitfalls</div><strong>Local maxima</strong> (a peak that isn't the highest), <strong>plateaus</strong> (flat regions with no gradient), and <strong>ridges</strong> (hard to climb with axis-aligned moves). Termination: no better successor, OR global optimum reached, OR restart budget \(k\) exhausted.</div>
+      </section>
+
+      <section id="viz">
+        <h2>Try it — hill climbing on 4-Queens</h2>
+        <p>Fitness \(h\) = number of attacking pairs (we <em>minimise</em>). Click "Climb" to move one queen to the best-improving row. Watch it get <strong>stuck in a local optimum</strong> — then use a random restart to escape.</p>
+        <div data-viz="nqueens"></div>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> 8-puzzle: compute h₁ and h₂ for the start state <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>For the CS4 start configuration:</p>
+            <p><strong>\(h_1\) = misplaced tiles.</strong> All 8 numbered tiles are out of their goal position ⟹ <strong>\(h_1 = 8\)</strong>.</p>
+            <p><strong>\(h_2\) = sum of Manhattan distances</strong> of each tile from its goal cell:</p>
+            <div class="formula">\(h_2 = 3+1+2+2+2+3+3+2 = \mathbf{18}\)</div>
+            <p>Since \(18 \ge 8\) and both are admissible, \(h_2\) <strong>dominates</strong> \(h_1\) — A* with \(h_2\) expands fewer nodes.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Effective branching factor <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Suppose A* generates \(N = 12\) nodes and finds the goal at depth \(d = 2\). Solve for \(b^*\):</p>
+            <div class="formula">\(N+1 = 1 + b^{*} + (b^{*})^{2} \;\Rightarrow\; 13 = 1 + b^{*} + (b^{*})^{2}\)</div>
+            <p>\((b^*)^2 + b^* - 12 = 0 \Rightarrow b^* = \dfrac{-1+\sqrt{1+48}}{2} = \dfrac{-1+7}{2} = \mathbf{3}\). A value near 1 would indicate a sharper heuristic.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> Stochastic hill climbing — selecting a successor <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Instead of always taking the steepest neighbour, choose probabilistically by fitness. Example successor fitnesses 4, 2, 2, 3 give a frequency table and selection probabilities \(\propto\) fitness:</p>
+            <div class="tbl-wrap"><table class="compact center-cells">
+              <tr><th>Successor</th><th>Fitness f</th><th>Probability = f / Σf</th></tr>
+              <tr><td>A</td><td>4</td><td>4/11 ≈ 0.36</td></tr>
+              <tr><td>B</td><td>2</td><td>2/11 ≈ 0.18</td></tr>
+              <tr><td>C</td><td>2</td><td>2/11 ≈ 0.18</td></tr>
+              <tr><td>D</td><td>3</td><td>3/11 ≈ 0.27</td></tr>
+            </table></div>
+            <p>Higher-fitness states are more likely to be chosen, but weaker ones can still be picked — this randomness helps escape local optima.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Exercise</span> Relaxed problems for the warehouse-robot heuristic <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Robot must collect packages (C, F, G) and reach exit X; some doors need keys.</p>
+            <ul>
+              <li><strong>Relaxation 1</strong> (ignore locked doors): removes the key constraint — gives a moderately strong, admissible heuristic.</li>
+              <li><strong>Relaxation 2</strong> (distance to exit only): ignores packages — the <strong>weakest</strong> heuristic (lower bound is loose).</li>
+              <li><strong>Relaxation 3</strong> (collect package instantly in same component): stronger.</li>
+              <li><strong>Relaxation 4</strong> (min cost to connect all package locations + exit, ignoring current position): the <strong>strongest</strong> (closest to true cost).</li>
+            </ul>
+            <p>Each relaxed cost is admissible because removing constraints can only make the problem <em>easier</em>, so its optimal cost ≤ the true cost.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> For the 8-puzzle, which is true?</div>
+            <button class="opt">Misplaced tiles dominates Manhattan distance <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Manhattan distance dominates misplaced tiles <span class="mark"></span></button>
+            <button class="opt">They are always equal <span class="mark"></span></button>
+            <button class="opt">Manhattan distance is inadmissible <span class="mark"></span></button>
+            <div class="explain">Manhattan (h₂) ≥ misplaced (h₁) for every state and both are admissible, so h₂ dominates.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Why does a relaxed-problem solution give an admissible heuristic?</div>
+            <button class="opt">It overestimates the cost <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Removing constraints can only lower the optimal cost, giving a lower bound <span class="mark"></span></button>
+            <button class="opt">It is computed by a neural network <span class="mark"></span></button>
+            <button class="opt">It uses Manhattan distance <span class="mark"></span></button>
+            <div class="explain">A relaxed problem is easier, so its optimal cost ≤ true cost = a valid lower bound = admissible.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> Hill climbing gets stuck because of all EXCEPT:</div>
+            <button class="opt">Local maxima <span class="mark"></span></button>
+            <button class="opt">Plateaus <span class="mark"></span></button>
+            <button class="opt">Ridges <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Having too much memory <span class="mark"></span></button>
+            <div class="explain">Hill climbing uses almost no memory; its problems are local maxima, plateaus and ridges.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Two admissible heuristics h₁, h₂ — how do you combine them and stay admissible?</div>
+            <button class="opt">h = h₁ + h₂ <span class="mark"></span></button>
+            <button class="opt">h = average(h₁, h₂) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">h = max(h₁, h₂) <span class="mark"></span></button>
+            <button class="opt">h = min(h₁, h₂) <span class="mark"></span></button>
+            <div class="explain">The max of admissible heuristics is admissible and dominates each — taking the sum could overestimate.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

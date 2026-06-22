@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S6 · ACO &amp; Neural Architecture Search · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session6">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 6</div>
+    <h1>Ant Colony Optimization &amp; Neural Architecture Search</h1>
+    <div class="session-meta">
+      <span class="pill">CS#6</span><span class="pill orange">Module 3</span>
+      <span class="dim">ACO on TSP (numerical) · NAS · NEAT → DeepNEAT → CoDeepNEAT</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#aco">ACO algorithm</a>
+      <a href="#tsp">ACO on TSP (numerical)</a>
+      <a href="#nas">Neural Architecture Search</a>
+      <a href="#neat">NEAT → DeepNEAT</a>
+      <a href="#codeepneat">CoDeepNEAT</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Two nature-inspired methods. <strong>Ant Colony Optimization</strong> finds short routes via simulated pheromone trails (a guaranteed numerical on the exam). <strong>Neural Architecture Search</strong> uses evolution (the NEAT family) to <em>design neural networks automatically</em> instead of by hand.</p>
+
+      <section id="aco">
+        <h2>The ACO algorithm</h2>
+        <p>Procedure: place ants → each ant builds a tour using the transition probability → update pheromone (evaporate + deposit) → repeat for a fixed number of iterations.</p>
+        <div class="formula"><strong>Heuristic desirability:</strong> \( \eta_{ij} = \dfrac{1}{\text{cost}(i,j)} \) (shorter edges are more desirable).</div>
+        <div class="formula"><strong>Transition probability</strong> from i to next unvisited j:
+          \[ P_{ij} = \frac{\tau_{ij}^{\alpha}\;\eta_{ij}^{\beta}}{\displaystyle\sum_{h \notin visit_k}\tau_{ih}^{\alpha}\;\eta_{ih}^{\beta}} \]
+        </div>
+        <div class="formula"><strong>Pheromone update:</strong> \( \tau_{ij}^{new} = (1-\rho)\,\tau_{ij}^{old} + \Delta\tau_{ij}, \qquad \Delta\tau_{ij} = \begin{cases}\dfrac{Q}{f_k} & \text{ant }k\text{ used }(i,j)\\[4pt] 0 & \text{otherwise}\end{cases}\)</div>
+        <ul>
+          <li><strong>Evaporation</strong> \((1-\rho)\) prevents unlimited build-up — drives <em>exploration</em>.</li>
+          <li><strong>Deposit</strong> \(\Delta\tau\) reinforces edges on good (short) tours — drives <em>exploitation</em>. \(f_k\) is the route cost of ant k, so shorter tours deposit more.</li>
+          <li><strong>α vs β</strong> trade off "follow the crowd" (pheromone) against "take the short edge" (cost).</li>
+        </ul>
+      </section>
+
+      <section id="tsp">
+        <h2>In-class numerical — ACO on a 5-city TSP</h2>
+        <p>5 cities, ant starts at city 4. Parameters \(\alpha=0.5,\ \beta=0.75,\ \rho=0.1,\ Q=100\).</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>cost d</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+          <tr><th>1</th><td>0</td><td>65</td><td>52</td><td>69</td><td>72</td></tr>
+          <tr><th>2</th><td>65</td><td>0</td><td>39</td><td>28</td><td>43</td></tr>
+          <tr><th>3</th><td>52</td><td>39</td><td>0</td><td>72</td><td>62</td></tr>
+          <tr><th>4</th><td>69</td><td>28</td><td>72</td><td>0</td><td>49</td></tr>
+          <tr><th>5</th><td>72</td><td>43</td><td>62</td><td>49</td><td>0</td></tr>
+        </table></div>
+        <p class="dim">Pheromone (symmetric): τ₁₂=.54, τ₁₃=.53, τ₁₄=.35, τ₁₅=.24, τ₂₃=.53, τ₂₄=.39, τ₂₅=.18, τ₃₄=.32, τ₃₅=.9, τ₄₅=.68.</p>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Step 1</span> First transition probability from city 4 <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Unvisited = {1,2,3,5}. Compute \(\tau^{0.5}\eta^{0.75}\) for each (η = 1/d):</p>
+            <div class="tbl-wrap"><table class="compact center-cells">
+              <tr><th>Edge</th><th>τ</th><th>η = 1/d</th><th>τ<sup>α</sup>·η<sup>β</sup></th><th>P<sub>4j</sub></th></tr>
+              <tr><td>4→1</td><td>0.35</td><td>1/69 = 0.0145</td><td>0.0247</td><td>0.1724</td></tr>
+              <tr><td>4→2</td><td>0.39</td><td>1/28 = 0.0357</td><td>0.0513</td><td><b>0.3577 (max)</b></td></tr>
+              <tr><td>4→3</td><td>0.32</td><td>1/72 = 0.0139</td><td>0.0229</td><td>0.1596</td></tr>
+              <tr><td>4→5</td><td>0.68</td><td>1/49 = 0.0204</td><td>0.0445</td><td>0.3104</td></tr>
+            </table></div>
+            <p>Sum of numerators ≈ 0.1434. \(P_{42} = 0.0513/0.1434 = \mathbf{0.3577}\) is the maximum, so the ant moves <strong>4 → 2</strong>. Then deposit \(\Delta\tau_{42}=Q/f_k\) and evaporate.</p>
+            <p>Continuing the same rule each step yields the tour <strong>4 → 2 → 3 → 5 → 1 → 4</strong>. (Full pheromone-update tables are worked in the <a href="paper-jun2025.html">Jun 2025</a> and <a href="paper-jul2025.html">Jul 2025</a> solved papers.)</p>
+          </div>
+        </div>
+        <div class="box exam"><div class="box-title">Exam method (ACO Q ≈ 8 marks)</div>(1) Write the <strong>transition-probability formula</strong> (worth marks on its own). (2) Build the τ<sup>α</sup>η<sup>β</sup> table, normalise to get probabilities, pick the max. (3) Do the <strong>pheromone update</strong> table: column for \((1-\rho)\tau\), column for \(\Delta\tau = Q/f_k\), then \((1-\rho)\tau+\Delta\tau\). (4) Report the final tour and its distance.</div>
+      </section>
+
+      <section id="nas">
+        <h2>Neural Architecture Search (NAS)</h2>
+        <p>Designing deep networks by hand is a huge trial-and-error search over layers and hyper-parameters. NAS automates it. The <strong>neuroevolution</strong> approach uses genetic algorithms to evolve networks:</p>
+        <ol class="steps">
+          <li>Create a population of networks.</li>
+          <li>Train each; measure performance = <strong>fitness</strong> (e.g. validation accuracy).</li>
+          <li>Select the best.</li>
+          <li>Generate new networks via mutation &amp; crossover.</li>
+          <li>Repeat each generation.</li>
+        </ol>
+        <div class="box def"><div class="box-title">Bilevel optimisation</div>Architecture (the "DNA"/topology) is found by <strong>evolution</strong>; the weights within a fixed architecture are learned by <strong>gradient descent</strong>. Evolution explores structure; learning optimises within it.</div>
+      </section>
+
+      <section id="neat">
+        <h2>NEAT → DeepNEAT</h2>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">NEAT</h3>NeuroEvolution of Augmenting Topologies. Network = graph; <strong>nodes = neurons</strong>, edges = connections. Starts minimal, gradually adds nodes/connections. Each new gene gets a unique <strong>innovation number</strong> so genes align correctly during crossover. Similar nets are grouped into <strong>species</strong> to protect diversity. <em>Limit:</em> only good for small nets, not deep layered ones.</div>
+          <div class="card"><h3 style="margin-top:0">DeepNEAT</h3>Extends NEAT so each <strong>node = a whole layer</strong> (Conv/Dense/LSTM with hyper-parameters like filters, kernel size, activation). Edges = data flow (no weights). <em>Problem:</em> the nets it evolves are random &amp; unstructured — unlike ResNet/GoogLeNet which reuse well-organised blocks.</div>
+        </div>
+      </section>
+
+      <section id="codeepneat">
+        <h2>CoDeepNEAT</h2>
+        <p>Fixes DeepNEAT by <strong>co-evolving two populations</strong>:</p>
+        <div class="grid cols-2">
+          <div class="card"><strong>Blueprints</strong> (macro-architecture) — a graph whose nodes point to a <em>module species</em> (placeholders), defining overall structure &amp; data flow.</div>
+          <div class="card"><strong>Modules</strong> (micro-architecture) — small reusable sub-networks (e.g. Conv→ReLU→Pool) with their own layers &amp; hyper-parameters, evolved in subpopulations.</div>
+        </div>
+        <p><strong>Phenotype construction:</strong> pick a blueprint → replace each node with a chosen module from its species → connect per the blueprint → a full deep network you can train. <strong>Shared fitness:</strong> the assembled network's score is credited back to both the blueprint and every module it used, so good building blocks spread.</p>
+        <div class="box intuition"><div class="box-title">Why it's better</div>Like real architectures (ResNet), it <strong>reuses modular blocks</strong> instead of building everything from scratch — giving structured, scalable, efficient networks. Used for image classification, captioning, speech, medical imaging.</div>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> CoDeepNEAT — one iteration (image captioning) <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Modules: M1 = CNN feature extractor, M2 = LSTM, M3 = Dense+Softmax. Networks scored by BLEU.</p>
+            <p><strong>Fitness evaluation:</strong> N1 = 0.71, N2 = 0.88, N3 = 0.64 → best is N2.</p>
+            <p><strong>Fitness-proportionate (roulette) selection:</strong> total = 0.71+0.88+0.64 = 2.23</p>
+            <div class="formula">P(N1)=0.71/2.23 = 0.318 · P(N2)=0.88/2.23 = <b>0.394</b> · P(N3)=0.64/2.23 = 0.287</div>
+            <p>N2 and N1 are chosen as parents.</p>
+            <p><strong>Crossover</strong> (one-point after first module): Parent1 = CNN→LSTM→Dense, Parent2 = CNN→CNN→Dense ⟹ Child1 = CNN→CNN→Dense, Child2 = CNN→LSTM→Dense.</p>
+            <p><strong>Mutation:</strong> Child1 → CNN(3×3)→CNN(5×5)→Dense (captures larger patterns); Child2 → CNN→LSTM(256)→Dense (better sequence learning). These offspring join the next generation.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Exercise</span> "A CoDeepNEAT net only reaches 60% after 50 generations — improve it" <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Concrete, justified suggestions (vague answers get no marks):</p>
+            <ul>
+              <li><strong>Richer module pool</strong> — add residual/skip connections &amp; batch-norm modules so deeper nets train without vanishing gradients.</li>
+              <li><strong>Train longer per evaluation</strong> — 5–10 epochs may under-train candidates, making fitness noisy; increase epochs or use early-stopping.</li>
+              <li><strong>Increase population/diversity &amp; mutation rate</strong> — escape a converged local optimum in architecture space.</li>
+              <li><strong>Better data</strong> — augmentation &amp; more labelled images; the bottleneck may be data, not architecture.</li>
+              <li><strong>Tune the fitness metric</strong> — use validation accuracy with regularisation to avoid overfitting that looks like low generalisation.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> In ACO, η<sub>ij</sub> is defined as:</div>
+            <button class="opt">cost(i,j) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">1 / cost(i,j) <span class="mark"></span></button>
+            <button class="opt">pheromone on (i,j) <span class="mark"></span></button>
+            <button class="opt">the evaporation rate <span class="mark"></span></button>
+            <div class="explain">η is the desirability = inverse of edge cost, so shorter edges look more attractive. τ is the pheromone.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Pheromone evaporation (1−ρ) mainly supports:</div>
+            <button class="opt">Exploitation only <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Exploration (forgetting old trails) <span class="mark"></span></button>
+            <button class="opt">Faster convergence guarantees <span class="mark"></span></button>
+            <button class="opt">Computing η <span class="mark"></span></button>
+            <div class="explain">Evaporation stops pheromone building up forever, keeping the colony exploring; deposit drives exploitation.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> In CoDeepNEAT, a blueprint node points to:</div>
+            <button class="opt">A single neuron <span class="mark"></span></button>
+            <button class="opt">A weight value <span class="mark"></span></button>
+            <button class="opt" data-correct="1">A module species (a reusable sub-network placeholder) <span class="mark"></span></button>
+            <button class="opt">The output label <span class="mark"></span></button>
+            <div class="explain">Blueprints define macro-structure; each node references a module species, filled in during phenotype construction.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> In NEAT, innovation numbers are used to:</div>
+            <button class="opt">Measure fitness <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Align matching genes during crossover <span class="mark"></span></button>
+            <button class="opt">Set the learning rate <span class="mark"></span></button>
+            <button class="opt">Count layers <span class="mark"></span></button>
+            <div class="explain">Each structural mutation gets a unique innovation number so corresponding genes line up correctly when two networks recombine.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

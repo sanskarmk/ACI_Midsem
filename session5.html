@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S5 · Local Search, Genetic Algorithms &amp; ACO · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session5">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 5</div>
+    <h1>Local Search, Genetic Algorithms &amp; ACO intro</h1>
+    <div class="session-meta">
+      <span class="pill">CS#5</span><span class="pill orange">Module 3</span>
+      <span class="dim">Beam search · Genetic Algorithms · online vs offline · Ant Colony Optimization</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#beam">Local &amp; stochastic beam</a>
+      <a href="#ga">Genetic Algorithms</a>
+      <a href="#ga-steps">GA on 8-Queens</a>
+      <a href="#online">Online vs offline search</a>
+      <a href="#aco">Ant Colony Optimization</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Population-based optimisation: instead of one current state, keep many. <strong>Beam search</strong> tracks \(k\) states; <strong>Genetic Algorithms</strong> evolve a population with selection, crossover and mutation; <strong>Ant Colony Optimization</strong> uses simulated pheromone trails. We also distinguish planning <em>offline</em> from acting <em>online</em>.</p>
+
+      <section id="beam">
+        <h2>Local beam &amp; stochastic beam search</h2>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">Local beam search</h3>
+            <ol><li>Start with <strong>k</strong> random states.</li><li>Generate all successors of all k.</li><li>Keep the best k overall.</li><li>Repeat until goal.</li></ol>
+            <p class="dim">Note: not the same as k parallel hill-climbs — useful information passes between the k threads (good states attract resources).</p></div>
+          <div class="card"><h3 style="margin-top:0">Stochastic beam search</h3>
+            Choose the k successors <strong>probabilistically</strong> (∝ fitness) rather than strictly the top k. This maintains diversity and helps avoid everyone collapsing onto one local optimum — analogous to natural selection.</div>
+        </div>
+      </section>
+
+      <section id="ga">
+        <h2>Genetic Algorithms (GA)</h2>
+        <p>A global search heuristic inspired by evolution. Start from a random population; each generation evaluates fitness, selects parents, recombines (crossover) and mutates. <strong>No convergence guarantee.</strong></p>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><th>GA term</th><th>Biology</th><th>Algorithm meaning</th></tr>
+          <tr><td>Population</td><td>group of individuals</td><td>set of candidate states</td></tr>
+          <tr><td>Individual</td><td>an organism</td><td>one candidate solution (a chromosome/string)</td></tr>
+          <tr><td>Fitness</td><td>health / survival</td><td>objective value being optimised</td></tr>
+          <tr><td>Selection</td><td>survival of the fittest</td><td>pick fitter states to reproduce (roulette / tournament / rank)</td></tr>
+          <tr><td>Crossover</td><td>mating</td><td>interchange substrings of two parents</td></tr>
+          <tr><td>Mutation</td><td>DNA variation</td><td>randomly alter a gene (keeps diversity)</td></tr>
+        </table></div>
+        <div class="box exam"><div class="box-title">Special cases (a classic short question)</div>
+          • Local beam search with <strong>k = 1</strong> → <strong>(steepest-ascent) hill climbing</strong>.<br>
+          • Simulated annealing with <strong>T = ∞</strong> always → <strong>random walk</strong> (every move accepted).<br>
+          • Genetic algorithm with <strong>population N = 1</strong> → essentially <strong>(stochastic) hill climbing</strong> via mutation only.</div>
+      </section>
+
+      <section id="ga-steps">
+        <h2>GA on the 8-Queens problem</h2>
+        <p>Represent a board as a string of column→row values; fitness = number of <strong>non-attacking</strong> pairs (maximise; for 4 queens the max is \(\binom{4}{2}=6\)).</p>
+        <ol class="steps">
+          <li><strong>Represent individuals</strong> — e.g. <code>1 4 2 2</code> (queen of column i in row value).</li>
+          <li><strong>Initial population</strong> — pick k random states (k = 4).</li>
+          <li><strong>Fitness</strong> — count non-attacking pairs; stop if any reaches the threshold (6).</li>
+          <li><strong>Selection</strong> — roulette wheel: slice a wheel by fitness %, spin to pick parents.</li>
+          <li><strong>Crossover</strong> — pick a split point and swap tails of two parents.</li>
+          <li><strong>Mutation</strong> — randomly change one gene for diversity.</li>
+          <li><strong>Repeat</strong> from step 3 until threshold/limit reached.</li>
+        </ol>
+        <div class="box intuition"><div class="box-title">Where GA shines</div>Creative / exploratory / planning problems with rugged landscapes where gradient methods (hill climbing) get stuck. The randomness of crossover + mutation lets it jump across valleys.</div>
+      </section>
+
+      <section id="online">
+        <h2>Online vs offline search</h2>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">Offline</h3>The agent has a <strong>complete model</strong> first, computes a full plan, then executes. Examples: BFS, UCS, A*, hill climbing, local beam. (A GPS that knows the whole map.)</div>
+          <div class="card"><h3 style="margin-top:0">Online</h3>The agent <strong>interleaves planning and acting</strong>: it acts, observes, updates knowledge, repeats. Needed when the environment is unknown / dynamic / too large to model. (A robot exploring an unfamiliar building.)</div>
+        </div>
+      </section>
+
+      <section id="aco">
+        <h2>Ant Colony Optimization — the idea</h2>
+        <p>Real ants find short paths by depositing <strong>pheromone</strong>; shorter paths get reinforced faster and attract more ants. ACO simulates this. (Full numerical worked in <a href="session6.html">Session 6</a>.)</p>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><th>Symbol</th><th>Meaning</th></tr>
+          <tr><td>\(\tau_{ij}\)</td><td>pheromone on edge (i,j)</td></tr>
+          <tr><td>\(\eta_{ij}\)</td><td>desirability = 1/cost of (i,j)</td></tr>
+          <tr><td>\(\alpha, \beta\)</td><td>importance of pheromone vs cost</td></tr>
+          <tr><td>\(\rho\)</td><td>evaporation rate (0&lt;ρ&lt;1)</td></tr>
+          <tr><td>Q</td><td>pheromone deposit constant</td></tr>
+        </table></div>
+        <div class="formula">Transition probability: \( P_{ij} = \dfrac{\tau_{ij}^{\alpha}\,\eta_{ij}^{\beta}}{\sum_{h \notin visited}\tau_{ih}^{\alpha}\,\eta_{ih}^{\beta}} \)</div>
+        <div class="formula">Pheromone update: \( \tau_{ij}^{new} = (1-\rho)\,\tau_{ij}^{old} + \Delta\tau_{ij}, \qquad \Delta\tau_{ij}=\dfrac{Q}{f_k}\) if ant k used edge (i,j), else 0.</div>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Exercise 1</span> Local beam search, k = 3 <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Current states S1=12, S2=15, S3=10. Successors: A=16, B=11, C=14, D=18, E=13, F=17. Goal: maximise.</p>
+            <p>Beam search pools <em>all successors</em> and keeps the best k = 3. Sorted: D(18), F(17), A(16), C(14), E(13), B(11).</p>
+            <div class="box intuition"><div class="box-title">Answer</div>Next beam = <strong>{D = 18, F = 17, A = 16}</strong>. (Current states are discarded; only successors carry forward.)</div>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Exercise 2</span> Single-point crossover &amp; selection <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Parent 1 = [1,2,3,4,5,6,7,8], Parent 2 = [8,7,6,5,4,3,2,1]. Single-point crossover <strong>after position 4</strong>: keep first 4 from one parent, take the rest from the other.</p>
+            <div class="formula">Child 1 = [1,2,3,4 | 4,3,2,1]  →  <strong>[1,2,3,4,4,3,2,1]</strong><br>Child 2 = [8,7,6,5 | 5,6,7,8]  →  <strong>[8,7,6,5,5,6,7,8]</strong></div>
+            <p><strong>Selection:</strong> fitnesses A=10, B=30, C=40, D=20. Highest chance of selection is <strong>C</strong> (fitness 40) — roulette-wheel probability = 40/(10+30+40+20) = 40/100 = <strong>0.40</strong>.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">In-class</span> One GA iteration on 4-Queens (roulette selection) <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Population (k=4) with fitness = non-attacking pairs, and roulette probabilities from the slides:</p>
+            <div class="tbl-wrap"><table class="compact center-cells">
+              <tr><th>State</th><th>1 4 2 2</th><th>2 1 3 4</th><th>1 4 3 2</th><th>2 1 4 1</th></tr>
+              <tr><td>Selection prob</td><td>0.31</td><td>0.31</td><td>0.15</td><td>0.23</td></tr>
+            </table></div>
+            <ol class="steps">
+              <li><strong>Select</strong> parents by spinning the roulette wheel (e.g. winners ⟨state4, state1⟩ and ⟨state1, state3⟩).</li>
+              <li><strong>Crossover</strong> each pair at a random point to produce successors, e.g. <code>2 4 2 2</code>, <code>1 1 4 1</code>, <code>1 4 3 2</code>, <code>1 4 2 2</code>.</li>
+              <li><strong>Mutate</strong> one gene per child for diversity, e.g. <code>2 4 1 2</code>, <code>1 3 4 1</code>, <code>1 4 2 2</code>, <code>1 4 2 3</code> — iteration 1 done.</li>
+              <li><strong>Re-evaluate:</strong> if any child reaches fitness 6 → stop; else recompute probabilities and repeat.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> Local beam search with k = 1 is equivalent to:</div>
+            <button class="opt" data-correct="1">Hill climbing <span class="mark"></span></button>
+            <button class="opt">BFS <span class="mark"></span></button>
+            <button class="opt">A* <span class="mark"></span></button>
+            <button class="opt">Random restart <span class="mark"></span></button>
+            <div class="explain">With one state and moving to the best neighbour, beam search reduces to (steepest-ascent) hill climbing.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> In roulette-wheel selection, an individual's selection probability is proportional to its:</div>
+            <button class="opt">String length <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Fitness <span class="mark"></span></button>
+            <button class="opt">Mutation rate <span class="mark"></span></button>
+            <button class="opt">Distance from parents <span class="mark"></span></button>
+            <div class="explain">The wheel is sliced by fitness percentage, so fitter individuals are more likely to be selected.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> The role of mutation in a GA is to:</div>
+            <button class="opt">Combine two parents <span class="mark"></span></button>
+            <button class="opt">Evaluate fitness <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Introduce diversity / explore new regions <span class="mark"></span></button>
+            <button class="opt">Guarantee convergence <span class="mark"></span></button>
+            <div class="explain">Mutation randomly alters genes, preventing premature convergence and letting the search escape local optima. GAs have no convergence guarantee.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> An agent exploring an unknown building, sensing and updating as it moves, is doing:</div>
+            <button class="opt">Offline search <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Online search <span class="mark"></span></button>
+            <button class="opt">A* search <span class="mark"></span></button>
+            <button class="opt">Beam search <span class="mark"></span></button>
+            <div class="explain">Online search interleaves planning and acting because the full model isn't known in advance.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

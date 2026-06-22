@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2 · Agents, Environments &amp; Problem Solving · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session2">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 2</div>
+    <h1>Agents, Environments &amp; Problem Solving</h1>
+    <div class="session-meta">
+      <span class="pill">CS#2</span><span class="pill orange">Module 1 → 2</span>
+      <span class="dim">Environment properties · agent types · problem formulation · state space · search dimensions</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#env">Environment properties</a>
+      <a href="#agenttypes">5 agent types</a>
+      <a href="#learning">Learning agents</a>
+      <a href="#psa">Problem-solving agent</a>
+      <a href="#formulate">Problem formulation</a>
+      <a href="#statespace">States, nodes &amp; frontier</a>
+      <a href="#dims">Evaluating a search</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">The kind of environment an agent faces <em>determines its design</em>. This session classifies environments along six axes, lays out the five agent architectures, and then makes the key move of the whole course: turning a goal into a <strong>search problem</strong> with five components.</p>
+
+      <section id="env">
+        <h2>Properties of environments</h2>
+        <div class="tbl-wrap"><table>
+          <tr><th>Dimension</th><th>Meaning</th><th>Examples</th></tr>
+          <tr><td><b>Fully vs partially observable</b></td><td>Do sensors give the complete state at each step?</td><td>Chess, tic-tac-toe (full) · Poker (partial)</td></tr>
+          <tr><td><b>Deterministic vs stochastic</b></td><td>Is the next state fixed by current state + action?</td><td>Calculator (det.) · weather, autonomous driving, poker (stoch.)</td></tr>
+          <tr><td><b>Episodic vs sequential</b></td><td>Are actions independent, or do current choices affect the future?</td><td>"Is there a cat in this image?", spam filter (episodic) · Pac-Man, portfolio bot (sequential)</td></tr>
+          <tr><td><b>Static vs dynamic</b></td><td>Can the environment change while the agent is thinking?</td><td>Crossword, Rubik's cube (static) · driving (dynamic) · <em>chess with a clock = semi-dynamic</em></td></tr>
+          <tr><td><b>Discrete vs continuous</b></td><td>Finite countable percepts/actions, or infinite?</td><td>Chess moves (discrete) · taxi speed/angle/position (continuous)</td></tr>
+          <tr><td><b>Single vs multi-agent</b></td><td>Other acting entities present? (cooperative / competitive / self-interested)</td><td>Maze solving (single) · chess (competitive multi)</td></tr>
+        </table></div>
+        <div class="box exam"><div class="box-title">Exam tip — the real world</div>"What is the real world like?" → <strong>partially observable, stochastic, sequential, dynamic, continuous, multi-agent.</strong> Memorise this; it's a recurring sub-question. Deep Blue ≈ static/semi-dynamic, deterministic, observable, discrete, sequential, multi-agent. A physical robot ≈ dynamic, stochastic, partially observable, continuous, sequential, multi-agent.</div>
+      </section>
+
+      <section id="agenttypes">
+        <h2>The five agent types</h2>
+        <p>A one-word memory hook for each:</p>
+        <div class="grid cols-2">
+          <div class="card"><span class="pill">reacts</span><h3 style="margin:.4em 0">Simple reflex</h3>Acts only on the <em>current</em> percept via condition–action rules. Fails when the world isn't fully observable.</div>
+          <div class="card"><span class="pill">remembers</span><h3 style="margin:.4em 0">Model-based reflex</h3>Keeps an internal <strong>state</strong> using a <em>transition model</em> (how the world evolves) + <em>sensor model</em> (how percepts map to state).</div>
+          <div class="card"><span class="pill">aims</span><h3 style="margin:.4em 0">Goal-based</h3>Considers future consequences and chooses actions that reach a <strong>goal</strong> (needs search/planning).</div>
+          <div class="card"><span class="pill">optimises</span><h3 style="margin:.4em 0">Utility-based</h3>When many goal states exist, picks the one maximising a <strong>utility</strong> function (happiness, not just "goal/not goal").</div>
+        </div>
+        <div class="card" style="margin-top:16px"><span class="pill green">improves</span> <strong>Learning agent</strong> — improves with experience; see below.</div>
+      </section>
+
+      <section id="learning">
+        <h2>Anatomy of a learning agent</h2>
+        <div class="grid cols-2">
+          <div class="card"><strong>Performance element</strong> — chooses actions from percepts (this is "the agent" in the earlier types).</div>
+          <div class="card"><strong>Learning element</strong> — improves the performance element so utility is optimised.</div>
+          <div class="card"><strong>Critic</strong> — gives feedback on actions vs a performance standard (e.g. a <code>−2</code> reward).</div>
+          <div class="card"><strong>Problem generator</strong> — deliberately suggests <em>sub-optimal exploratory</em> actions so the agent can discover better behaviour.</div>
+        </div>
+      </section>
+
+      <section id="psa">
+        <h2>Problem-solving agent (PSA)</h2>
+        <p>A goal-based agent that works in three phases:</p>
+        <ol>
+          <li><strong>Formulate</strong> — define the problem &amp; its components.</li>
+          <li><strong>Search</strong> — find a sequence of actions that reaches the goal.</li>
+          <li><strong>Execute</strong> — carry out the fixed action sequence.</li>
+        </ol>
+        <p>This works under simplifying assumptions: the environment is <strong>observable, discrete, known and deterministic</strong>. Under these, the solution is simply a <em>fixed sequence of actions</em>, and <strong>search</strong> is the process of finding it.</p>
+      </section>
+
+      <section id="formulate">
+        <h2>Problem formulation — the 5 components</h2>
+        <div class="tbl-wrap"><table>
+          <tr><th>Component</th><th>Meaning</th><th>Romania route example</th></tr>
+          <tr><td>Initial state</td><td>Where the agent starts</td><td><code>In(Arad)</code></td></tr>
+          <tr><td>Actions / operators</td><td>Applicable actions in a state</td><td><code>ACTIONS(In(Arad)) = {Go(Sibiu), Go(Timisoara), Go(Zerind)}</code></td></tr>
+          <tr><td>Transition model</td><td>Result of an action, <code>RESULT(s,a)</code></td><td><code>RESULT(In(Arad), Go(Sibiu)) = In(Sibiu)</code></td></tr>
+          <tr><td>Goal test</td><td>Is this state a goal?</td><td><code>IsGoal(In(Bucharest)) = Yes</code></td></tr>
+          <tr><td>Path cost</td><td>Numeric cost of a path (sum of step costs)</td><td><code>cost(In(Arad), Go(Sibiu)) = 140 km</code></td></tr>
+        </table></div>
+        <div class="formula">A path is a sequence of actions; \( g(n) \) = cost from the initial state to node \(n\). <strong>Solution = a path; optimal solution = least-cost path.</strong></div>
+        <div class="box intuition"><div class="box-title">Abstraction</div>Real states have endless irrelevant detail (you could turn the radio on while driving Arad→Sibiu). Good formulation <strong>abstracts away</strong> everything that doesn't matter for reaching the goal.</div>
+      </section>
+
+      <section id="statespace">
+        <h2>State space, states vs nodes, and the frontier</h2>
+        <ul>
+          <li><strong>State</strong> = a configuration of the world. <strong>State space</strong> = all states reachable from the initial state; it forms a <em>graph</em> (nodes = states, arcs = actions).</li>
+          <li><strong>Node</strong> = a bookkeeping data structure in the search <em>tree</em>: <code>n.STATE, n.PARENT, n.ACTION, n.PATH-COST g(n)</code>. Two different nodes can share the same state (reached by different paths).</li>
+          <li><strong>Frontier</strong> = the set of generated-but-not-expanded nodes, stored with a strategy: <strong>FIFO</strong> (→ BFS), <strong>LIFO</strong> (→ DFS), or <strong>priority queue</strong> (→ UCS / A*).</li>
+        </ul>
+      </section>
+
+      <section id="dims">
+        <h2>Evaluating a search strategy</h2>
+        <p>Every search algorithm is judged on four properties:</p>
+        <div class="grid cols-2">
+          <div class="card"><strong>Completeness</strong> — does it always find a solution if one exists?</div>
+          <div class="card"><strong>Optimality</strong> — does it always find the least-cost solution?</div>
+          <div class="card"><strong>Time complexity</strong> — number of nodes generated.</div>
+          <div class="card"><strong>Space complexity</strong> — max nodes in memory.</div>
+        </div>
+        <div class="formula">Measured with: \(b\) = branching factor, \(d\) = depth of the shallowest goal, \(m\) = max depth of the state space (may be \(\infty\)).</div>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Counting</span> How many states in the vacuum world? <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Two locations, each either dirty or clean, plus the agent's location.</p>
+            <div class="formula">states = (agent in 2 locations) × (dirt status of loc A: 2) × (dirt status of loc B: 2) = \(2 \times 2^2 = 8\).</div>
+            <p>Actions = {Left, Right, Suck}; Suck removes dirt; Left/Right move (no-op at the wall). Goal test = both clean; each step costs 1.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Counting</span> How many states in the 8-puzzle? <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>9 tiles (8 numbered + blank) can be arranged in \(9!\) ways, but only <strong>half</strong> are reachable from a given start (parity of permutations is invariant).</p>
+            <div class="formula">reachable states = \( \dfrac{9!}{2} = \dfrac{362880}{2} = 181440 \).</div>
+            <p>Actions = move the blank Up/Down/Left/Right; each step costs 1.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Exercise 3</span> Classify these environments <span class="chev">›</span></button>
+          <div class="sol-body">
+            <div class="tbl-wrap"><table class="compact center-cells">
+              <tr><th></th><th>Observable</th><th>Determ.</th><th>Episodic?</th><th>Static</th><th>Discrete</th><th>Agents</th></tr>
+              <tr><td><b>15-puzzle</b></td><td>Full</td><td>Deterministic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Single</td></tr>
+              <tr><td><b>Poker</b></td><td>Partial</td><td>Stochastic</td><td>Sequential</td><td>Static</td><td>Discrete</td><td>Multi (competitive)</td></tr>
+              <tr><td><b>Medical diagnosis</b></td><td>Partial</td><td>Stochastic</td><td>Sequential</td><td>Dynamic</td><td>Cont./Discrete</td><td>Multi (often)</td></tr>
+              <tr><td><b>Taxi driving</b></td><td>Partial</td><td>Stochastic</td><td>Sequential</td><td>Dynamic</td><td>Continuous</td><td>Multi</td></tr>
+            </table></div>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Exercise 2</span> Path-finding robot — formulation &amp; properties <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p><strong>PEAS</strong> — P: reach goal with shortest path / least energy, avoid obstacles; E: the grid/floor with obstacles &amp; goal; A: wheels/motors (move N/S/E/W); S: position sensor, proximity/obstacle sensors.</p>
+            <ul>
+              <li><strong>Observability:</strong> fully observable if it has a complete map; partially observable if it discovers obstacles as it moves.</li>
+              <li><strong>Agents:</strong> single. <strong>Determinism:</strong> deterministic (if moves are reliable). <strong>Dynamicity:</strong> static (if the map doesn't change). <strong>Episodic?</strong> sequential — moves build a path.</li>
+              <li><strong>No. of states:</strong> ≈ number of free cells (one state per reachable cell), e.g. an <code>n×n</code> grid with <code>k</code> blocked cells → up to <code>n² − k</code> states.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> The real world is best described as:</div>
+            <button class="opt">fully observable, deterministic, episodic, static <span class="mark"></span></button>
+            <button class="opt" data-correct="1">partially observable, stochastic, sequential, dynamic, continuous, multi-agent <span class="mark"></span></button>
+            <button class="opt">fully observable, stochastic, sequential, discrete <span class="mark"></span></button>
+            <button class="opt">partially observable, deterministic, episodic, continuous <span class="mark"></span></button>
+            <div class="explain">This exact list is given in CS2 — a guaranteed easy mark if asked.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Chess <em>with a clock</em> is an example of which property?</div>
+            <button class="opt">Stochastic <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Semi-dynamic <span class="mark"></span></button>
+            <button class="opt">Continuous <span class="mark"></span></button>
+            <button class="opt">Partially observable <span class="mark"></span></button>
+            <div class="explain">The board doesn't change while you think, but your <em>score</em> (time) does — that's semi-dynamic.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> Which agent type keeps an internal model of how the world evolves?</div>
+            <button class="opt">Simple reflex <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Model-based reflex <span class="mark"></span></button>
+            <button class="opt">Utility-based <span class="mark"></span></button>
+            <button class="opt">Goal-based <span class="mark"></span></button>
+            <div class="explain">Model-based agents maintain state via a transition model + sensor model. Remember: model = "remembers".</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Two different search-tree nodes can correspond to the same state. Why?</div>
+            <button class="opt">Never — nodes and states are identical <span class="mark"></span></button>
+            <button class="opt" data-correct="1">The same state can be reached by two different paths <span class="mark"></span></button>
+            <button class="opt">Only in stochastic environments <span class="mark"></span></button>
+            <button class="opt">Because of the goal test <span class="mark"></span></button>
+            <div class="explain">A node carries path bookkeeping (parent, path cost). Two paths to the same configuration → two nodes, one state.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jun 2025 Regular (with answers) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="paper-jun2025">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › Jun 2025 Regular</div>
+    <h1>Mid-Sem — June 2025 (Regular)</h1>
+    <div class="session-meta">
+      <span class="pill green">★ official answer key</span><span class="pill">AIMLCZG557</span>
+      <span class="dim">29-06-2025 · 2 hours · 30 marks · 4 questions</span>
+    </div>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all solutions</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">6 marks · 2+2+2</span></div>
+    <p class="scenario">Design an automated <strong>quality-control system</strong> for a manufacturing line. Sensors at critical points monitor component quality, comparing against a database of standards so only good components ship. (a) problem formulation, (b) PEAS, (c) task-environment dimensions (≤30 words each).</p>
+    <div class="solution">
+      <button class="sol-toggle"><span class="sol-badge">Official answer</span> Show solution <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Problem formulation</h4>
+        <ul>
+          <li><strong>Initial state:</strong> line active, components being made, sensors initialised, nothing inspected yet.</li>
+          <li><strong>Goal state:</strong> every component scanned &amp; classified defective/non-defective; only non-defective ones shipped.</li>
+          <li><strong>Actions:</strong> scan component; compare with database standards; classify defective/non-defective; reject or approve.</li>
+          <li><strong>Transition model:</strong> after each scan+compare, update the component's classification and route it (rework/reject vs shipment).</li>
+          <li><strong>Path cost:</strong> minimise error rate (false positives/negatives) → optimise throughput &amp; accuracy.</li>
+        </ul>
+        <h4>(b) PEAS</h4>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><td><b>Performance</b></td><td>accuracy of defect detection, false +/− rate, inspection speed, throughput, cost-efficiency</td></tr>
+          <tr><td><b>Environment</b></td><td>factory floor, production line, varying lighting/temperature, component types</td></tr>
+          <tr><td><b>Actuators</b></td><td>robotic arms (remove defects), conveyor controls, alarms, display units</td></tr>
+          <tr><td><b>Sensors</b></td><td>cameras, infrared/X-ray, vibration &amp; optical sensors, barcode/RFID readers</td></tr>
+        </table></div>
+        <h4>(c) Task-environment dimensions</h4>
+        <ol>
+          <li><strong>Fully observable</strong> — all component attributes captured by sensors.</li>
+          <li><strong>Deterministic</strong> — classification follows a predictable rule given the input.</li>
+          <li><strong>Episodic</strong> — each inspection is independent of previous ones.</li>
+          <li><strong>Static</strong> — environment doesn't change during a single inspection.</li>
+          <li><strong>Discrete</strong> — finite states (defective / non-defective).</li>
+          <li><strong>Single-agent</strong> — only the QC system acts.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">9 marks · 3+3+3</span></div>
+    <p class="scenario">A <strong>Treasure/Adventure agent</strong> starts at LOC A1 in a grid cave, collecting diamonds &amp; rubies and reaching the exit by the shortest route. Actions MoveUp/Down/Left/Right (not into black cells); gems auto-collected. (a) search tree to 3 levels, (b) path cost &amp; heuristic for every node, (c) apply <strong>IDA*</strong> showing OPEN/CLOSED until the first 4 closed-list updates.</p>
+    <div class="box def" style="margin:10px 0"><div class="box-title">Cost &amp; heuristic rules (given)</div>
+      Spider web: cost <strong>+15</strong>. Grab diamond: <strong>−10</strong>. Grab ruby: <strong>−5</strong> (applied to the resulting state).<br>
+      H(n) = min Manhattan(agent, exit) + (remaining gems in resulting state) + (spider webs adjacent to the agent in the resulting state).</div>
+    <div class="solution">
+      <button class="sol-toggle"><span class="sol-badge">Method + marking scheme</span> Show solution <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p class="dim">The exact numbers need the grid figure from the paper; here is the full method (which is what earns the marks), with the official marking scheme.</p>
+        <h4>(a) Build the search tree (3 marks)</h4>
+        <ol class="steps">
+          <li>Put the start cell at <strong>Level 0</strong>.</li>
+          <li>Generate Level 1 = all legal moves (skip black cells &amp; off-grid). <span class="faint">(0.5 mark)</span></li>
+          <li>Generate Level 2 from each Level-1 node. <span class="faint">(0.5 mark)</span></li>
+          <li>Generate Level 3. <span class="faint">(2 marks)</span> Label each node with the cell + collected gems set.</li>
+        </ol>
+        <h4>(b) g, h, f for every node (3 marks — 1 per level)</h4>
+        <p>For each generated node compute:</p>
+        <div class="formula">g(n) = Σ step costs along the path = (number of moves) + (+15 per web entered) − (10 per diamond) − (5 per ruby)<br>
+          h(n) = minManhattan(cell, exit) + (#gems still remaining) + (#webs adjacent to the cell)<br>
+          f(n) = g(n) + h(n)</div>
+        <h4>(c) IDA* (3 marks)</h4>
+        <p><strong>IDA*</strong> = iterative-deepening on the <em>f-value</em> (not depth). Maintain a cost <em>threshold</em>:</p>
+        <ol class="steps">
+          <li>threshold ← f(start) = h(start).</li>
+          <li>DFS expanding only nodes with f ≤ threshold; track OPEN (frontier) and CLOSED (expanded).</li>
+          <li>If a node exceeds the threshold, record its f as a candidate; don't expand it.</li>
+          <li>If the goal isn't found, set threshold ← smallest f that exceeded it, and restart DFS.</li>
+          <li>Show OPEN and CLOSED at each step for the first 4 CLOSED updates; report the best path found. <span class="faint">(tree 2 marks · best path 1 mark)</span></li>
+        </ol>
+        <div class="box exam"><div class="box-title">Why IDA*?</div>It keeps A*'s optimality (with an admissible h) but uses DFS-level memory O(bd) instead of storing the whole frontier — ideal when the grid is large.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">8 marks</span></div>
+    <p class="scenario"><strong>ACO</strong> for a fire truck from Main Fire Station (MFS) inspecting Zone A (ZA) &amp; Zone B (ZB) and returning. Distances MFS-ZA=6, MFS-ZB=8, ZA-ZB=5. Pheromone MFS-ZA=0.20, MFS-ZB=0.5, ZA-ZB=0.3. ρ=0.1, Q=100, α(pheromone)=0.5, β(distance)=0.3.</p>
+    <div class="solution">
+      <button class="sol-toggle"><span class="sol-badge">Official answer</span> Show solution <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>1) Next transition probability</h4>
+        <div class="formula">\( P_{ij} = \dfrac{\tau_{ij}^{\alpha}\,\eta_{ij}^{\beta}}{\sum \tau_{ih}^{\alpha}\,\eta_{ih}^{\beta}}, \quad \eta = 1/\text{distance} \)</div>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>η = 1/d</th></tr>
+          <tr><td>MFS-ZA</td><td>1/6 = 0.167</td></tr>
+          <tr><td>ZA-ZB</td><td>1/5 = 0.200</td></tr>
+          <tr><td>ZB-MFS</td><td>1/8 = 0.125</td></tr>
+        </table></div>
+        <p>From MFS the choices are ZA and ZB:</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>Probability</th></tr>
+          <tr><td>MFS → ZA</td><td>0.408</td></tr>
+          <tr><td>MFS → ZB</td><td><b>0.592 (max → go to ZB)</b></td></tr>
+        </table></div>
+        <h4>2) Pheromone update — \( \tau^{new}=(1-\rho)\tau + \Delta\tau \)</h4>
+        <p><strong>VISIT [MFS – ZB]</strong> (Δτ = Q/d on the used edge):</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>τ</th><th>(1−ρ)τ</th><th>Δτ</th><th>new τ</th></tr>
+          <tr><td>MFS-ZA</td><td>0.20</td><td>0.18</td><td>0</td><td>0.1800</td></tr>
+          <tr><td>ZA-ZB</td><td>0.30</td><td>0.27</td><td>0</td><td>0.2700</td></tr>
+          <tr><td>ZB-MFS</td><td>0.50</td><td>0.45</td><td>12.5</td><td><b>12.9500</b></td></tr>
+        </table></div>
+        <p><strong>VISIT [MFS – ZB – ZA]</strong> (Δτ = 100/5 = 20 on ZA-ZB):</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>τ</th><th>(1−ρ)τ</th><th>Δτ</th><th>new τ</th></tr>
+          <tr><td>MFS-ZA</td><td>0.18</td><td>0.162</td><td>0</td><td>0.1620</td></tr>
+          <tr><td>ZA-ZB</td><td>0.27</td><td>0.243</td><td>20</td><td><b>20.2430</b></td></tr>
+          <tr><td>ZB-MFS</td><td>12.95</td><td>11.655</td><td>0</td><td>11.6550</td></tr>
+        </table></div>
+        <p><strong>VISIT [MFS – ZB – ZA – MFS]</strong> (Δτ = 100/6 = 16.67 on MFS-ZA):</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>τ</th><th>(1−ρ)τ</th><th>Δτ</th><th>new τ</th></tr>
+          <tr><td>MFS-ZA</td><td>0.16</td><td>0.144</td><td>16.67</td><td><b>16.8125</b></td></tr>
+          <tr><td>ZA-ZB</td><td>20.24</td><td>18.219</td><td>0</td><td>18.2187</td></tr>
+          <tr><td>ZB-MFS</td><td>11.66</td><td>10.490</td><td>0</td><td>10.4895</td></tr>
+        </table></div>
+        <div class="box intuition"><div class="box-title">Final tour</div><strong>MFS → ZB → ZA → MFS</strong>, total distance 8 + 5 + 6 = <strong>19</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">7 marks · 2+2+3</span></div>
+    <p class="scenario"><strong>Genetic Algorithm</strong> to solve <code>2a − 4b + 2c − 5d + 5 = 50</code>, with a,b,c,d ∈ [−10, 10]. (a) PSA formulation + fitness function with a numerical example, (b) chromosome representation of 4 random states with fitness, (c) selection, crossover, mutation — one iteration.</p>
+    <div class="solution">
+      <button class="sol-toggle"><span class="sol-badge">Official scheme + worked numbers</span> Show solution <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Formulation &amp; fitness (official)</h4>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><td><b>Initial state</b></td><td>random population of [a,b,c,d], each ∈ [−10,10]</td></tr>
+          <tr><td><b>Goal test</b></td><td>does 2a − 4b + 2c − 5d + 5 = 50 ?</td></tr>
+          <tr><td><b>Transition</b></td><td>crossover &amp; mutation produce new states</td></tr>
+          <tr><td><b>Path cost</b></td><td>implied by fitness — lower error = better</td></tr>
+          <tr><td><b>Actions</b></td><td>selection, crossover, mutation</td></tr>
+        </table></div>
+        <div class="formula">Fitness uses the gap to the target: <strong>error E = |(2a−4b+2c−5d+5) − 50|</strong>. A larger difference ⇒ lower fitness (best individual has the smallest E). Optionally fitness = 1/(1+E).</div>
+        <h4>(b) Four chromosomes with fitness (worked cleanly)</h4>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Chromosome [a,b,c,d]</th><th>LHS = 2a−4b+2c−5d+5</th><th>Error E = |LHS−50|</th></tr>
+          <tr><td>P1 [10, 0, 10, 0]</td><td>20+0+20−0+5 = 45</td><td><b>5 (fittest)</b></td></tr>
+          <tr><td>P2 [3, 2, 8, −1]</td><td>6−8+16+5+5 = 24</td><td>26</td></tr>
+          <tr><td>P3 [10, −2, 4, 1]</td><td>20+8+8−5+5 = 36</td><td>14</td></tr>
+          <tr><td>P4 [7, 0, 9, 2]</td><td>14−0+18−10+5 = 27</td><td>23</td></tr>
+        </table></div>
+        <h4>(c) Selection → crossover → mutation (one iteration)</h4>
+        <p><strong>Selection</strong> (roulette, fitness = 1/(1+E)): P1 most likely (E=5), then P3 (E=14). Pick parents P1, P3.</p>
+        <p><strong>Crossover</strong> — single point after gene 2:</p>
+        <div class="formula">P1 [10, 0 | 10, 0] , P3 [10, −2 | 4, 1]<br>
+          Child1 = [10, 0, 4, 1] → LHS 28, E = 22<br>
+          Child2 = [10, −2, 10, 0] → LHS 53, <b>E = 3</b> (already better than both parents!)</div>
+        <p><strong>Mutation</strong> — flip one gene of Child2 (b: −2 → −1):</p>
+        <div class="formula">[10, −1, 10, 0] → 20 + 4 + 20 − 0 + 5 = 49 → <b>E = 1</b> (almost solved).</div>
+        <p>Continue: re-evaluate the new population, and stop when any chromosome hits E = 0 (e.g. <code>[10, 0, 10, −1]</code> gives 20+0+20+5+5 = 50 ✓).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="papers.html"><div class="dir">‹ Back</div><div class="ttl">All papers</div></a>
+    <a class="card next" href="paper-jul2025.html"><div class="dir">Next ›</div><div class="ttl">Jul 2025 — Makeup (with answers)</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

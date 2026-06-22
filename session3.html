@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 · Uninformed &amp; Informed Search (A*) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session3">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 3</div>
+    <h1>Uninformed &amp; Informed Search — up to A*</h1>
+    <div class="session-meta">
+      <span class="pill">CS#3</span><span class="pill orange">Module 2</span>
+      <span class="dim">BFS/DFS/UCS/IDS · heuristics · Greedy · A* · admissibility &amp; consistency · optimality of A*</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#uninformed">Uninformed search</a>
+      <a href="#ucs-romania">UCS — Romania trace</a>
+      <a href="#informed">Informed search &amp; heuristics</a>
+      <a href="#greedy">Greedy Best-First</a>
+      <a href="#astar">A* search</a>
+      <a href="#adm-con">Admissible &amp; consistent</a>
+      <a href="#optimality">Why A* is optimal</a>
+      <a href="#viz">Try it: visualizer</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Search is the engine of a problem-solving agent. <strong>Uninformed</strong> ("blind") search uses only the problem definition; <strong>informed</strong> ("heuristic") search adds an estimate \(h(n)\) of the cost-to-go and reaches goals far faster. The crown jewel is <strong>A*</strong>, which is optimal when its heuristic behaves.</p>
+
+      <section id="uninformed">
+        <h2>Uninformed search — the four you must know</h2>
+        <p>A search strategy is just an <em>order of node expansion</em>. Uninformed strategies differ only in which node they pop from the frontier.</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Algorithm</th><th>Frontier</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th></tr>
+          <tr><td><b>BFS</b> (breadth-first)</td><td>FIFO queue</td><td>Yes (b finite)</td><td>Yes* (equal step costs)</td><td>O(b<sup>d</sup>)</td><td>O(b<sup>d</sup>)</td></tr>
+          <tr><td><b>DFS</b> (depth-first)</td><td>LIFO stack</td><td>No (∞ depth)</td><td>No</td><td>O(b<sup>m</sup>)</td><td>O(bm)</td></tr>
+          <tr><td><b>UCS</b> (uniform-cost)</td><td>priority queue on g(n)</td><td>Yes (cost ≥ ε)</td><td><b>Yes</b></td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td></tr>
+          <tr><td><b>IDS</b> (iterative deepening)</td><td>DFS with growing depth limit</td><td>Yes</td><td>Yes* (equal step costs)</td><td>O(b<sup>d</sup>)</td><td>O(bd)</td></tr>
+        </table></div>
+        <div class="box intuition"><div class="box-title">Intuition</div>BFS is "cautious" — it checks all length-<em>i</em> paths before length <em>i+1</em>. DFS is "aggressive" — it dives down one full path first. <strong>IDS</strong> gets BFS's optimality/completeness with DFS's tiny <em>O(bd)</em> memory, by re-running DFS with limits 0,1,2,… The repeated work is cheap because the last (deepest) layer dominates the node count.</div>
+        <div class="formula">IDS time: \(-(d{+}1)b^0 + d\,b^1 + (d{-}1)b^2 + \dots + b^d = O(b^d)\). Space \(O(bd)\). Optimal if step cost = 1.</div>
+      </section>
+
+      <section id="ucs-romania">
+        <h2>In-class numerical — UCS on the Romania map</h2>
+        <p>Start = Sibiu, Goal = Bucharest. UCS always expands the frontier node with the lowest <strong>g(n)</strong>. Crucially, the goal test is applied <em>on expansion</em>, not on generation — so a generated goal can still be improved.</p>
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Trace</span> Step-by-step UCS expansion <span class="chev">›</span></button>
+          <div class="sol-body">
+            <ol class="steps">
+              <li>Expand <b>Sibiu</b> → generate Rimnicu Vilcea (80), Fagaras (99). Frontier: <code>[RV 80, Fagaras 99]</code>.</li>
+              <li>Expand <b>Rimnicu Vilcea</b> (least, 80) → generate Pitesti (80+97 = 177). Frontier: <code>[Fagaras 99, Pitesti 177]</code>.</li>
+              <li>Expand <b>Fagaras</b> (99) → generate Bucharest (99+211 = 310). <em>Goal generated but NOT tested yet.</em> Frontier: <code>[Pitesti 177, Bucharest 310]</code>.</li>
+              <li>Expand <b>Pitesti</b> (177) → generate Bucharest (177+101 = 278). This is cheaper — <strong>replace</strong> the 310 entry. Frontier: <code>[Bucharest 278]</code>.</li>
+              <li>Expand <b>Bucharest</b> (278) → goal test passes. ✔ <strong>Return path with cost 278</strong> (Sibiu→RV→Pitesti→Bucharest).</li>
+            </ol>
+            <div class="box exam"><div class="box-title">Why test on expansion?</div>If UCS returned Bucharest the moment it was <em>generated</em> (310 via Fagaras), it would miss the cheaper 278 route via Pitesti. Testing on expansion preserves optimality.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="informed">
+        <h2>Informed (heuristic) search</h2>
+        <p>A <strong>heuristic</strong> \(h(n)\) estimates the cost from \(n\) to the goal. It lets us be <em>smart about which paths to try</em> — selecting nodes by an evaluation function instead of blindly. Informed search is faster, cheaper and more efficient, at the cost of needing domain knowledge.</p>
+        <div class="formula">A node is chosen for expansion using an evaluation function \(f(n)\) that estimates cost to the goal. The heuristic must be cheap to compute and should correlate with the true cost.</div>
+      </section>
+
+      <section id="greedy">
+        <h2>Greedy Best-First Search</h2>
+        <div class="formula">\( f(n) = h(n) \) — expand the node that <em>looks</em> closest to the goal, ignoring the cost already paid.</div>
+        <p>Fast, but <strong>not optimal and not complete</strong> — it can be lured down a path that looks close but is expensive (you'll see exactly this in the visualizer below).</p>
+      </section>
+
+      <section id="astar">
+        <h2>A* Search</h2>
+        <div class="formula">\( f(n) = g(n) + h(n) \)<br><span class="dim">g(n) = cost so far to reach n · h(n) = estimated cost from n to goal · f(n) = estimated total cost of the cheapest path through n.</span></div>
+        <p>A* combines UCS's accounting of <em>past</em> cost with Greedy's <em>look-ahead</em>. It "avoids expanding paths that are already expensive". It maintains a tree of paths, extending the one with minimum \(f\) until the goal is expanded.</p>
+        <div class="box exam"><div class="box-title">Tie-breaking</div>Exams usually say: if two nodes have equal \(f\), expand the one that is alphabetically/numerically first. State your assumption.</div>
+      </section>
+
+      <section id="adm-con">
+        <h2>Admissible &amp; consistent heuristics</h2>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">Admissible (optimistic)</h3>
+            <div class="formula">\( 0 \le h(n) \le h^{*}(n) \)</div>
+            Never <em>overestimates</em> the true cost \(h^*(n)\). Example: straight-line distance ≤ actual road distance.</div>
+          <div class="card"><h3 style="margin-top:0">Consistent (monotone)</h3>
+            <div class="formula">\( h(n) \le c(n,a,n') + h(n') \)</div>
+            For every node and successor — a "triangle inequality". The estimate can't drop by more than the real step cost.</div>
+        </div>
+        <div class="box def"><div class="box-title">The relationship (frequently examined)</div>
+          <strong>Every consistent heuristic is admissible</strong> (provided \(h(\text{goal})=0\)). But <strong>not every admissible heuristic is consistent.</strong> Consistency also guarantees \(f\) is non-decreasing along any path: \(f(n') \ge f(n)\), so once A* expands a node it has already found the best path to it (no re-opening needed).</div>
+      </section>
+
+      <section id="optimality">
+        <h2>Why is A* optimal?</h2>
+        <p>Suppose A* is about to expand goal \(G\) via a suboptimal path, so \(f(G) = g(G) > C^*\) (the optimal cost). There must be a frontier node \(n\) on the optimal path. Because \(h\) is admissible, \(f(n) = g(n) + h(n) \le C^*\). Then \(f(n) \le C^* < f(G)\), so A* would have expanded \(n\) <em>before</em> the bad \(G\) — contradiction. Hence A* never expands a suboptimal goal first.</p>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><th>Heuristic quality</th><th>Effect on A*</th></tr>
+          <tr><td>\(h(n)=0\)</td><td>Optimal but slow — degenerates to <strong>Uniform-Cost Search</strong>.</td></tr>
+          <tr><td>Admissible but weak</td><td>Optimal, but explores many nodes.</td></tr>
+          <tr><td>Admissible &amp; informative (\(h\) close to \(h^*\))</td><td><strong>Optimal and efficient</strong> — the goal.</td></tr>
+          <tr><td>Overestimating (inadmissible)</td><td>Faster, but may lose optimality.</td></tr>
+          <tr><td>Inconsistent (but admissible)</td><td>Still optimal, but may need to <em>re-open</em> closed nodes.</td></tr>
+        </table></div>
+        <div class="formula">Dominance: if \(h_2(n) \ge h_1(n)\) for all \(n\) and both are admissible, \(h_2\) <strong>dominates</strong> \(h_1\) and A* with \(h_2\) expands no more nodes.</div>
+      </section>
+
+      <section id="viz">
+        <h2>Try it — A* / Greedy / UCS visualizer</h2>
+        <p>Step through the same graph with each algorithm. Watch <strong>Greedy get lured to the wrong goal</strong> while A* and UCS find the optimal cost-8 path. The worked example below uses this exact graph.</p>
+        <div data-viz="graph" data-preset="playground"></div>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> A* vs Greedy vs UCS on the graph above <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Heuristics: \(h(S){=}6, h(A){=}6, h(B){=}4, h(C){=}3, h(D){=}2, h(G){=}0\). Edges: S-A 2, S-B 3, A-C 4, B-C 1, B-D 5, C-D 2, C-G 4, D-G 3. Tie-break alphabetical.</p>
+            <h4>A* (f = g + h)</h4>
+            <ol class="steps">
+              <li>Expand <b>S</b> (f=6). Children: A g2 f=2+6=<b>8</b>; B g3 f=3+4=<b>7</b>.</li>
+              <li>Expand <b>B</b> (f=7, lowest). Children: C g4 f=4+3=<b>7</b>; D g8 f=8+2=10.</li>
+              <li>Expand <b>C</b> (f=7). Children: D improves to g6 f=6+2=8; G g8 f=8+0=<b>8</b>.</li>
+              <li>Expand <b>A</b> (f=8) then <b>D</b> (f=8) — no improvement to G.</li>
+              <li>Expand <b>G</b> (f=8). ✔ <strong>Path S→B→C→G, cost 8</strong> (optimal).</li>
+            </ol>
+            <h4>Greedy (f = h)</h4>
+            <p>S → pick lowest h child: B (h4) over A (h6). From B → D (h2) over C (h3). From D → G. <strong>Path S→B→D→G, cost = 3+5+3 = 11.</strong> ❌ Suboptimal! Greedy was seduced by D's small <em>h</em> and ignored the 5-cost edge.</p>
+            <h4>UCS (f = g)</h4>
+            <p>Expands by cheapest g: S, A(2), B(3), C(4), D(6), G(8). <strong>Path S→B→C→G, cost 8</strong> — optimal, but it also expanded A early (no goal guidance).</p>
+            <div class="box intuition"><div class="box-title">The lesson</div>Greedy = fast but reckless (11). UCS = optimal but uninformed (expands extra nodes). <strong>A* = optimal AND focused</strong> — best of both.</div>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Check admissibility &amp; consistency (CS3 in-class table) <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Goal = node 3. Given \(h\): node1=80, 2=60, 3=0, 4=200, 5=190. Sample arcs checked below.</p>
+            <div class="tbl-wrap"><table class="compact center-cells">
+              <tr><th>n</th><th>h(n)</th><th>Admissible? h ≤ h*</th></tr>
+              <tr><td>1</td><td>80</td><td>Yes</td></tr>
+              <tr><td>2</td><td>60</td><td><b>No</b> (overestimates)</td></tr>
+              <tr><td>3</td><td>0</td><td>Yes</td></tr>
+              <tr><td>4</td><td>200</td><td>Yes</td></tr>
+              <tr><td>5</td><td>190</td><td>Yes</td></tr>
+            </table></div>
+            <p>Consistency, \(h(i) \le c(i,j) + h(j)\):</p>
+            <div class="tbl-wrap"><table class="compact">
+              <tr><th>Arc</th><th>Check</th><th>OK?</th></tr>
+              <tr><td>5 → 1</td><td>190 ≤ 155</td><td><b>No</b> — violates consistency</td></tr>
+              <tr><td>1 → 2</td><td>80 ≤ 130</td><td>Yes</td></tr>
+              <tr><td>1 → 4</td><td>80 ≤ 300</td><td>Yes</td></tr>
+              <tr><td>2 → 4</td><td>60 ≤ 275</td><td>Yes</td></tr>
+              <tr><td>2 → 5</td><td>60 ≤ 315</td><td>Yes</td></tr>
+              <tr><td>4 → 5</td><td>200 ≤ 240</td><td>Yes</td></tr>
+            </table></div>
+            <p><strong>Conclusion:</strong> node 2's value is inadmissible, and arc 5→1 breaks consistency — so this heuristic is neither fully admissible nor consistent. A demonstration that the two properties are checked differently.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> A* uses which evaluation function?</div>
+            <button class="opt">f(n) = h(n) <span class="mark"></span></button>
+            <button class="opt">f(n) = g(n) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">f(n) = g(n) + h(n) <span class="mark"></span></button>
+            <button class="opt">f(n) = g(n) − h(n) <span class="mark"></span></button>
+            <div class="explain">g = cost so far, h = estimated cost to go. Greedy uses only h; UCS uses only g.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Which statement is correct?</div>
+            <button class="opt" data-correct="1">Every consistent heuristic is admissible (if h(goal)=0) <span class="mark"></span></button>
+            <button class="opt">Every admissible heuristic is consistent <span class="mark"></span></button>
+            <button class="opt">Consistency implies the heuristic overestimates <span class="mark"></span></button>
+            <button class="opt">Admissible heuristics make A* incomplete <span class="mark"></span></button>
+            <div class="explain">Consistent ⟹ admissible, but not vice-versa. Consistency is the stronger (triangle-inequality) property.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> With h(n) = 0 everywhere, A* becomes…</div>
+            <button class="opt">Greedy Best-First <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Uniform-Cost Search <span class="mark"></span></button>
+            <button class="opt">Depth-First Search <span class="mark"></span></button>
+            <button class="opt">IDS <span class="mark"></span></button>
+            <div class="explain">f = g + 0 = g, which is exactly UCS — optimal but uninformed.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Why is Greedy Best-First not optimal in the example above?</div>
+            <button class="opt">It uses g(n) only <span class="mark"></span></button>
+            <button class="opt" data-correct="1">It ignores accumulated cost, so a low-h node (D) lured it onto a costly edge <span class="mark"></span></button>
+            <button class="opt">Its heuristic was inadmissible <span class="mark"></span></button>
+            <button class="opt">It expanded nodes alphabetically <span class="mark"></span></button>
+            <div class="explain">Greedy chased h alone (D had h=2) and paid the 5-cost B→D edge → total 11 vs A*'s optimal 8.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

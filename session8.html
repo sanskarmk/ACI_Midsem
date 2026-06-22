@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S8 · Alpha-Beta Pruning &amp; MCTS · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session8">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 8</div>
+    <h1>Alpha-Beta Pruning &amp; Monte-Carlo Tree Search</h1>
+    <div class="session-meta">
+      <span class="pill">CS#8</span><span class="pill orange">Module 3 · Games</span>
+      <span class="dim">α-β bounds &amp; cut-offs · move ordering · MCTS 4 phases · stochastic games</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#ab">Alpha-Beta pruning</a>
+      <a href="#absteps">The algorithm</a>
+      <a href="#viz">Try it: Alpha-Beta</a>
+      <a href="#ordering">Move ordering</a>
+      <a href="#mcts">Monte-Carlo Tree Search</a>
+      <a href="#stochastic">Stochastic games</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Minimax wastes effort on branches that can't change the decision. <strong>Alpha-Beta pruning</strong> gives the <em>identical</em> answer while skipping those branches. <strong>MCTS</strong> takes a different route: it samples random play-outs to focus search where it matters — the idea behind modern Go engines.</p>
+
+      <section id="ab">
+        <h2>Alpha-Beta pruning</h2>
+        <p>Alpha-Beta is minimax + a heuristic that <strong>stops evaluating a move once it's proven worse than an already-examined option</strong>. Same output, far fewer nodes. Maintain two bounds through the search:</p>
+        <div class="grid cols-2">
+          <div class="card"><strong>α (alpha)</strong> — the best (highest) value MAX can already guarantee so far. Lower bound on the result. Starts at −∞.</div>
+          <div class="card"><strong>β (beta)</strong> — the best (lowest) value MIN can already guarantee so far. Upper bound. Starts at +∞.</div>
+        </div>
+        <div class="box def"><div class="box-title">General pruning principle</div>At a node n, if a player already has a better option at n's parent (or higher up), then n will never be reached in optimal play — so the <strong>entire subtree under n can be pruned</strong>. The cut-off condition is <strong>β ≤ α</strong>.</div>
+      </section>
+
+      <section id="absteps">
+        <h2>The algorithm</h2>
+        <ol class="steps">
+          <li>At the root, set α = −∞, β = +∞.</li>
+          <li>Descend to the depth limit and read static values.</li>
+          <li>For each value VAL, until all leaves are done <strong>or β ≤ α</strong>:
+            <ul>
+              <li>If player is <strong>MAX</strong>: if VAL &gt; α, set α = VAL. Then if β ≤ α, prune the remaining siblings (a <strong>β-cutoff</strong>).</li>
+              <li>If player is <strong>MIN</strong>: if VAL &lt; β, set β = VAL. Then if β ≤ α, prune the remaining siblings (an <strong>α-cutoff</strong>).</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <section id="viz">
+        <h2>Try it — Alpha-Beta on the CS8 tree</h2>
+        <p>Step through and watch α/β update and whole subtrees go <span style="color:var(--bad);font-weight:700">red (pruned)</span>. The result at the root is still <strong>6</strong> — identical to plain Minimax (Session 7), but with leaves skipped.</p>
+        <div data-viz="tree" data-preset="cs8" data-mode="ab"></div>
+      </section>
+
+      <section id="ordering">
+        <h2>Move ordering matters</h2>
+        <p>Alpha-Beta's savings depend entirely on the <em>order</em> children are examined. Examine the best moves first → more cut-offs.</p>
+        <div class="formula">Worst-case (bad ordering): \(O(b^{m})\) — no better than minimax.<br>Best-case (perfect ordering): \(O(b^{m/2})\) — effectively branching factor \(\sqrt{b}\), so you can search <strong>twice as deep</strong> in the same time.</div>
+        <div class="box intuition"><div class="box-title">Intuition</div>If the first move you check is already great, the opponent's good replies establish tight α/β bounds early, and most of the remaining junk branches fail the β ≤ α test immediately.</div>
+      </section>
+
+      <section id="mcts">
+        <h2>Monte-Carlo Tree Search (MCTS)</h2>
+        <p>A heuristic search that <strong>uses random simulations to decide where to grow the tree</strong>, instead of a hand-built evaluation function. It only searches a few layers and simulates the rest — keeping evaluations cheap. Four phases per iteration:</p>
+        <div class="grid cols-2">
+          <div class="card"><span class="pill">1</span> <strong>Selection</strong> — from the root, repeatedly pick the most promising child, balancing <em>exploitation</em> (high win-rate) and <em>exploration</em> (rarely tried).</div>
+          <div class="card"><span class="pill">2</span> <strong>Expansion</strong> — at a node with untried moves, add one new child node.</div>
+          <div class="card"><span class="pill">3</span> <strong>Simulation / rollout</strong> — play to the end from the new node using random (or lightweight) moves; record win/loss/draw.</div>
+          <div class="card"><span class="pill">4</span> <strong>Backpropagation</strong> — send the result back up the visited path, updating each node's visit count &amp; win score.</div>
+        </div>
+        <div class="formula"><strong>UCB / UCT</strong> (used in Selection): \( \text{UCB}_i = \underbrace{\frac{w_i}{n_i}}_{\text{exploit}} + c\,\underbrace{\sqrt{\frac{\ln N}{n_i}}}_{\text{explore}} \) — probability rises with a node's value (exploit) and falls with its visits (explore); every option is tried at least once.</div>
+        <p>Applies to <strong>combinatorial games</strong>: two-player, sequential, perfect information, finite well-defined moves (chess, checkers, Go, tic-tac-toe). <em>Why not naïve Monte-Carlo as an eval?</em> A single simulation is a noisy 0/1 signal and running many per node is too slow (Go: ~25 evals/sec) — MCTS fixes this by reusing simulations to <em>guide</em> tree growth.</p>
+      </section>
+
+      <section id="stochastic">
+        <h2>Stochastic games (brief)</h2>
+        <p>Games with chance (dice, shuffled cards) add <strong>chance nodes</strong> between MAX and MIN levels. We back up the <strong>expected value</strong> at chance nodes (= Σ probability × child value) — this generalises minimax to <strong>expectiminimax</strong>. Example: backgammon.</p>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Alpha-Beta on leaves 6,5,8,10,2,1,9,12 <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Root MAX → two MIN nodes (B, C) → each has two MAX nodes → each two leaves. Left-to-right:</p>
+            <ol class="steps">
+              <li><strong>B's left MAX</strong> sees 6 then 5 → value <b>6</b>. So B (MIN) gets β = 6.</li>
+              <li><strong>B's right MAX</strong> (called with β = 6) sees <b>8</b>: as a MAX node α becomes 8 ≥ β 6 → <span style="color:var(--bad)">β-cutoff, prune leaf 10</span>. Returns 8.</li>
+              <li>B (MIN) = min(6, 8) = <b>6</b>. Root MAX sets α = 6.</li>
+              <li><strong>C's left MAX</strong> (called with α = 6) sees 2 then 1 → value <b>2</b>. So C (MIN) gets β = 2.</li>
+              <li>Now at C: α 6 ≥ β 2 → <span style="color:var(--bad)">α-cutoff, prune C's entire right MAX subtree (leaves 9 and 12)</span>.</li>
+              <li>C (MIN) = 2. Root MAX = max(6, 2) = <b>6</b>.</li>
+            </ol>
+            <p><strong>Result = 6</strong> (same as minimax). <strong>Pruned leaves: 10, 9, 12.</strong> 3 of 8 leaves never evaluated.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> Make a tree where Alpha-Beta cannot prune at all <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Pruning fails when every node's best option is discovered <em>last</em> — i.e. the worst-ordered case. For a MAX-root tree, arrange leaves so values <strong>increase</strong> exactly when a higher value would be needed to trigger a cut-off (e.g. each MIN node's first child is its smallest, so β never gets tight enough early). Then α-β degenerates to full minimax, \(O(b^m)\), evaluating <strong>all</strong> leaves. This is the worst case; perfect (best-first) ordering gives the \(O(b^{m/2})\) best case.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> MCTS vs Alpha-Beta — when to use which <span class="chev">›</span></button>
+          <div class="sol-body">
+            <ul>
+              <li><strong>Alpha-Beta</strong> needs a <em>good static evaluation function</em> and a modest branching factor (chess). Exact within the depth limit.</li>
+              <li><strong>MCTS</strong> needs <em>no</em> hand-crafted evaluation — it estimates value by random play-outs. Wins when branching is huge or a good eval is hard to design (Go). It's <em>anytime</em>: stop whenever and return the best-sampled move.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> Compared with plain minimax, alpha-beta pruning gives:</div>
+            <button class="opt">A different (better) move <span class="mark"></span></button>
+            <button class="opt" data-correct="1">The same move, evaluating fewer nodes <span class="mark"></span></button>
+            <button class="opt">An approximate move <span class="mark"></span></button>
+            <button class="opt">A move only for MIN <span class="mark"></span></button>
+            <div class="explain">Alpha-Beta returns identical results to minimax; it only skips branches that can't affect the decision.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> The alpha-beta cut-off condition is:</div>
+            <button class="opt">α ≤ β <span class="mark"></span></button>
+            <button class="opt" data-correct="1">β ≤ α <span class="mark"></span></button>
+            <button class="opt">α = 0 <span class="mark"></span></button>
+            <button class="opt">β = +∞ <span class="mark"></span></button>
+            <div class="explain">When β ≤ α, the current player already has a better option elsewhere, so the rest of the subtree is pruned.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> With perfect move ordering, alpha-beta's time complexity is:</div>
+            <button class="opt">O(b<sup>m</sup>) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">O(b<sup>m/2</sup>) <span class="mark"></span></button>
+            <button class="opt">O(m<sup>b</sup>) <span class="mark"></span></button>
+            <button class="opt">O(bm) <span class="mark"></span></button>
+            <div class="explain">Best-case α-β effectively halves the exponent — branching factor √b — letting you search twice as deep.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Which is NOT one of the four MCTS phases?</div>
+            <button class="opt">Selection <span class="mark"></span></button>
+            <button class="opt">Expansion <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Pruning <span class="mark"></span></button>
+            <button class="opt">Backpropagation <span class="mark"></span></button>
+            <div class="explain">MCTS phases are Selection, Expansion, Simulation (rollout), Backpropagation. Pruning belongs to alpha-beta.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

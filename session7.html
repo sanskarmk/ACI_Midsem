@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S7 · Adversarial Search &amp; Minimax · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session7">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 7</div>
+    <h1>Adversarial Search &amp; Minimax</h1>
+    <div class="session-meta">
+      <span class="pill">CS#7</span><span class="pill orange">Module 3 · Games</span>
+      <span class="dim">Game formulation · zero-sum · game trees · static evaluation · Minimax</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#adv">Adversarial search</a>
+      <a href="#formal">A game, formally</a>
+      <a href="#tree">Game tree &amp; Minimax principle</a>
+      <a href="#algo">Minimax algorithm</a>
+      <a href="#viz">Try it: Minimax</a>
+      <a href="#eval">Static evaluation</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">In normal search the world is passive — you just find a path. In <strong>adversarial search</strong> an opponent actively works against you, so you must choose a move while <em>anticipating their best reply</em>. The core algorithm is <strong>Minimax</strong>.</p>
+
+      <section id="adv">
+        <h2>Adversarial search</h2>
+        <p>Two or more agents with <strong>conflicting goals</strong>: one player's gain is another's loss. You can't only ask "what gets me closer to my goal?" — you must also ask "what will my opponent do to reduce my chances?"</p>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><th>Aspect</th><th>Normal search</th><th>Adversarial search</th></tr>
+          <tr><td>Agents</td><td>usually one</td><td>at least two</td></tr>
+          <tr><td>Goal</td><td>reach a goal state</td><td>win / maximise utility</td></tr>
+          <tr><td>Environment</td><td>passive</td><td>strategic, competitive</td></tr>
+          <tr><td>Next state depends on</td><td>our action</td><td>our action <em>and</em> the opponent's</td></tr>
+          <tr><td>Example</td><td>route finding</td><td>chess</td></tr>
+        </table></div>
+      </section>
+
+      <section id="formal">
+        <h2>A game, formally</h2>
+        <p>A game is defined by six components (an extension of the problem-solving formulation):</p>
+        <div class="grid cols-2">
+          <div class="card"><strong>Initial state</strong> S₀ — the starting board.</div>
+          <div class="card"><strong>PLAYER(s)</strong> — whose turn it is.</div>
+          <div class="card"><strong>ACTIONS(s)</strong> — legal moves.</div>
+          <div class="card"><strong>RESULT(s,a)</strong> — state after a move.</div>
+          <div class="card"><strong>TERMINAL-TEST(s)</strong> — is the game over?</div>
+          <div class="card"><strong>UTILITY(s,p)</strong> — final value to player p.</div>
+        </div>
+        <div class="box def"><div class="box-title">Two-player zero-sum</div>Two players with exactly opposite goals. <strong>MAX</strong> maximises the score, <strong>MIN</strong> minimises it. Typical utilities: Win = +1, Draw = 0, Loss = −1. If MAX gets +1, MIN effectively gets −1.</div>
+      </section>
+
+      <section id="tree">
+        <h2>Game tree &amp; the Minimax principle</h2>
+        <p>A <strong>game tree</strong> enumerates move sequences; levels alternate between MAX and MIN. At <strong>MAX nodes choose the largest</strong> backed-up value; at <strong>MIN nodes choose the smallest</strong>. Values propagate up from the leaves.</p>
+        <div class="box intuition"><div class="box-title">The key insight</div>MAX does <strong>not</strong> pick the branch containing the best leaf — because after MAX moves, MIN replies! MAX picks the branch whose <strong>worst-case outcome is best</strong> ("maximise the minimum"). Minimax = minimise the maximum possible loss.</div>
+      </section>
+
+      <section id="algo">
+        <h2>The Minimax algorithm</h2>
+        <p>Pure minimax searches the whole tree to the leaves — fine for tic-tac-toe, impossible for chess. So in practice we use a <strong>depth limit</strong> + a <strong>static evaluation function</strong>: look a few moves ahead, then estimate how good the resulting position is.</p>
+        <div class="formula">
+          MINIMAX(s) =<br>
+          &nbsp;&nbsp; UTILITY(s) if TERMINAL-TEST(s)<br>
+          &nbsp;&nbsp; max<sub>a</sub> MINIMAX(RESULT(s,a)) if PLAYER = MAX<br>
+          &nbsp;&nbsp; min<sub>a</sub> MINIMAX(RESULT(s,a)) if PLAYER = MIN
+        </div>
+        <div class="formula">Time \(O(b^m)\), Space \(O(bm)\) (depth-first), where b = branching factor, m = max depth.</div>
+      </section>
+
+      <section id="viz">
+        <h2>Try it — Minimax on a game tree</h2>
+        <p>This is the CS8 example tree (root = MAX). Choose "<strong>Plain Minimax</strong>" and step through to watch values back up to the root (= 6). Then switch to Alpha-Beta in <a href="session8.html">Session 8</a> to see pruning.</p>
+        <div data-viz="tree" data-preset="cs8" data-mode="mm"></div>
+      </section>
+
+      <section id="eval">
+        <h2>Static evaluation functions</h2>
+        <p>A <strong>static evaluation function</strong> estimates the utility of a <em>non-terminal</em> position "as is", without searching further. A good one: gives higher values to MAX-favourable states, lower to MIN-favourable ones, is fast, and correlates with the real chance of winning.</p>
+        <div class="formula">Chess example: Eval = material advantage + king safety + mobility + board control = 5 + 2 + 1 + 2 = <strong>+10</strong> (good for White/MAX).</div>
+        <div class="formula">Simple version: Score = (MAX pieces) − (MIN pieces). With 8 vs 5 ⟹ Score = +3. Positive = good for MAX, negative = good for MIN, 0 = balanced.</div>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Tiny game tree <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Root = MAX, two MIN children, leaves left = (4,7), right = (2,6).</p>
+            <ol class="steps">
+              <li>Left MIN node: min(4, 7) = <b>4</b>.</li>
+              <li>Right MIN node: min(2, 6) = <b>2</b>.</li>
+              <li>Root MAX: max(4, 2) = <b>4</b>.</li>
+            </ol>
+            <p><strong>Best move = left branch, guaranteed value 4.</strong> MAX takes the left branch because even after MIN's best reply it still gets 4.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Trap</span> Why can't MAX just pick the +5 leaf? <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Leaves: left = (+3, +5), right = (−2, +4). Students often say "MAX should choose the branch with +5." But after MAX picks the left branch, <strong>MIN</strong> moves and will choose +3 (the worse value for MAX), not +5.</p>
+            <ul><li>Left MIN = min(+3, +5) = +3</li><li>Right MIN = min(−2, +4) = −2</li><li>Root MAX = max(+3, −2) = <b>+3</b> → left branch.</li></ul>
+            <p>So the left branch is worth <strong>+3</strong>, not +5. Always evaluate the opponent's best reply.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Exercise</span> Castle Battle — design &amp; apply a static eval function <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Eval = 2·(Soldier advantage) + 3·(Gate damage) + 2·(MAX safety) + 4·(Supply control). Compute each leaf:</p>
+            <div class="tbl-wrap"><table class="compact center-cells">
+              <tr><th>Leaf</th><th>Soldier</th><th>Gate</th><th>Safety</th><th>Supply</th><th>Eval</th></tr>
+              <tr><td>L1</td><td>2</td><td>3</td><td>2</td><td>0</td><td>4+9+4+0 = <b>17</b></td></tr>
+              <tr><td>L2</td><td>1</td><td>4</td><td>0</td><td>1</td><td>2+12+0+4 = <b>18</b></td></tr>
+              <tr><td>M1</td><td>3</td><td>2</td><td>3</td><td>0</td><td>6+6+6+0 = <b>18</b></td></tr>
+              <tr><td>M2</td><td>1</td><td>3</td><td>1</td><td>2</td><td>2+9+2+8 = <b>21</b></td></tr>
+              <tr><td>R1</td><td>2</td><td>2</td><td>2</td><td>1</td><td>4+6+4+4 = <b>18</b></td></tr>
+              <tr><td>R2</td><td>0</td><td>5</td><td>0</td><td>1</td><td>0+15+0+4 = <b>19</b></td></tr>
+            </table></div>
+            <p><strong>Minimax over the tree</strong> (each MAX move → MIN picks the lower of its two replies):</p>
+            <ul>
+              <li>Attack Left: min(L1, L2) = min(17,18) = <b>17</b></li>
+              <li>Attack Main: min(M1, M2) = min(18,21) = <b>18</b></li>
+              <li>Attack Right: min(R1, R2) = min(18,19) = <b>18</b></li>
+            </ul>
+            <p>Root MAX = max(17, 18, 18) = <strong>18</strong> → best move is <strong>Attack Main Gate</strong> (tie with Attack Right; guaranteed value 18).</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> At a MIN node, the backed-up value is the…</div>
+            <button class="opt">maximum of its children <span class="mark"></span></button>
+            <button class="opt" data-correct="1">minimum of its children <span class="mark"></span></button>
+            <button class="opt">average of its children <span class="mark"></span></button>
+            <button class="opt">sum of its children <span class="mark"></span></button>
+            <div class="explain">MIN minimises MAX's score, so it backs up the smallest child value. MAX backs up the largest.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Minimax time complexity for branching b, depth m:</div>
+            <button class="opt">O(bm) <span class="mark"></span></button>
+            <button class="opt">O(b·m) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">O(b<sup>m</sup>) <span class="mark"></span></button>
+            <button class="opt">O(m<sup>b</sup>) <span class="mark"></span></button>
+            <div class="explain">Minimax explores the whole tree: O(bᵐ) time, O(bm) space (depth-first).</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> Why use a static evaluation function?</div>
+            <button class="opt">It guarantees a win <span class="mark"></span></button>
+            <button class="opt" data-correct="1">We can't search to terminal states in large games, so we estimate non-terminal positions <span class="mark"></span></button>
+            <button class="opt">It replaces the utility of terminal states <span class="mark"></span></button>
+            <button class="opt">It makes the tree larger <span class="mark"></span></button>
+            <div class="explain">Big game trees can't be fully searched; we cut off at a depth limit and estimate the position with a static eval.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> The minimax principle says MAX should choose the branch whose…</div>
+            <button class="opt">single best leaf is highest <span class="mark"></span></button>
+            <button class="opt" data-correct="1">worst-case (MIN reply) outcome is the best <span class="mark"></span></button>
+            <button class="opt">average leaf is highest <span class="mark"></span></button>
+            <button class="opt">depth is smallest <span class="mark"></span></button>
+            <div class="explain">Because MIN replies optimally, MAX maximises the minimum — "best worst-case".</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

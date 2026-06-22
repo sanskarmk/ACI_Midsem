@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula &amp; Cheat Sheet · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="formulas">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Formula Sheet</div>
+    <h1>Formula &amp; Cheat Sheet</h1>
+    <p class="lead">Every formula, definition, and complexity result in one place. Type to filter instantly — search by name (e.g. "alpha", "consistency", "ACO", "branching").</p>
+    <input class="search-box" id="search" placeholder="🔍  Search formulas, definitions, complexities…" autocomplete="off">
+    <div class="faint" style="margin-top:8px"><span id="count"></span></div>
+  </div>
+
+  <div id="cards">
+
+    <h2>Search &amp; complexity</h2>
+    <div class="fcard"><h4>Search-strategy evaluation</h4><div class="fmeta">completeness · optimality · time · space</div><p>Judge any search on: <strong>completeness</strong> (finds a solution if one exists), <strong>optimality</strong> (finds least-cost), <strong>time</strong> (nodes generated), <strong>space</strong> (max nodes in memory). Parameters: b = branching factor, d = shallowest-goal depth, m = max depth.</p></div>
+    <div class="fcard"><h4>Uninformed search complexities</h4><div class="fmeta">BFS · DFS · UCS · IDS</div>
+      <div class="tbl-wrap"><table class="compact center-cells"><tr><th></th><th>Complete</th><th>Optimal</th><th>Time</th><th>Space</th></tr>
+      <tr><td>BFS</td><td>Yes</td><td>Yes*</td><td>O(b^d)</td><td>O(b^d)</td></tr>
+      <tr><td>DFS</td><td>No</td><td>No</td><td>O(b^m)</td><td>O(bm)</td></tr>
+      <tr><td>UCS</td><td>Yes</td><td>Yes</td><td>O(b^(1+⌊C*/ε⌋))</td><td>O(b^(1+⌊C*/ε⌋))</td></tr>
+      <tr><td>IDS</td><td>Yes</td><td>Yes*</td><td>O(b^d)</td><td>O(bd)</td></tr></table></div>
+      <span class="faint">*optimal when step costs are equal.</span></div>
+    <div class="fcard"><h4>IDS node count</h4><div class="fmeta">iterative deepening</div><div class="formula">\((d{+}1)b^0 + d\,b^1 + (d{-}1)b^2 + \dots + b^d = O(b^d)\)</div></div>
+
+    <h2>Informed search</h2>
+    <div class="fcard"><h4>A* evaluation function</h4><div class="fmeta">A star · f g h</div><div class="formula">\( f(n) = g(n) + h(n) \)</div>g = cost so far, h = estimated cost to goal, f = estimated total cost.</div>
+    <div class="fcard"><h4>Greedy Best-First</h4><div class="fmeta">greedy</div><div class="formula">\( f(n) = h(n) \)</div>Expands the node that looks closest to the goal. Not optimal, not complete.</div>
+    <div class="fcard"><h4>Uniform-Cost = A* with h=0</h4><div class="fmeta">UCS</div><div class="formula">\( f(n) = g(n) \)</div></div>
+    <div class="fcard"><h4>Admissible heuristic</h4><div class="fmeta">admissibility · optimistic</div><div class="formula">\( 0 \le h(n) \le h^{*}(n) \)</div>Never overestimates true cost-to-go. ⇒ A* optimal (tree search).</div>
+    <div class="fcard"><h4>Consistent (monotone) heuristic</h4><div class="fmeta">consistency · triangle inequality</div><div class="formula">\( h(n) \le c(n,a,n') + h(n') \)</div>⇒ f non-decreasing along a path; A* optimal (graph search), no re-opening. Consistent ⟹ admissible (not vice-versa).</div>
+    <div class="fcard"><h4>Heuristic dominance</h4><div class="fmeta">dominate · informative</div><div class="formula">\( h_2(n) \ge h_1(n)\ \forall n \Rightarrow h_2 \text{ dominates } h_1\)</div>Combine admissibly with the <strong>max</strong>: h = max(h₁,h₂,…).</div>
+    <div class="fcard"><h4>Effective branching factor</h4><div class="fmeta">b* · heuristic quality</div><div class="formula">\( N + 1 = 1 + b^{*} + (b^{*})^2 + \dots + (b^{*})^d \)</div>N = nodes generated, d = solution depth. Closer to 1 = better heuristic.</div>
+    <div class="fcard"><h4>Relaxed-problem heuristic</h4><div class="fmeta">relaxed · pattern database · landmark</div>Remove constraints → optimal cost of the easier problem is a lower bound = admissible. <em>Pattern DB</em>: store exact sub-problem costs. <em>Landmarks</em>: distance via nearest landmark.</div>
+    <div class="fcard"><h4>8-puzzle heuristics</h4><div class="fmeta">misplaced · Manhattan</div>h₁ = #misplaced tiles; h₂ = Σ Manhattan distances. h₂ dominates h₁. (Example start: h₁=8, h₂=18.)</div>
+
+    <h2>Local search &amp; optimisation</h2>
+    <div class="fcard"><h4>Hill climbing</h4><div class="fmeta">steepest ascent · plateau · ridge</div>Keep one state, move to the best neighbour. Fails at local maxima, plateaus, ridges. Escapes: sideways moves, random restart, stochastic choice.</div>
+    <div class="fcard"><h4>Simulated annealing acceptance</h4><div class="fmeta">annealing · temperature</div><div class="formula">accept worsening move with \( P = e^{-\Delta E / T} \)</div>T=∞ ⇒ random walk (P=1); T→0 ⇒ hill climbing.</div>
+    <div class="fcard"><h4>Local search special cases</h4><div class="fmeta">beam · GA</div>Beam k=1 → hill climbing · SA T=∞ → random walk · GA N=1 → stochastic hill climbing.</div>
+    <div class="fcard"><h4>GA roulette-wheel selection</h4><div class="fmeta">genetic · fitness proportionate</div><div class="formula">\( P(i) = \dfrac{f_i}{\sum_j f_j} \)</div>Selection probability ∝ fitness.</div>
+    <div class="fcard"><h4>GA operators</h4><div class="fmeta">crossover · mutation</div>Crossover swaps substrings of two parents at a split point; mutation randomly alters a gene (adds diversity; no convergence guarantee).</div>
+
+    <h2>Ant Colony Optimization</h2>
+    <div class="fcard"><h4>ACO transition probability</h4><div class="fmeta">ACO · pheromone · eta</div><div class="formula">\( P_{ij} = \dfrac{\tau_{ij}^{\alpha}\,\eta_{ij}^{\beta}}{\sum_{h\notin visit}\tau_{ih}^{\alpha}\,\eta_{ih}^{\beta}}, \quad \eta_{ij}=\tfrac{1}{\text{cost}(i,j)} \)</div></div>
+    <div class="fcard"><h4>ACO pheromone update</h4><div class="fmeta">evaporation · deposit</div><div class="formula">\( \tau_{ij}^{new} = (1-\rho)\,\tau_{ij}^{old} + \Delta\tau_{ij}, \quad \Delta\tau_{ij}=\tfrac{Q}{f_k} \text{ if used} \)</div>ρ = evaporation (exploration); deposit reinforces short tours (exploitation).</div>
+
+    <h2>Adversarial search / games</h2>
+    <div class="fcard"><h4>Game definition</h4><div class="fmeta">zero-sum · utility</div>Initial state · PLAYER(s) · ACTIONS(s) · RESULT(s,a) · TERMINAL-TEST(s) · UTILITY(s,p). Zero-sum: MAX +1 ⇒ MIN −1.</div>
+    <div class="fcard"><h4>Minimax recurrence</h4><div class="fmeta">minimax</div><div class="formula">MAX node = max(children) · MIN node = min(children) · leaf = utility/eval</div>Time O(b^m), space O(bm).</div>
+    <div class="fcard"><h4>Static evaluation function</h4><div class="fmeta">eval · heuristic position</div>Estimates a non-terminal position's value (e.g. material + king safety + mobility + control). Used with a depth limit when full search is infeasible.</div>
+    <div class="fcard"><h4>Alpha-Beta bounds &amp; cut-off</h4><div class="fmeta">alpha beta pruning</div>α = best MAX can guarantee (start −∞); β = best MIN can guarantee (start +∞). <strong>Prune when β ≤ α.</strong> Same result as minimax.</div>
+    <div class="fcard"><h4>Alpha-Beta complexity</h4><div class="fmeta">move ordering</div><div class="formula">best case O(b^(m/2)) · worst case O(b^m)</div>Perfect move ordering ⇒ effective branching √b ⇒ search twice as deep.</div>
+    <div class="fcard"><h4>MCTS — four phases</h4><div class="fmeta">monte carlo tree search · rollout</div>Selection → Expansion → Simulation (rollout) → Backpropagation. Repeat; pick the best-sampled move.</div>
+    <div class="fcard"><h4>UCB / UCT (selection)</h4><div class="fmeta">exploration exploitation</div><div class="formula">\( UCB_i = \dfrac{w_i}{n_i} + c\sqrt{\dfrac{\ln N}{n_i}} \)</div>Exploit (win rate) + explore (fewer visits).</div>
+    <div class="fcard"><h4>Stochastic games</h4><div class="fmeta">expectiminimax · chance node</div>Chance nodes back up the expected value Σ p·value (expectiminimax).</div>
+
+    <h2>Agents &amp; environments</h2>
+    <div class="fcard"><h4>Agent function</h4><div class="fmeta">PEAS · architecture</div><div class="formula">\( f : P^{*} \to A \), &nbsp; agent = architecture + program</div></div>
+    <div class="fcard"><h4>PEAS</h4><div class="fmeta">performance environment actuators sensors</div>Specify a task environment by Performance measure, Environment, Actuators, Sensors.</div>
+    <div class="fcard"><h4>Six environment properties</h4><div class="fmeta">observable deterministic episodic static discrete agents</div>Observable (full/partial) · deterministic/stochastic · episodic/sequential · static/dynamic · discrete/continuous · single/multi-agent. <strong>Real world</strong> = partially observable, stochastic, sequential, dynamic, continuous, multi-agent.</div>
+    <div class="fcard"><h4>Five agent types</h4><div class="fmeta">reflex model goal utility learning</div>Simple reflex (reacts) · model-based (remembers) · goal-based (aims) · utility-based (optimises) · learning (improves).</div>
+    <div class="fcard"><h4>Problem formulation (5 parts)</h4><div class="fmeta">initial actions transition goal cost</div>Initial state · actions · transition model RESULT(s,a) · goal test · path cost.</div>
+
+  </div>
+  <div class="card" id="noresult" style="display:none;text-align:center">No formulas match — try another keyword.</div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+  (function(){
+    const q = document.getElementById('search');
+    const cards = [...document.querySelectorAll('.fcard')];
+    const heads = [...document.querySelectorAll('#cards h2')];
+    const count = document.getElementById('count');
+    const nores = document.getElementById('noresult');
+    function setCount(){ count.textContent = cards.length + ' entries'; }
+    setCount();
+    q.addEventListener('input', ()=>{
+      const term = q.value.trim().toLowerCase();
+      let shown = 0;
+      cards.forEach(c=>{ const hit = c.textContent.toLowerCase().includes(term); c.style.display = hit?'':'none'; if(hit) shown++; });
+      // hide a heading if all its following cards (until next heading) are hidden
+      heads.forEach(h=>{ let el=h.nextElementSibling, any=false; while(el && !(el.tagName==='H2')){ if(el.classList.contains('fcard') && el.style.display!=='none') any=true; el=el.nextElementSibling; } h.style.display = (term==='' || any)?'':'none'; });
+      nores.style.display = shown===0 ? 'block':'none';
+      count.textContent = term==='' ? cards.length+' entries' : shown+' match';
+      if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise();
+    });
+  })();
+</script>
+</body>
+</html>

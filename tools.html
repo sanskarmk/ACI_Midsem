@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithm Visualizers · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tools">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Visualizers</div>
+    <h1>Algorithm Visualizers</h1>
+    <p class="lead">Step through the algorithms that carry the most marks. Use <strong>Step ▸</strong> to go one move at a time, <strong>Auto ▶</strong> to play, and <strong>Reset</strong>/dropdowns to change settings. The log explains every action.</p>
+  </div>
+
+  <section>
+    <h2>1 · Informed search — A* / Greedy / Uniform-Cost</h2>
+    <p>The same graph, three algorithms. Switch the dropdown and notice: <strong>A*</strong> and <strong>UCS</strong> reach the optimal cost-8 path <code>S→B→C→G</code>, while <strong>Greedy</strong> is lured by D's small heuristic into the cost-11 path <code>S→B→D→G</code>. This is the textbook reason Greedy isn't optimal.</p>
+    <div data-viz="graph" data-preset="playground"></div>
+    <div class="box exam"><div class="box-title">How to read it</div>Each node shows <code>h=</code> (heuristic) and, once reached, <code>g=</code> (cost so far). A* expands the node with the smallest <code>f = g + h</code>. Orange ring = on OPEN/frontier; green = CLOSED; blue = current; pink = final path.</div>
+  </section>
+
+  <section>
+    <h2>2 · Minimax</h2>
+    <p>The CS8 tree (root = MAX). Values back up from the leaves: MAX nodes (squares) take the max of their children, MIN nodes (circles) take the min. The root resolves to <strong>6</strong>. Switch the dropdown to Alpha-Beta to compare.</p>
+    <div data-viz="tree" data-preset="cs8" data-mode="mm"></div>
+  </section>
+
+  <section>
+    <h2>3 · Alpha-Beta pruning</h2>
+    <p>Same tree, but now branches that can't change the result turn <span style="color:var(--bad);font-weight:700">red</span> and are skipped. The answer is still 6 — α-β never changes the decision, it just does less work. Watch α and β tighten in the log.</p>
+    <div data-viz="tree" data-preset="altA" data-mode="ab"></div>
+    <p class="dim">Tip: this preset uses a different set of leaf values so you can practise on a fresh tree. Reset re-runs it.</p>
+  </section>
+
+  <section>
+    <h2>4 · Hill climbing on 4-Queens</h2>
+    <p>Fitness = number of attacking pairs (minimise; 0 = solved). "Climb" moves a queen to the best-improving row. It often gets <strong>stuck at a local optimum / plateau</strong> — exactly hill climbing's weakness — at which point only a <strong>random restart</strong> helps.</p>
+    <div data-viz="nqueens"></div>
+  </section>
+
+  <section class="card pad-lg">
+    <h3 style="margin-top:0">Where these show up in the exam</h3>
+    <ul>
+      <li><strong>A* / IDA*</strong> on a grid or graph → Q2 of most papers (≈ 9 marks). Practise the <a href="papers.html">solved papers</a>.</li>
+      <li><strong>Minimax + Alpha-Beta</strong> → the regular (games) papers; learn to <em>list which nodes are pruned</em>.</li>
+      <li><strong>Hill climbing / local search</strong> → conceptual + small numericals; know the failure modes.</li>
+    </ul>
+  </section>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

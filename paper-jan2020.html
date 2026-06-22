@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jan 2020 Makeup (solved) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="paper-jan2020">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › Jan 2020 Makeup</div>
+    <h1>Mid-Sem — Jan 2020 (Makeup)</h1>
+    <div class="session-meta"><span class="pill">fully worked</span><span class="dim">Turing test · forward/backward · river crossing · UCS · sliding-tile A* · GA</span></div>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">8 marks · 1.5×4 + 2</span></div>
+    <p class="scenario">(a) One point for &amp; against the Turing Test. (b) verifying a distant cousin via a common ancestor — forward or backward search? (c) a system to classify plants by species — forward or backward? (d) <strong>farmer–wolf–goat–cabbage</strong> river crossing: devise a state representation + data structure (start &amp; goal). (e) DFS or BFS for it?</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Turing Test</h4>
+        <p><strong>For:</strong> gives an operational, behaviour-based test of intelligence without needing to define "thinking". <strong>Against:</strong> it rewards <em>imitation/deception</em> over genuine understanding, and is not reproducible or mathematically analysable.</p>
+        <h4>(b) Common ancestor → backward (goal-driven)</h4>
+        <p>You start from the <em>claimed conclusion</em> (the two are related) and search <strong>backward</strong> up the family trees to find a shared ancestor — fewer branches than enumerating all descendants forward.</p>
+        <h4>(c) Classify plants → forward (data-driven)</h4>
+        <p>Start from the <strong>observed features</strong> (data) and reason forward to the species — there are many possible species (goals), so data-driven is efficient.</p>
+        <h4>(d) State representation</h4>
+        <p>State = positions of (Farmer, Wolf, Goat, Cabbage), each on bank L or R: <code>⟨F, W, G, C⟩</code>.</p>
+        <div class="formula">Start = ⟨L, L, L, L⟩ &nbsp; Goal = ⟨R, R, R, R⟩</div>
+        <p><strong>Data structure (node):</strong> fields = the 4-tuple of bank flags; pointer to parent (for path reconstruction); the action (who crossed); path cost / depth. Illegal states (wolf+goat or goat+cabbage alone together without farmer) are pruned.</p>
+        <h4>(e) DFS vs BFS</h4>
+        <p><strong>DFS</strong> is recommended: the state space is tiny and essentially a narrow path of legal moves, so DFS expands the fewest nodes to reach the goal. (BFS would also find it but expands more.)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">7 marks · 4+2+1</span></div>
+    <p class="scenario">(a) Run <strong>Uniform Cost Search</strong> on the given state space (initial A, goal F). (b) Is UCS (as taught) tree or graph search — and why? (c) If h(n) ≥ ε for a small ε &gt; 0, the states expanded by A* are a subset of those expanded by UCS — why or why not?</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) UCS method</h4>
+        <p>Frontier is a priority queue ordered by <strong>g(n)</strong>. Expand A first; push neighbours with cumulative costs; always expand the least-g node; apply the goal test on <em>expansion</em>; if a cheaper path to a frontier node is found, update it. Continue until F is expanded → that's the optimal-cost path (tabulate g at each step using the figure's edge costs).</p>
+        <h4>(b) Tree or graph search?</h4>
+        <p><strong>Graph search</strong> — UCS keeps an explored/closed set so it doesn't re-expand a state reached by a more expensive path. Without it, multiple paths to the same state would cause redundant (even exponential) work. The closed set is what makes UCS efficient and correct on graphs with cycles.</p>
+        <h4>(c) A* expands a subset of UCS</h4>
+        <p><strong>Yes</strong> (for admissible h ≥ ε &gt; 0). UCS is A* with h = 0. Adding a positive admissible heuristic raises f = g + h for nodes <em>away</em> from the goal, so A* prioritises goal-ward nodes and never expands a node whose f exceeds C*. Every node A* expands (f ≤ C*) is also expanded by UCS, but UCS additionally expands nodes that A*'s heuristic prunes — hence A*'s expanded set ⊆ UCS's. A more informative h ⇒ a smaller subset.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">11 marks</span></div>
+    <p class="scenario"><strong>Sliding-tile puzzle</strong>: 3 black + 3 white tiles + 1 blank in a row; goal = all white on one side, all black on the other. Move #1: slide adjacent tile into the blank (cost 1). Move #2: hop over 1–2 tiles into the blank (cost = #tiles jumped). (a) complexity measures of the state space. (b) an admissible heuristic + why. (c) A* tree to depth 3. (d) argue optimality. (e) does consistency change the result?</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Complexity measures</h4>
+        <ul>
+          <li><strong>State-space size:</strong> arrangements of 3 B, 3 W, 1 blank in 7 cells = \( \dfrac{7!}{3!\,3!\,1!} = 140 \) distinct states.</li>
+          <li><strong>Branching factor:</strong> from any state, the blank can take a slide move (≤ 2 neighbours) plus hop moves over 1–2 tiles on each side ⇒ small b (≈ up to ~4–6 legal moves).</li>
+          <li><strong>Solution depth</strong> d and max depth m bound time O(b<sup>d</sup>) / space.</li>
+        </ul>
+        <h4>(b) Admissible heuristic</h4>
+        <div class="formula">h(n) = number of <strong>white tiles on the wrong side of each black tile</strong>.</div>
+        <p>Example for <code>B _ W B B W W</code>: 3 W's right of the 1st B, 2 W's right of the 2nd B, 2 W's right of the 3rd B → h = 3 + 2 + 2 = <strong>7</strong>. It's <strong>admissible</strong> because every out-of-order white tile must eventually be moved past its black tile, costing at least one move, so h never overestimates. (It counts tiles "out of place" — useful but <em>not</em> monotonic.)</p>
+        <h4>(c) A* tree to depth 3</h4>
+        <p>From the given start, generate successors, label each node with <strong>g(n), h(n), f(n)=g+h</strong>, and expand the minimum-f node, to depth 3 or until the goal. Annotate every node &amp; edge — an un-annotated tree earns no credit.</p>
+        <h4>(d) Optimality</h4>
+        <p>A* with an admissible heuristic is optimal: at the point of expanding any goal, no frontier node on the true optimal path has f ≤ C* left unexpanded (the admissibility argument from <a href="paper-aug2019-makeup.html">Aug-2019 Makeup Q2b</a>).</p>
+        <h4>(e) Effect of consistency</h4>
+        <p>The optimal solution (cost) is the <strong>same</strong> whether h is merely admissible or also consistent. Consistency only changes <em>efficiency</em>: with a consistent h, once A* expands a node it has found the best path to it, so <strong>no node needs re-opening</strong>. A merely-admissible (non-monotonic) heuristic can force re-expansions but still yields the optimal answer.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">4 marks</span></div>
+    <p class="scenario"><strong>GA</strong> for 2a + 7b − 5c + d = 0, a,b,c,d ∈ [−20, 20]. Show the first iteration of each step (no need to reach the final solution).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (worked)</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <ol class="steps">
+          <li><strong>Representation:</strong> chromosome = list [a, b, c, d], e.g. [3, 2, 3, 1] ⇒ a=3,b=2,c=3,d=1.</li>
+          <li><strong>Initial population (random):</strong> P1 [10,−2,4,1], P2 [−5,6,8,0], P3 [12,0,5,−3], P4 [1,1,1,1].</li>
+          <li><strong>Fitness</strong> — target is 0, so use error E = |2a + 7b − 5c + d|; lower is better.
+            <div class="tbl-wrap"><table class="compact center-cells">
+              <tr><th>Chrom</th><th>2a+7b−5c+d</th><th>E</th></tr>
+              <tr><td>P1 [10,−2,4,1]</td><td>20−14−20+1 = −13</td><td>13</td></tr>
+              <tr><td>P2 [−5,6,8,0]</td><td>−10+42−40+0 = −8</td><td>8</td></tr>
+              <tr><td>P3 [12,0,5,−3]</td><td>24+0−25−3 = −4</td><td><b>4 (fittest)</b></td></tr>
+              <tr><td>P4 [1,1,1,1]</td><td>2+7−5+1 = 5</td><td>5</td></tr>
+            </table></div></li>
+          <li><strong>Selection:</strong> roulette by 1/(1+E) → P3 (E=4) and P4 (E=5) most likely.</li>
+          <li><strong>Crossover</strong> (single point after gene 2): P3 [12,0 | 5,−3], P4 [1,1 | 1,1] → Child1 [12,0,1,1] (2·12+0−5+1 = 20, E=20), Child2 [1,1,5,−3] (2+7−25−3 = −19, E=19).</li>
+          <li><strong>Mutation:</strong> tweak one gene toward feasibility, e.g. Child2 b:1→3 → [1,3,5,−3]: 2+21−25−3 = −5, E=5. Re-evaluate &amp; iterate (a true solution, e.g. [0,0,0,0] or [5,0,2,0]: 10−10=0, is reached over generations).</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="paper-aug2019-makeup.html"><div class="dir">‹ Previous</div><div class="ttl">Aug 2019 — Makeup</div></a>
+    <a class="card next" href="practice.html"><div class="dir">Next ›</div><div class="ttl">Practice question bank</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

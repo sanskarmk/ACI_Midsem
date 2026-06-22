@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jul 2025 Makeup (with answers) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="paper-jul2025">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › Jul 2025 Makeup</div>
+    <h1>Mid-Sem — July 2025 (Makeup)</h1>
+    <div class="session-meta">
+      <span class="pill green">★ official answer key</span><span class="pill">AIMLCZG557</span>
+      <span class="dim">13-07-2025 · 2 hours · 30 marks · 4 questions</span>
+    </div>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">6 marks · 2+2+2</span></div>
+    <p class="scenario">Automated <strong>criminal identification system</strong>: 10 cameras in high-crime areas scan faces and match against a database of known criminals. (a) problem formulation, (b) PEAS, (c) task-environment dimensions.</p>
+    <div class="solution">
+      <button class="sol-toggle"><span class="sol-badge">Official answer</span> Show solution <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Problem formulation</h4>
+        <ul>
+          <li><strong>Initial state:</strong> cameras operational, criminal database loaded, no suspect identified yet.</li>
+          <li><strong>Goal state:</strong> everyone captured is scanned &amp; matched/not-matched; matches flagged for action.</li>
+          <li><strong>Actions:</strong> capture feed; detect &amp; extract facial/biometric features; compare with database; classify matched/not; alert if matched.</li>
+          <li><strong>Transition model:</strong> after scan+compare, update suspect status and trigger response (alert/ignore/log).</li>
+          <li><strong>Path cost:</strong> minimise false matches, reduce detection latency, optimise resources &amp; alert accuracy.</li>
+        </ul>
+        <h4>(b) PEAS</h4>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><td><b>Performance</b></td><td>accuracy of ID, false-match rate, real-time speed, crime-prevention success, efficiency</td></tr>
+          <tr><td><b>Environment</b></td><td>streets/public areas, varying lighting &amp; weather, moving crowds</td></tr>
+          <tr><td><b>Actuators</b></td><td>alert systems (audio/visual), police-notification interfaces, camera zoom/focus controls</td></tr>
+          <tr><td><b>Sensors</b></td><td>CCTV cameras, facial-recognition software, motion &amp; infrared sensors, biometric scanners</td></tr>
+        </table></div>
+        <h4>(c) Dimensions</h4>
+        <ol>
+          <li><strong>Fully observable</strong> — biometric features captured by the surveillance grid.</li>
+          <li><strong>Deterministic</strong> — recognition follows a fixed algorithm given clear input.</li>
+          <li><strong>Dynamic</strong> — people move; the scene changes during identification.</li>
+          <li><strong>Discrete</strong> — output states are match / no-match.</li>
+          <li><strong>Multi-agent</strong> — system and suspects both act in the environment.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">9 marks · 3+3+3</span></div>
+    <p class="scenario">Single-player <strong>Pac-Man</strong>: eat at least one red and one blue pellet to end the game. Four directional actions, cannot stay still. (a) search tree to 3 levels, (b) path cost &amp; heuristic of every node, (c) run <strong>A*</strong> with the OPEN/CLOSED lists for the first 5 closed-list updates.</p>
+    <div class="box def" style="margin:10px 0"><div class="box-title">Cost &amp; heuristic (given)</div>
+      Uniform transition cost = 5. Path cost = 5 + (remaining pellets in resulting state) + (obstacles/black cells adjacent to Pac-Man in the resulting state).<br>
+      H(n) = smallest Manhattan distance to <em>any</em> remaining pellet. Worked: from the start, distances to pellets are 1, 1, 3, 3 ⇒ H(start) = min = <strong>1</strong>.</div>
+    <div class="solution">
+      <button class="sol-toggle"><span class="sol-badge">Official answer</span> Show solution <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>A* expands the OPEN node with the smallest <code>f = g + h</code>, applies the goal test on expansion, and moves expanded nodes to CLOSED. Official trace (node f-values in brackets):</p>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><th>OPEN list</th><th>CLOSED</th><th>Goal?</th><th>Successors</th></tr>
+          <tr><td>S0()</td><td>{}</td><td>S0 not goal</td><td>S1(10), S2(12), S3(11)</td></tr>
+          <tr><td>S1(10), S2(12), S3(11)</td><td>{S0}</td><td>S1 not goal</td><td>S4(10), S5(11), S6(9)</td></tr>
+          <tr><td>S4(10), S5(11), S6(9), S2(12), S3(11)</td><td>{S0, S1}</td><td>expand S6 (f=9) — not goal</td><td>S13(10)</td></tr>
+          <tr><td>S13(10), S5(11), S2(12), S3(11)</td><td>{S0, S1, S6}</td><td>expand S4 / S13 (f=10)</td><td>…</td></tr>
+          <tr><td>…</td><td>{S0, S1, S6, S4, S13}</td><td><b>S13 is the goal</b></td><td>—</td></tr>
+        </table></div>
+        <div class="box exam"><div class="box-title">Marking method</div>Tree to 3 levels (3 M) · g/h/f per level (3 M) · A* construction (2 M) + best path (1 M). Always show the OPEN/CLOSED snapshot at every expansion — that's where the method marks are. Lowest-f node is expanded first (e.g. S6 at f = 9 before the f = 10/11/12 nodes).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">8 marks</span></div>
+    <p class="scenario"><strong>ACO</strong> for a courier: depot D, customers C1, C2; visit each once and return. ρ=0.1, Q=80, α(pheromone)=0.6, β(distance)=0.7. Distances D-C1=7, D-C2=5, C1-C2=15. Pheromone D-C1=0.15, D-C2=0.26, C1-C2=0.48.</p>
+    <div class="solution">
+      <button class="sol-toggle"><span class="sol-badge">Official answer</span> Show solution <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>1) Transition probability from D</h4>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>τ</th><th>dist</th><th>η=1/d</th><th>τ<sup>0.6</sup>η<sup>0.7</sup></th><th>P</th></tr>
+          <tr><td>D-C1</td><td>0.15</td><td>7</td><td>0.1429</td><td>0.0821</td><td>0.3623</td></tr>
+          <tr><td>D-C2</td><td>0.26</td><td>5</td><td>0.2000</td><td>0.1444</td><td><b>0.6377 (max → C2)</b></td></tr>
+          <tr><td>C1-C2</td><td>0.48</td><td>15</td><td>0.0667</td><td>—</td><td>—</td></tr>
+        </table></div>
+        <h4>2) Pheromone updates — τ<sup>new</sup> = (1−ρ)τ + Δτ, Δτ = Q/d on the used edge</h4>
+        <p><strong>VISIT [D – C2]</strong> (Δτ = 80/5 = 16):</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>(1−ρ)τ</th><th>Δτ</th><th>new τ</th></tr>
+          <tr><td>D-C1</td><td>0.135</td><td>0</td><td>0.1350</td></tr>
+          <tr><td>D-C2</td><td>0.234</td><td>16</td><td><b>16.2340</b></td></tr>
+          <tr><td>C1-C2</td><td>0.432</td><td>0</td><td>0.4320</td></tr>
+        </table></div>
+        <p><strong>VISIT [D – C2 – C1]</strong> (Δτ = 80/15 ≈ 5.33 on C1-C2):</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>(1−ρ)τ</th><th>Δτ</th><th>new τ</th></tr>
+          <tr><td>D-C1</td><td>0.1215</td><td>0</td><td>0.1215</td></tr>
+          <tr><td>D-C2</td><td>14.6106</td><td>0</td><td>14.6106</td></tr>
+          <tr><td>C1-C2</td><td>0.3888</td><td>5.33</td><td><b>5.7221</b></td></tr>
+        </table></div>
+        <p><strong>VISIT [D – C2 – C1 – D]</strong> (Δτ = 80/7 ≈ 11.43 on D-C1):</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>(1−ρ)τ</th><th>Δτ</th><th>new τ</th></tr>
+          <tr><td>D-C1</td><td>0.10935</td><td>11.43</td><td><b>11.5379</b></td></tr>
+          <tr><td>D-C2</td><td>13.1495</td><td>0</td><td>13.1495</td></tr>
+          <tr><td>C1-C2</td><td>5.1499</td><td>0</td><td>5.1499</td></tr>
+        </table></div>
+        <div class="box intuition"><div class="box-title">Final tour</div><strong>D → C2 → C1 → D</strong>, total distance 5 + 15 + 7 = <strong>27</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">6 marks · 3+3</span></div>
+    <p class="scenario"><strong>GA knapsack</strong> — a rescue drone (capacity 9 kg) chooses among FP (4 kg, value 40), PH (3 kg, 35), FAK (2 kg, 30), SF (5 kg, 50). Chromosome = [FP, PH, FAK, SF] ∈ {0,1}. Fitness = total value if weight ≤ 9, else <strong>50% of total value</strong> (overload penalty). (a) 4 chromosomes + fitness, (b) selection, crossover, mutation.</p>
+    <div class="solution">
+      <button class="sol-toggle"><span class="sol-badge">Official answer</span> Show solution <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Four parents with fitness</h4>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Parent [FP,PH,FAK,SF]</th><th>Weight</th><th>Total value</th><th>Fitness</th></tr>
+          <tr><td>P1 [0,1,1,1]</td><td>3+2+5 = 10 ❌&gt;9</td><td>115</td><td><b>57.5</b> (×0.5 penalty)</td></tr>
+          <tr><td>P2 [0,1,0,1]</td><td>3+5 = 8 ✓</td><td>85</td><td><b>85</b></td></tr>
+          <tr><td>P3 [1,1,0,0]</td><td>4+3 = 7 ✓</td><td>75</td><td><b>75</b></td></tr>
+          <tr><td>P4 [0,0,1,1]</td><td>2+5 = 7 ✓</td><td>80</td><td><b>80</b></td></tr>
+        </table></div>
+        <h4>(b) Selection → crossover → mutation</h4>
+        <p><strong>Selection</strong> (highest fitness): P2 (85) and P4 (80) — also P3 (75); P1 penalised to 57.5.</p>
+        <p><strong>Crossover</strong> — single split of P2 [0,1,0,1] &amp; P3 [1,1,0,0]:</p>
+        <div class="formula">Offspring = [0,1,0,0] (PH only, wt 3, value 35).</div>
+        <p>— double split of P4 [0,0,1,1] &amp; P1 [0,1,1,1]:</p>
+        <div class="formula">Offspring = [0,1,1,1] → wt 10 ❌ (penalised) and [0,0,1,1] → wt 7 ✓ value 80.</div>
+        <p><strong>Mutation</strong> — flip one bit per child, e.g. C1 [0,1,1,0] (PH+FAK, wt 5, value 65), C2 [1,0,0,1] (FP+SF, wt 9 ✓, value 90 — best so far!), C3 [0,1,0,1], C4 [0,0,1,0].</p>
+        <div class="box intuition"><div class="box-title">Note</div>The optimum here is <strong>FP + SF = [1,0,0,1]</strong>: weight 9 (exactly at capacity), value 90 — which a mutation can discover.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="paper-jun2025.html"><div class="dir">‹ Previous</div><div class="ttl">Jun 2025 — Regular</div></a>
+    <a class="card next" href="paper-regular-set.html"><div class="dir">Next ›</div><div class="ttl">Comprehensive Regular Set</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aug 2019 Regular (solved) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="paper-aug2019-reg">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › Aug 2019 Regular</div>
+    <h1>Mid-Sem — Aug 2019 (Regular)</h1>
+    <div class="session-meta"><span class="pill">fully worked</span><span class="dim">AI defs · algorithm comparison · A* · local-search special cases · minimax</span></div>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">7 marks · 1+2+2+2</span></div>
+    <p class="scenario">(a) Define AI in your own words. (b) Pick two of {McCarthy, Newell, Turing, Hebb} and state their key contribution. (c) PEAS for a <strong>Domestic Trading Agent</strong> (DTA) that buys items by collecting seller bids and maximising utility (meeting delivery date, low cost). (d) For the DTA say whether it is fully observable / multi-agent / stochastic / episodic.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Definition</h4>
+        <p>AI is the study and construction of <strong>rational agents</strong> — systems that perceive their environment and act to maximise their expected performance measure, exhibiting abilities (reasoning, learning, planning, perception) we associate with intelligence.</p>
+        <h4>(b) Two researchers</h4>
+        <ul>
+          <li><strong>Alan Turing</strong> — formalised computation (the Turing machine) and proposed the <em>Turing Test</em> as an operational criterion for machine intelligence; foundational to the whole field.</li>
+          <li><strong>John McCarthy</strong> — coined the term "Artificial Intelligence" (Dartmouth, 1956) and invented <em>LISP</em>, the language of early AI; championed logic/knowledge representation.</li>
+          <li><span class="dim">(Newell — co-built the Logic Theorist &amp; General Problem Solver, separating knowledge from inference. Hebb — Hebbian learning: "neurons that fire together wire together", basis of neural learning.)</span></li>
+        </ul>
+        <h4>(c) DTA PEAS</h4>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><td><b>Performance</b></td><td>utility = items bought meeting deadline at lowest cost; budget respected; user satisfaction</td></tr>
+          <tr><td><b>Environment</b></td><td>online marketplace, many seller agents, the family's request list, prices/bids, delivery times</td></tr>
+          <tr><td><b>Actuators</b></td><td>publish item list, send/accept bids, place orders, notify the family</td></tr>
+          <tr><td><b>Sensors</b></td><td>receive bids, prices, delivery estimates, item availability, user inputs</td></tr>
+        </table></div>
+        <h4>(d) Properties</h4>
+        <ul>
+          <li><strong>Fully observable?</strong> No — partially observable; the DTA can't see sellers' true costs/intentions, only their bids.</li>
+          <li><strong>Multi-agent?</strong> Yes — many self-interested seller agents (competitive/strategic).</li>
+          <li><strong>Stochastic?</strong> Yes — bids, availability and delivery outcomes are uncertain.</li>
+          <li><strong>Episodic?</strong> No — sequential; earlier purchase decisions affect remaining budget &amp; later choices.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">8 marks · 4+4</span></div>
+    <p class="scenario">(a) Compare <strong>IDDFS, UCS, A*, MA* (memory-bounded A*)</strong> on completeness, optimality, time &amp; space. (b) Apply A* on the given state space with heuristic h(1..8) = 7,3,3,6,3,1,1,0; show the sequence of expanded nodes and f-computations (ties → lower-numbered node first).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Comparison</h4>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th></th><th>IDDFS</th><th>UCS</th><th>A*</th><th>MA*</th></tr>
+          <tr><td><b>Complete</b></td><td>Yes</td><td>Yes (cost ≥ ε)</td><td>Yes</td><td>Yes (if enough memory for shallowest solution)</td></tr>
+          <tr><td><b>Optimal</b></td><td>Yes (equal step cost)</td><td>Yes</td><td>Yes (admissible h)</td><td>Yes (if optimal soln fits memory)</td></tr>
+          <tr><td><b>Time</b></td><td>O(b<sup>d</sup>)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td><td>exp. (≤ b<sup>d</sup>)</td><td>depends; can be worse from re-expansions</td></tr>
+          <tr><td><b>Space</b></td><td>O(bd)</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td><td>O(b<sup>d</sup>) — keeps all nodes</td><td><b>O(memory bound)</b> — its whole point</td></tr>
+        </table></div>
+        <p>MA*/SMA* trades A*'s huge memory for a fixed bound by dropping the worst-f nodes (remembering their value in the parent), re-generating them if needed.</p>
+        <h4>(b) A* method</h4>
+        <p>Start node 1 (f = g + h, g(1)=0, f=7). Repeatedly expand the lowest-f frontier node; for each successor s, g(s)=g(parent)+edge cost, f(s)=g(s)+h(s). On ties pick the lower-numbered node. Tabulate f for every frontier node at each step; expand until node 8 (h=0, the goal) is expanded. The very informative tail (h(6)=h(7)=1, h(8)=0) means once you reach 6 or 7 the search rushes to 8. Write each step's frontier with f-values — "only the final answer fetches no credit."</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">7.5 marks · 3+4.5</span></div>
+    <p class="scenario">(a) Name the algorithm each special case reduces to: (i) local beam search k=1, (ii) simulated annealing with T=∞ always, (iii) GA with population N=1. (b) 4-queens with queens at (1,1),(2,2),(3,3),(4,4); heuristic = attacking pairs. (i) heuristic value, (ii) one step of <em>first-choice</em> hill climbing, (iii) with simulated annealing at T=0.2, how likely is that move accepted?</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Special cases</h4>
+        <ul>
+          <li>(i) beam k=1 → <strong>(steepest-ascent) hill climbing</strong> (one state, move to best neighbour).</li>
+          <li>(ii) SA with T=∞ → <strong>random walk</strong>: e<sup>−ΔE/T</sup>→e<sup>0</sup>=1, so every move (even worsening) is accepted.</li>
+          <li>(iii) GA with N=1 → <strong>(stochastic) hill climbing</strong> via mutation only (no crossover possible with one individual).</li>
+        </ul>
+        <h4>(b) 4-Queens on the main diagonal</h4>
+        <p>(i) All four queens lie on one diagonal, so <em>every</em> pair attacks: \(h = \binom{4}{2} = \mathbf{6}\) attacking pairs.</p>
+        <p>(ii) <strong>First-choice hill climbing</strong> generates successors (move one queen within its column) and accepts the <em>first</em> that improves h. e.g. move the column-4 queen from row 4 to row 1: it no longer shares the main diagonal with the others; recount pairs → h drops (e.g. to 3). Accept that first improving move.</p>
+        <p>(iii) <strong>Simulated annealing</strong> accepts an improving move with probability 1. If instead the proposed move <em>worsened</em> h by Δ, acceptance = \(e^{-\Delta/T}\). With T = 0.2 and, say, Δ = 1: \(P = e^{-1/0.2} = e^{-5} \approx 0.0067\) — very unlikely. (Since our move <em>improves</em> h, it is accepted with probability 1.)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">7.5 marks · 3+4.5</span></div>
+    <p class="scenario">(a) Compute the minimax value of every internal node (A…L) of the given game tree. (b) A vacuum world where the <em>Right</em> action is <strong>non-deterministic</strong> (may stay or move); fully observable; goal = both tiles clean. Draw the search tree and give a solution.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (method)</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Minimax</h4>
+        <p>Work <strong>bottom-up</strong>: leaves carry utilities; at each MAX node take the max of its children, at each MIN node take the min, alternating by level. Fill the A…L table from the deepest level upward; the root's value is MAX's guaranteed outcome. (Use the figure's leaf values; the algorithm is the recurrence MAX = max(children), MIN = min(children).)</p>
+        <h4>(b) Non-deterministic vacuum → AND-OR search</h4>
+        <p>Because <em>Right</em> may or may not move the agent, a single action has <strong>multiple outcomes</strong>, so a fixed action sequence won't guarantee the goal. Use an <strong>AND-OR search tree</strong>:</p>
+        <ul>
+          <li><strong>OR nodes</strong> = the agent's choice of action (Suck / Left / Right).</li>
+          <li><strong>AND nodes</strong> = the set of possible outcomes of a non-deterministic action — the plan must work for <em>all</em> of them.</li>
+        </ul>
+        <p>The solution is a <strong>contingency plan</strong>, e.g.: <code>Suck; while still in left tile: Right; Suck</code> — i.e. "[Suck, Right, if not moved then Right again, …, Suck]". Repeating Right handles the "stayed in place" outcome; once in the right tile, Suck. This conditional plan reaches both-clean for every outcome.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="paper-feb2025.html"><div class="dir">‹ Previous</div><div class="ttl">Feb 2025 — Makeup</div></a>
+    <a class="card next" href="paper-aug2019-makeup.html"><div class="dir">Next ›</div><div class="ttl">Aug 2019 — Makeup</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

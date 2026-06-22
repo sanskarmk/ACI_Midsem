@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Question Bank · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="practice">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Practice</div>
+    <h1>Practice Question Bank</h1>
+    <p class="lead">~90 extra questions across all 8 modules, mixing concept &amp; numerical. Reveal each answer only after attempting it. Filter by module below.</p>
+    <div class="tabs" id="module-filter">
+      <span class="tab active" data-f="all">All</span>
+      <span class="tab" data-f="m1">S1</span><span class="tab" data-f="m2">S2</span><span class="tab" data-f="m3">S3</span>
+      <span class="tab" data-f="m4">S4</span><span class="tab" data-f="m5">S5</span><span class="tab" data-f="m6">S6</span>
+      <span class="tab" data-f="m7">S7</span><span class="tab" data-f="m8">S8</span>
+    </div>
+    <div><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <!-- ============ S1 ============ -->
+  <section data-module="m1">
+    <h2>Session 1 · Intro to AI &amp; Agents</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Name the four approaches to defining AI. <span class="chev">›</span></button><div class="sol-body">Thinking humanly (cognitive modelling), acting humanly (Turing test), thinking rationally (laws of thought/logic), acting rationally (the rational-agent approach — this course's focus).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Distinguish rationality from omniscience. <span class="chev">›</span></button><div class="sol-body">An omniscient agent knows the actual outcome of every action; a rational agent only maximises the <em>expected</em> outcome given its percepts and built-in knowledge. Rationality is about doing the best you can with what you know — not perfect foresight.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Give the PEAS for a chess-playing engine. <span class="chev">›</span></button><div class="sol-body">P: win/draw rate, move quality, time used. E: the board, the opponent, clock. A: make a move (update board), offer draw/resign. S: read the board state &amp; opponent's move &amp; clock.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> What is the agent function and how does it relate to the program? <span class="chev">›</span></button><div class="sol-body">The agent function maps percept histories to actions, \(f:P^* \to A\). The agent <em>program</em> is a concrete implementation that runs on the architecture to realise f: <strong>agent = architecture + program</strong>.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> Why is a table-driven agent impractical? <span class="chev">›</span></button><div class="sol-body">The lookup table is astronomically large (percept sequences explode), takes forever to build/learn, and gives no autonomy for unseen percepts.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Which capabilities must a machine have to pass the (total) Turing Test? <span class="chev">›</span></button><div class="sol-body">NLP, knowledge representation, automated reasoning, machine learning — plus computer vision and robotics for the <em>total</em> Turing test (physical interaction).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> State two distinct risks of AI. <span class="chev">›</span></button><div class="sol-body">Any two of: lethal autonomous weapons (scalability), mass surveillance &amp; persuasion, biased decision-making, employment/inequality shifts, safety-critical failures, cybersecurity misuse (automated phishing), deepfakes.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> What makes an agent <em>autonomous</em>? <span class="chev">›</span></button><div class="sol-body">Its behaviour is determined by its own experience — it can learn and adapt — rather than relying solely on the designer's built-in knowledge.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> What is bounded rationality? <span class="chev">›</span></button><div class="sol-body">Perfect rationality is unachievable with finite computational resources, so we design the best possible program given the machine's limits — optimise within the compute budget.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> AI agent vs Agentic AI — the key difference? <span class="chev">›</span></button><div class="sol-body">Level of <strong>autonomy</strong>. A scripted FAQ bot is an AI agent; a system that autonomously decomposes tasks, escalates, adapts and orchestrates back-end actions (reasoning via language models) is Agentic AI.</div></div>
+  </section>
+
+  <!-- ============ S2 ============ -->
+  <section data-module="m2">
+    <h2>Session 2 · Environments, Agent Types &amp; Formulation</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> List the six environment properties. <span class="chev">›</span></button><div class="sol-body">Observable (full/partial), deterministic vs stochastic, episodic vs sequential, static vs dynamic, discrete vs continuous, single- vs multi-agent.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Classify taxi driving along all six axes. <span class="chev">›</span></button><div class="sol-body">Partially observable, stochastic, sequential, dynamic, continuous, multi-agent — i.e. a full "real world" environment.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Name the five agent types with a one-word hook each. <span class="chev">›</span></button><div class="sol-body">Simple reflex (reacts), model-based reflex (remembers), goal-based (aims), utility-based (optimises), learning (improves).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> What are the four components of a learning agent? <span class="chev">›</span></button><div class="sol-body">Performance element (acts), learning element (improves it), critic (gives feedback vs a standard), problem generator (suggests exploratory actions).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> List the five components of a problem formulation. <span class="chev">›</span></button><div class="sol-body">Initial state, actions/operators, transition model RESULT(s,a), goal test, path cost.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Difference between a state and a node? <span class="chev">›</span></button><div class="sol-body">A state is a world configuration; a node is a search-tree bookkeeping structure (state + parent + action + path cost g). Two nodes can share one state if reached by different paths.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> How many states does the vacuum world have? <span class="chev">›</span></button><div class="sol-body">2 agent locations × 2² dirt configurations = <strong>8</strong> states.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> How many reachable states in the 8-puzzle? <span class="chev">›</span></button><div class="sol-body">\(9!/2 = 181{,}440\) — only half of all permutations are reachable (parity is invariant).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> Which frontier data structure gives BFS, DFS, UCS? <span class="chev">›</span></button><div class="sol-body">FIFO queue → BFS; LIFO stack → DFS; priority queue (by g or f) → UCS / A*.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> What do b, d, m mean in complexity analysis? <span class="chev">›</span></button><div class="sol-body">b = branching factor, d = depth of the shallowest goal, m = maximum depth of the state space (possibly ∞).</div></div>
+  </section>
+
+  <!-- ============ S3 ============ -->
+  <section data-module="m3">
+    <h2>Session 3 · Uninformed &amp; Informed Search (A*)</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> BFS vs DFS — completeness &amp; optimality. <span class="chev">›</span></button><div class="sol-body">BFS: complete (finite b), optimal only with equal step costs, O(b^d) time &amp; space. DFS: not complete (infinite depth), not optimal, O(b^m) time but only O(bm) space.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Why does UCS apply the goal test on expansion, not generation? <span class="chev">›</span></button><div class="sol-body">A goal can be generated via an expensive path; a cheaper path to it may still be on the frontier. Testing on expansion (when it has the lowest g) guarantees the optimal cost.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Why prefer IDS over BFS? <span class="chev">›</span></button><div class="sol-body">IDS gets BFS's completeness &amp; optimality (equal costs) but with DFS's O(bd) memory instead of O(b^d). Re-expansion overhead is small because the deepest layer dominates.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Write A*'s evaluation function and define each term. <span class="chev">›</span></button><div class="sol-body">f(n) = g(n) + h(n): g = cost so far to n, h = estimated cost from n to goal, f = estimated total path cost through n.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> Define an admissible heuristic. <span class="chev">›</span></button><div class="sol-body">0 ≤ h(n) ≤ h*(n) — it never overestimates the true cost-to-go (it's optimistic). Guarantees A* optimality in tree search.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Define a consistent (monotone) heuristic. <span class="chev">›</span></button><div class="sol-body">h(n) ≤ c(n,a,n′) + h(n′) for every successor — a triangle inequality. Ensures f never decreases along a path; needed for A* optimality in graph search.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> True or false: every admissible heuristic is consistent. <span class="chev">›</span></button><div class="sol-body">False. Every <em>consistent</em> heuristic is admissible (if h(goal)=0), but not vice versa — consistency is the stronger property.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> What does A* reduce to when h(n)=0 everywhere? <span class="chev">›</span></button><div class="sol-body">Uniform-Cost Search (f = g). Optimal but uninformed.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> Heuristic dominance — define and give its benefit. <span class="chev">›</span></button><div class="sol-body">If h₂(n) ≥ h₁(n) for all n and both admissible, h₂ dominates h₁ and A* with h₂ expands no more nodes (usually fewer).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> Numerical: nodes h(S)=6,A=6,B=4,C=3,D=2,G=0; edges S-A 2, S-B 3, A-C 4, B-C 1, B-D 5, C-D 2, C-G 4, D-G 3. Find A*'s path. <span class="chev">›</span></button><div class="sol-body">A* expands S, B(f=7), C(f=7), then reaches G with g=8. <strong>Path S→B→C→G, cost 8</strong> (optimal). Greedy would instead take S→B→D→G = 11. (Step it in the <a href="tools.html">visualizer</a>.)</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q11</span> Why is Greedy Best-First not optimal? <span class="chev">›</span></button><div class="sol-body">It uses f = h only, ignoring cost already paid, so a node with a small heuristic can lure it down an expensive path. It's also incomplete (can loop).</div></div>
+  </section>
+
+  <!-- ============ S4 ============ -->
+  <section data-module="m4">
+    <h2>Session 4 · Heuristic Design &amp; Local Search</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Why does a relaxed problem yield an admissible heuristic? <span class="chev">›</span></button><div class="sol-body">Removing constraints can only make the problem easier, so its optimal cost ≤ the true cost — a valid lower bound = admissible.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> For the 8-puzzle start, compute misplaced tiles and Manhattan distance. <span class="chev">›</span></button><div class="sol-body">h₁ (misplaced) = 8; h₂ (Manhattan) = 3+1+2+2+2+3+3+2 = <strong>18</strong>. h₂ dominates h₁.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> How do you combine two admissible heuristics and stay admissible? <span class="chev">›</span></button><div class="sol-body">Take the <strong>max</strong>: h = max(h₁, h₂). It's admissible and dominates each. (Summing could overestimate, unless the sub-problems are disjoint.)</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> What is a pattern database? <span class="chev">›</span></button><div class="sol-body">Pre-computed exact costs for every configuration of a sub-problem (e.g. a subset of tiles). During search you look up the cost — an admissible heuristic computed in O(1).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> Effective branching factor: A* generated N=12 nodes at depth d=2. Find b*. <span class="chev">›</span></button><div class="sol-body">N+1 = 1 + b* + b*² ⇒ 13 = 1 + b* + b*² ⇒ b*² + b* − 12 = 0 ⇒ <strong>b* = 3</strong>.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Name hill climbing's three failure modes. <span class="chev">›</span></button><div class="sol-body">Local maxima, plateaus (flat regions), and ridges (axis-aligned moves can't climb).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> When is random-restart hill climbing guaranteed to find the global optimum? <span class="chev">›</span></button><div class="sol-body">With infinitely many restarts (so every basin of attraction is eventually sampled), it finds the optimum with probability 1.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> How does stochastic hill climbing choose a successor? <span class="chev">›</span></button><div class="sol-body">Probabilistically, with probability proportional to each successor's fitness (improvement) — not always the steepest. The randomness helps escape local optima.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> Give an admissible heuristic for N-Queens (row-by-row). <span class="chev">›</span></button><div class="sol-body">Number of conflicting pairs of queens (minimise), or equivalently non-conflicting pairs / safe queens (maximise).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> What is the landmark heuristic? <span class="chev">›</span></button><div class="sol-body">Pre-compute distances to a few easily-reached "landmark" nodes; estimate h(n) via the nearest landmark. More informed than simple relaxations on huge graphs.</div></div>
+  </section>
+
+  <!-- ============ S5 ============ -->
+  <section data-module="m5">
+    <h2>Session 5 · Local Search, GA &amp; ACO intro</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Local beam search with k=1 reduces to? <span class="chev">›</span></button><div class="sol-body">(Steepest-ascent) hill climbing.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Simulated annealing with T=∞ at all times behaves like? <span class="chev">›</span></button><div class="sol-body">A random walk — every move is accepted (e^(−ΔE/∞) = 1).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> A GA with population N=1 is essentially? <span class="chev">›</span></button><div class="sol-body">Stochastic hill climbing by mutation only (no crossover possible with a single individual).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Define population, fitness, crossover, mutation in GA terms. <span class="chev">›</span></button><div class="sol-body">Population = set of candidate states; fitness = objective being optimised; crossover = swap substrings of two parents; mutation = randomly alter a gene for diversity.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> Roulette-wheel: fitnesses 10, 30, 40, 20 — selection probability of each? <span class="chev">›</span></button><div class="sol-body">Total 100 → 0.10, 0.30, <strong>0.40</strong>, 0.20. The fitness-40 individual is most likely selected.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Single-point crossover after position 4 of [1..8] and [8..1]? <span class="chev">›</span></button><div class="sol-body">Child1 = [1,2,3,4,4,3,2,1], Child2 = [8,7,6,5,5,6,7,8].</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> Why is mutation necessary even with good crossover? <span class="chev">›</span></button><div class="sol-body">Crossover only recombines existing genes; if a needed allele is absent from the whole population, only mutation can introduce it. It prevents premature convergence.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> Offline vs online search? <span class="chev">›</span></button><div class="sol-body">Offline: full model known, plan fully then execute (A*, UCS). Online: act–observe–update–repeat, interleaving planning &amp; acting (unknown/dynamic environments).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> Beam search k=3, successors A16 B11 C14 D18 E13 F17 (maximise) — next beam? <span class="chev">›</span></button><div class="sol-body">Keep top 3: <strong>{D=18, F=17, A=16}</strong>.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> Write the ACO transition-probability formula. <span class="chev">›</span></button><div class="sol-body">\(P_{ij} = \dfrac{\tau_{ij}^{\alpha}\eta_{ij}^{\beta}}{\sum_{h\notin visited}\tau_{ih}^{\alpha}\eta_{ih}^{\beta}}\), with η = 1/cost.</div></div>
+  </section>
+
+  <!-- ============ S6 ============ -->
+  <section data-module="m6">
+    <h2>Session 6 · ACO &amp; Neural Architecture Search</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Define η in ACO. <span class="chev">›</span></button><div class="sol-body">η_ij = 1/cost(i,j) — desirability of an edge; shorter edges are more desirable.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> What do evaporation and deposit each promote? <span class="chev">›</span></button><div class="sol-body">Evaporation (1−ρ) → exploration (forgetting old trails); deposit Δτ=Q/f_k → exploitation (reinforcing good short tours).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Write the pheromone update equation. <span class="chev">›</span></button><div class="sol-body">τ_ij^new = (1−ρ)τ_ij^old + Δτ_ij, where Δτ_ij = Q/f_k if ant k used (i,j), else 0.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> In NEAT, what does a node represent? <span class="chev">›</span></button><div class="sol-body">A single neuron (with edges = weighted connections). It starts minimal and augments topology over generations.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> How does DeepNEAT differ from NEAT? <span class="chev">›</span></button><div class="sol-body">In DeepNEAT each node = a whole layer (Conv/Dense/LSTM + hyperparameters); edges carry data flow (no weights). It evolves deep layered nets.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> What are blueprints and modules in CoDeepNEAT? <span class="chev">›</span></button><div class="sol-body">Blueprints = macro graph whose nodes point to module species; modules = reusable micro sub-networks. They co-evolve; the phenotype fills blueprint nodes with chosen modules.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> What are innovation numbers for? <span class="chev">›</span></button><div class="sol-body">Unique IDs on structural mutations so corresponding genes align correctly during crossover.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> Outline the neuroevolution loop. <span class="chev">›</span></button><div class="sol-body">Create population → train each → measure fitness → select best → generate offspring (mutation+crossover) → repeat.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> What is shared fitness in CoDeepNEAT? <span class="chev">›</span></button><div class="sol-body">The assembled network's score is credited back to both the blueprint and every module used, so good building blocks are favoured across generations.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> What is the bilevel optimisation in NAS? <span class="chev">›</span></button><div class="sol-body">Architecture (topology/DNA) found by evolution (high-level); weights learned by gradient descent (low-level) within each architecture.</div></div>
+  </section>
+
+  <!-- ============ S7 ============ -->
+  <section data-module="m7">
+    <h2>Session 7 · Adversarial Search &amp; Minimax</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> What value backs up at MAX vs MIN nodes? <span class="chev">›</span></button><div class="sol-body">MAX backs up the maximum of its children; MIN backs up the minimum.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Minimax time &amp; space complexity. <span class="chev">›</span></button><div class="sol-body">Time O(b^m), space O(bm) (depth-first), for branching b and depth m.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Why use a static evaluation function? <span class="chev">›</span></button><div class="sol-body">Large game trees can't be searched to terminals, so we cut off at a depth limit and estimate the non-terminal position's value.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> List the six components defining a game. <span class="chev">›</span></button><div class="sol-body">Initial state, PLAYER(s), ACTIONS(s), RESULT(s,a), TERMINAL-TEST(s), UTILITY(s,p).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> What is a two-player zero-sum game? <span class="chev">›</span></button><div class="sol-body">Two players with exactly opposite goals; one's gain is the other's loss (MAX +1 ⇒ MIN −1).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Numerical: root MAX, MIN children with leaves (4,7) and (2,6). Minimax value? <span class="chev">›</span></button><div class="sol-body">Left MIN = 4, right MIN = 2, root MAX = max(4,2) = <strong>4</strong> (left branch).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> Leaves left (+3,+5), right (−2,+4). Why can't MAX grab +5? <span class="chev">›</span></button><div class="sol-body">After MAX picks left, MIN replies with +3 (not +5). Left = min(+3,+5)=+3, right = −2, root = +3. Always evaluate the opponent's best reply.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> Chess eval: material +5, king safety +2, mobility +1, control +2. Value? <span class="chev">›</span></button><div class="sol-body">+10 — good for MAX (White).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> Castle Battle: Eval = 2·Soldier + 3·Gate + 2·Safety + 4·Supply. Compute L2(1,4,0,1). <span class="chev">›</span></button><div class="sol-body">2·1 + 3·4 + 2·0 + 4·1 = 2+12+0+4 = <strong>18</strong>.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> State the minimax principle in one line. <span class="chev">›</span></button><div class="sol-body">Choose the move whose worst-case (optimal-opponent) outcome is best — maximise the minimum.</div></div>
+  </section>
+
+  <!-- ============ S8 ============ -->
+  <section data-module="m8">
+    <h2>Session 8 · Alpha-Beta Pruning &amp; MCTS</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Does alpha-beta change minimax's answer? <span class="chev">›</span></button><div class="sol-body">No — it returns the identical value/move, only skipping branches that can't affect the result.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> State the cut-off condition. <span class="chev">›</span></button><div class="sol-body">β ≤ α — the current player already has a better option elsewhere, so prune the rest of the subtree.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> What do α and β represent? <span class="chev">›</span></button><div class="sol-body">α = best (highest) value MAX can guarantee so far (lower bound); β = best (lowest) value MIN can guarantee so far (upper bound). Start α=−∞, β=+∞.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Best- vs worst-case complexity of alpha-beta. <span class="chev">›</span></button><div class="sol-body">Best case (perfect move ordering) O(b^(m/2)) — effective branching √b; worst case (bad ordering) O(b^m) = no better than minimax.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> Numerical: leaves 6,5,8,10,2,1,9,12 (root MAX). Root value &amp; pruned leaves? <span class="chev">›</span></button><div class="sol-body">Root = <strong>6</strong>. Pruned leaves: <strong>10, 9, 12</strong> (β-cutoff prunes 10; α-cutoff prunes the 9,12 subtree). Try it in the <a href="tools.html">visualizer</a>.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Name the four MCTS phases. <span class="chev">›</span></button><div class="sol-body">Selection, Expansion, Simulation (rollout), Backpropagation.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> What does the UCB formula balance? <span class="chev">›</span></button><div class="sol-body">Exploitation (win rate w/n) vs exploration (c·√(ln N / n)) — rises with value, falls with visits; every option tried at least once.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> When is MCTS preferable to alpha-beta? <span class="chev">›</span></button><div class="sol-body">When branching is huge or a good static eval is hard to design (e.g. Go). MCTS needs no hand-crafted eval and is anytime.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> How are stochastic games handled? <span class="chev">›</span></button><div class="sol-body">Add chance nodes that back up the <em>expected</em> value (Σ probability × child value) — expectiminimax (e.g. backgammon).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> Preconditions for a combinatorial game (for MCTS)? <span class="chev">›</span></button><div class="sol-body">Two players, sequential (alternating turns), perfect information, a finite set of well-defined moves (chess, Go, tic-tac-toe).</div></div>
+  </section>
+
+</main>
+<script src="assets/app.js"></script>
+<script>
+  // module filter
+  (function(){
+    const tabs = document.querySelectorAll('.tab');
+    const secs = document.querySelectorAll('section[data-module]');
+    tabs.forEach(t=>t.addEventListener('click',()=>{
+      tabs.forEach(x=>x.classList.remove('active')); t.classList.add('active');
+      const f=t.dataset.f;
+      secs.forEach(s=> s.style.display = (f==='all'||s.dataset.module===f)?'':'none');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }));
+  })();
+</script>
+</body>
+</html>

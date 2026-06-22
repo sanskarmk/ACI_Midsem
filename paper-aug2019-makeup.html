@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aug 2019 Makeup (solved) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="paper-aug2019-makeup">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › Aug 2019 Makeup</div>
+    <h1>Mid-Sem — Aug 2019 (Makeup)</h1>
+    <div class="session-meta"><span class="pill">fully worked</span><span class="dim">model-based agent · monkey &amp; bananas · A* optimality · GA · minimax</span></div>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">6 marks · 3+3</span></div>
+    <p class="scenario">(a) How does a <strong>model-based agent</strong> maintain internal state? Give two possible representations. (b) Give a precise problem formulation for: <em>a 3-ft monkey wants bananas hung from an 8-ft ceiling; the room has two stackable, movable, climbable 3-ft crates.</em></p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Internal state</h4>
+        <p>A model-based agent keeps an estimate of the current world state that it can't fully see now. It updates this state each cycle using two models: a <strong>transition model</strong> (how the world evolves given an action) and a <strong>sensor model</strong> (how percepts relate to state). Two representations of the state:</p>
+        <ul><li><strong>Atomic</strong> — state is a single indivisible label.</li>
+        <li><strong>Factored</strong> — state is a vector of variables/attributes (e.g. position, dirt status).</li>
+        <li><span class="dim">(or <strong>structured</strong> — objects &amp; relations, as in logic.)</span></li></ul>
+        <h4>(b) Monkey &amp; bananas formulation</h4>
+        <ul>
+          <li><strong>State:</strong> ⟨monkey position, monkey-on-crate-stack? , crate1 pos, crate2 pos, stack height, holding/has-bananas⟩.</li>
+          <li><strong>Initial:</strong> monkey on floor at start, crates at their spots, height 0, bananas not held.</li>
+          <li><strong>Actions:</strong> Walk(to x); Push(crate, to x); StackCrate(c1 onto c2); ClimbUp / ClimbDown; GrabBananas.</li>
+          <li><strong>Transition:</strong> stacking two 3-ft crates + 3-ft monkey reach = 6+3 = high enough for the 8-ft bananas when climbed; Grab succeeds only if monkey is on the stack under the bananas.</li>
+          <li><strong>Goal test:</strong> monkey has bananas.</li>
+          <li><strong>Path cost:</strong> number of actions (each = 1).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">8 marks · 4+3+1</span></div>
+    <p class="scenario">State space ≈ b<sup>d</sup> nodes. (a) Compare two strategies — (i) plan at run-time with <strong>IDA*</strong>; (ii) <strong>precompute &amp; store</strong> all paths for all start/goal pairs — on time &amp; space. (b) Formally argue the <strong>optimality of A*</strong>. (c) Impact of a <strong>zero step cost</strong> in A*.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) IDA* vs precompute</h4>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th></th><th>Strategy 1 — IDA* at run time</th><th>Strategy 2 — precompute all</th></tr>
+          <tr><td><b>Time</b></td><td>per query O(b<sup>d</sup>) (search each time)</td><td>O(1) lookup after a huge one-time O(b<sup>2d</sup>)-ish precompute</td></tr>
+          <tr><td><b>Space</b></td><td>O(bd) — tiny (DFS)</td><td>O(b<sup>2d</sup>) — store paths for all start×goal pairs (enormous)</td></tr>
+        </table></div>
+        <p>Trade-off: Strategy 1 is cheap on memory but pays search cost every query; Strategy 2 answers instantly but is usually <strong>infeasible to store</strong> for large b,d. Use precompute only when the space is small or queries are extremely frequent.</p>
+        <h4>(b) Optimality of A* (tree search, admissible h)</h4>
+        <p>Suppose A* returns a suboptimal goal G₂ with g(G₂) &gt; C* (the optimal cost). Consider the moment G₂ is about to be expanded. Some node n on the optimal path to the optimal goal is on the frontier. Since h is <strong>admissible</strong>, f(n) = g(n) + h(n) ≤ g(n) + h*(n) = C*. Also h(G₂)=0 so f(G₂)=g(G₂) &gt; C* ≥ f(n). Thus f(n) &lt; f(G₂), so A* would expand n before G₂ — contradiction. Hence A* never expands a suboptimal goal first; it is optimal. (For graph search, h must be <strong>consistent</strong>.)</p>
+        <h4>(c) Zero step cost</h4>
+        <p>If some steps cost 0, paths can be extended without increasing g, so A*/UCS may loop or expand infinitely many nodes — <strong>completeness/termination is threatened</strong>. That's why UCS requires step cost ≥ ε &gt; 0.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">8 marks · 2+3+2+1</span></div>
+    <p class="scenario">f(x) = (a+b) + (c−d), chromosome <code>a b c d</code> (0–9). Population x₁=2913, x₂=1258, x₃=6284, x₄=1597, maximise f. (a) two ways hill-climbing escapes a plateau. (b) crossover: O₁,O₂ from the 1st &amp; 3rd fittest, O₃,O₄ from the 2nd &amp; 4th fittest — compare offspring vs parents. (c) can the optimum be reached without mutation? (d) when is random-restart hill-climbing guaranteed to find the global optimum?</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (worked)</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Escaping a plateau</h4>
+        <ul><li>Allow a bounded number of <strong>sideways moves</strong> (equal-fitness) to traverse the flat region.</li>
+        <li><strong>Random restart</strong> (or inject randomness/large random step) to jump off the plateau.</li></ul>
+        <h4>(b) Fitness &amp; crossover</h4>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>x</th><th>a b c d</th><th>f = (a+b)+(c−d)</th><th>rank</th></tr>
+          <tr><td>x₁</td><td>2 9 1 3</td><td>(11)+(−2) = <b>9</b></td><td>2nd</td></tr>
+          <tr><td>x₂</td><td>1 2 5 8</td><td>(3)+(−3) = <b>0</b></td><td>4th</td></tr>
+          <tr><td>x₃</td><td>6 2 8 4</td><td>(8)+(4) = <b>12</b></td><td>1st</td></tr>
+          <tr><td>x₄</td><td>1 5 9 7</td><td>(6)+(2) = <b>8</b></td><td>3rd</td></tr>
+        </table></div>
+        <p><strong>O₁,O₂ from 1st &amp; 3rd fittest (x₃, x₄)</strong>, single-point after position 2:</p>
+        <div class="formula">x₃ = [6,2 | 8,4], x₄ = [1,5 | 9,7] → O₁ = [6,2,9,7] f = 8+2 = <b>10</b> · O₂ = [1,5,8,4] f = 6+4 = <b>10</b></div>
+        <p><strong>O₃,O₄ from 2nd &amp; 4th fittest (x₁, x₂)</strong>:</p>
+        <div class="formula">x₁ = [2,9 | 1,3], x₂ = [1,2 | 5,8] → O₃ = [2,9,5,8] f = 11−3 = <b>8</b> · O₄ = [1,2,1,3] f = 3−2 = <b>1</b></div>
+        <p><strong>Comparison:</strong> parents {12, 9, 8, 0} (avg 7.25) vs offspring {10, 10, 8, 1} (avg 7.25). Crossover lifted the weaker members (O₁,O₂ = 10 beat their lower parent x₄ = 8 and x₃-pairing), spreading good genes — though the single best (12) wasn't beaten this generation.</p>
+        <h4>(c) Optimum without mutation?</h4>
+        <p>Often <strong>no</strong>: if a gene value needed for the optimum is absent from the entire initial population, crossover (which only shuffles existing genes) can never introduce it. Mutation is what adds the missing alleles.</p>
+        <h4>(d) Random-restart guarantee</h4>
+        <p>Given <strong>infinitely many restarts</strong> (or enough that every basin of attraction is sampled with probability → 1), random-restart hill climbing finds the global optimum with probability 1, because eventually a start lands in the optimum's basin.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">8 marks · 2+2+2+2</span></div>
+    <p class="scenario">A two-player line game: A starts at space 1, B at space 4; players alternate (A first), moving to an adjacent open space or <em>jumping</em> an adjacent opponent to the next open space. A wins by reaching space 4; B wins by reaching space 1. (a) draw the game tree, states (s_A, s_B), terminals boxed, repeated states double-boxed with "?". (b) back up minimax values, explaining the "?". (c) challenges of minimax here. (d) time/space complexity.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Game tree</h4>
+        <p>Root = (1,4), A to move. Enumerate A's legal moves (to an open adjacent space, or jump B if adjacent), then B's replies, alternating. Box terminal states where s_A = 4 (utility +1) or s_B = 1 (utility −1). When a state repeats on the current path (a loop), draw it double-boxed and label its value "?" — its value is not yet determined.</p>
+        <h4>(b) Backed-up values &amp; the "?"</h4>
+        <p>Use the minimax recurrence (MAX = A maximises, MIN = B minimises). For a <strong>repeated/loop state</strong>, treat its value as a <strong>draw (0)</strong> for backing-up purposes (neither side can force progress through it), or equivalently take it out of consideration because a rational player avoids cycling when a winning line exists. So a MAX node compares its real children against the loop's "?" = 0 and picks the best; this prevents infinite values.</p>
+        <h4>(c) Challenges</h4>
+        <ul><li><strong>Loops / repeated states</strong> make the tree infinite — plain minimax may not terminate.</li>
+        <li>Need cycle detection and a convention for loop values (draw), i.e. this is really a graph, not a tree.</li></ul>
+        <h4>(d) Complexity</h4>
+        <p>Minimax is <strong>O(b<sup>m</sup>) time</strong> and <strong>O(bm) space</strong> (depth-first), with b = branching factor, m = maximum depth — but here m is unbounded without loop handling, which is exactly why cycle detection is required.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="paper-aug2019-reg.html"><div class="dir">‹ Previous</div><div class="ttl">Aug 2019 — Regular</div></a>
+    <a class="card next" href="paper-jan2020.html"><div class="dir">Next ›</div><div class="ttl">Jan 2020 — Makeup</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

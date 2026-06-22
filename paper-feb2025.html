@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feb 2025 Makeup (solved) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="paper-feb2025">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › Feb 2025 Makeup</div>
+    <h1>Mid-Sem — Feb 2025 (Makeup)</h1>
+    <div class="session-meta"><span class="pill">fully worked</span><span class="dim">4 questions · IDA* · PEAS · ACO · constrained GA</span></div>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">9 marks · 3+3+3</span></div>
+    <p class="scenario"><strong>Explorer Bot</strong> in a 4×4 volcanic maze: cells are safe / crystal (Cr) / firetrap (FT) / blockage. Start C1, no diagonals, collect crystals, reach EXIT. (a) tree to 2 levels, (b) g &amp; h for all nodes, (c) <strong>IDA*</strong> until first 4 closed-list updates. Cost: firetrap +15, crystal −10. H(n) = Manhattan(pos, goal) + remaining crystals + firetraps adjacent to bot.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (method)</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>Identical structure to the Jun-2025 treasure-agent question.</p>
+        <ol class="steps">
+          <li><strong>Tree:</strong> C1 at level 0; level 1 = legal non-blocked neighbours; level 2 = their neighbours.</li>
+          <li><strong>g(n)</strong> = moves so far, with <strong>+15</strong> for each firetrap entered and <strong>−10</strong> for each crystal grabbed (applied at the resulting state).</li>
+          <li><strong>h(n)</strong> = Manhattan(cell, EXIT) + (#crystals still uncollected) + (#firetraps adjacent to the cell).</li>
+          <li><strong>IDA*:</strong> threshold = f(start) = h(start); DFS expanding only f ≤ threshold; raise the threshold to the smallest exceeding f and repeat; show OPEN/CLOSED at each of the first 4 closed updates; report best path.</li>
+        </ol>
+        <div class="box exam"><div class="box-title">Why a crystal lowers cost</div>−10 makes crystal cells <em>attractive</em> (the agent is rewarded for collecting), while +15 firetraps repel it — the heuristic and g together steer IDA* around traps and toward crystals on the way to the exit.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">6 marks · 2+2+2</span></div>
+    <p class="scenario">Automated <strong>garbage collection &amp; segregation robot</strong> for urban areas — detect waste, classify (biodegradable/recyclable/non-recyclable), sort with arms, navigate crowded streets avoiding obstacles. (a) formulation, (b) PEAS, (c) dimensions.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Problem formulation</h4>
+        <ul><li><strong>Initial:</strong> robot at depot, bins empty, area uncovered.</li>
+        <li><strong>Goal:</strong> all reachable waste collected &amp; correctly sorted; area covered; return safely.</li>
+        <li><strong>Actions:</strong> move (N/S/E/W), detect waste, classify, pick, deposit into the correct compartment.</li>
+        <li><strong>Transition:</strong> picking moves an item into a compartment; moving changes location.</li>
+        <li><strong>Path cost:</strong> distance + time + mis-sorts (minimise) — maximise correctly-sorted waste per unit energy.</li></ul>
+        <h4>(b) PEAS</h4>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><td><b>Performance</b></td><td>% waste correctly classified &amp; collected, collisions avoided, energy/time, area coverage</td></tr>
+          <tr><td><b>Environment</b></td><td>streets, pedestrians, vehicles, bins, varied waste, weather</td></tr>
+          <tr><td><b>Actuators</b></td><td>wheels/motors, robotic arms/grippers, compartment doors, signals</td></tr>
+          <tr><td><b>Sensors</b></td><td>cameras, LIDAR/ultrasonic, chemical/optical waste classifiers, GPS</td></tr>
+        </table></div>
+        <h4>(c) Dimensions</h4>
+        <p>Partially observable, stochastic, sequential, dynamic, continuous, multi-agent — i.e. a real-world environment. (Classification of a single item alone is episodic, but navigation+collection overall is sequential.)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">9 marks · ACO</span></div>
+    <p class="scenario"><strong>ACO</strong> over Main Warehouse (MW) and centres DCA, DCB, DCC. Distances: MW-DCA 10, MW-DCB 15, MW-DCC 20, DCA-DCB 12, DCA-DCC 18, DCB-DCC 8. Pheromone MW-DCA 0.3, MW-DCB 0.4, MW-DCC 0.2 (and others). ρ = 0.7, Q = 80, α = 0.5, β = 0.6.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>Step 1 — transition probability from MW</h4>
+        <p>η = 1/d. Compute τ<sup>0.5</sup>·η<sup>0.6</sup> for MW's three options:</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Edge</th><th>τ</th><th>η=1/d</th><th>τ<sup>0.5</sup>η<sup>0.6</sup></th><th>P</th></tr>
+          <tr><td>MW-DCA</td><td>0.3</td><td>0.1000</td><td>0.1376</td><td><b>0.409 (max → DCA)</b></td></tr>
+          <tr><td>MW-DCB</td><td>0.4</td><td>0.0667</td><td>0.1245</td><td>0.370</td></tr>
+          <tr><td>MW-DCC</td><td>0.2</td><td>0.0500</td><td>0.0741</td><td>0.220</td></tr>
+        </table></div>
+        <p>Sum ≈ 0.336; the ant moves <strong>MW → DCA</strong>.</p>
+        <h4>Step 2 — pheromone update (note ρ = 0.7, so (1−ρ) = 0.3 — heavy evaporation)</h4>
+        <p>On the used edge MW-DCA: Δτ = Q/d = 80/10 = 8.</p>
+        <div class="formula">τ(MW-DCA)<sup>new</sup> = 0.3·0.3 + 8 = 0.09 + 8 = <b>8.09</b><br>
+          τ(MW-DCB)<sup>new</sup> = 0.4·0.3 = 0.12 · τ(MW-DCC)<sup>new</sup> = 0.2·0.3 = 0.06 (evaporate only)</div>
+        <h4>Continue &amp; report</h4>
+        <p>From DCA repeat over {DCB, DCC}; then the last city; then back to MW. The high evaporation (0.7) makes the colony rely strongly on each new deposit. A typical resulting tour is <strong>MW → DCA → DCB → DCC → MW</strong>, distance 10 + 12 + 8 + 20 = <strong>50</strong> (report whichever the probabilities yield, with full update tables as in the <a href="paper-jun2025.html">Jun 2025</a> solution).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">6 marks · constrained GA</span></div>
+    <p class="scenario"><strong>GA production schedule.</strong> X1..X4 ∈ [0,10] units. Maximise profit P = 10X₁ + 8X₂ + 5X₃ + 6X₄, subject to machine hours 2X₁+3X₂+4X₃+2X₄ ≤ 20 and material X₁+X₂+X₃+X₄ ≤ 15. Fitness = profit if feasible, else profit/2. (a) 4 chromosomes + fitness, (b) selection, crossover, mutation.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (worked)</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Four chromosomes [X₁,X₂,X₃,X₄]</h4>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Chromosome</th><th>Machine 2X₁+3X₂+4X₃+2X₄</th><th>Material ΣX</th><th>Profit</th><th>Fitness</th></tr>
+          <tr><td>P1 [5,2,1,3]</td><td>26 ❌ &gt;20</td><td>11 ✓</td><td>89</td><td>44.5 (penalty)</td></tr>
+          <tr><td>P2 [3,2,1,2]</td><td>20 ✓</td><td>8 ✓</td><td>63</td><td><b>63</b></td></tr>
+          <tr><td>P3 [4,1,0,3]</td><td>17 ✓</td><td>8 ✓</td><td>66</td><td><b>66 (fittest)</b></td></tr>
+          <tr><td>P4 [2,2,2,2]</td><td>22 ❌ &gt;20</td><td>8 ✓</td><td>58</td><td>29 (penalty)</td></tr>
+        </table></div>
+        <h4>(b) Selection → crossover → mutation</h4>
+        <p><strong>Select</strong> the two fittest feasible parents: P3 (66) and P2 (63).</p>
+        <p><strong>Crossover</strong> single-point after gene 2: P3 [4,1 | 0,3], P2 [3,2 | 1,2]:</p>
+        <div class="formula">Child1 = [4,1,1,2] → machine 19 ✓, profit 40+8+5+12 = <b>65</b><br>
+          Child2 = [3,2,0,3] → machine 18 ✓, profit 30+16+0+18 = <b>64</b></div>
+        <p>Both children are feasible and competitive. <strong>Mutation:</strong> bump Child1's X₁ 4→5 → [5,1,1,2], machine = 21 ❌ → penalised, so this mutation is rejected by selection pressure; mutating X₃ 1→0 → [4,1,0,2], machine 15 ✓, profit 60 keeps feasibility. Re-evaluate &amp; iterate.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="paper-regular-set.html"><div class="dir">‹ Previous</div><div class="ttl">Comprehensive Regular Set</div></a>
+    <a class="card next" href="paper-aug2019-reg.html"><div class="dir">Next ›</div><div class="ttl">Aug 2019 — Regular</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

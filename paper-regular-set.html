@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprehensive Regular Set (solved) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>.qfig{border:1px solid var(--border);border-radius:12px;margin:12px 0;background:#fff;padding:6px}</style>
+</head>
+<body data-page="paper-regular-set">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › Comprehensive Regular Set</div>
+    <h1>Comprehensive Regular Set — 8 Questions</h1>
+    <div class="session-meta">
+      <span class="pill orange">games + diagrams</span><span class="pill">fully worked</span>
+      <span class="dim">Original question figures shown · solutions worked here using class methods</span>
+    </div>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">3 marks</span></div>
+    <img class="qfig" src="assets/img/regular_img1.png" alt="Q1 — AI interview bot Sana">
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p><strong>Acting humanly vs acting rationally.</strong> Sana <em>acts humanly</em> — fluent speech, follow-up questions, reading expressions — so it could plausibly pass a Turing-style test. But "behaving like a human interviewer" is <strong>not sufficient for intelligence</strong> in the rational sense: a rational agent must <em>do the right thing</em> — make hiring decisions that maximise a well-defined performance measure (predictive validity, fairness), not merely imitate human mannerisms. Mimicking humans can even import human biases.</p>
+        <p><strong>Is human-like enough?</strong> No. The Turing-test view is not reproducible or analysable; and "removes human bias" is questionable — the model learns from historical data that may itself be biased.</p>
+        <p><strong>Two risks:</strong> (1) <strong>Biased decision-making</strong> — facial-expression scoring &amp; training data can discriminate by race/gender/accent/disability. (2) <strong>Lack of accountability / transparency</strong> — opaque automated rejection with no explanation (also: privacy of biometric data, and over-trust in a system that only <em>seems</em> objective).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 Alpha-Beta -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">4 marks · Alpha-Beta</span></div>
+    <img class="qfig" src="assets/img/regular_img2.png" alt="Q2 — alpha-beta tree with leaves x1..x9">
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>Tree: root = MAX → three MIN nodes → each has three leaves (x1…x9). α-β scans left→right; at a MIN node it cuts off when a child's value ≤ α (the best MAX already has).</p>
+        <h4>(a) Values so that NO pruning happens</h4>
+        <p>Make the leaves <strong>strictly increasing</strong> left to right, e.g.</p>
+        <div class="formula">x1…x9 = 5, 6, 7 | 8, 9, 10 | 11, 12, 13</div>
+        <ul>
+          <li>MIN₁ = min(5,6,7) = 5 → α = 5.</li>
+          <li>MIN₂: children 8,9,10 are all &gt; α = 5, so its running min (8) never drops to ≤ 5 → no cutoff → returns 8, α = 8.</li>
+          <li>MIN₃: children 11,12,13 all &gt; α = 8 → no cutoff → returns 11. Root = 11.</li>
+        </ul>
+        <p>Every leaf is examined ⇒ <strong>zero pruning</strong>. (Any arrangement where each MIN node's values stay above the running α works.)</p>
+        <h4>(b) Values so that MAXIMUM pruning happens</h4>
+        <p>Give MIN₁ a high min so α is large immediately, then make the <em>first</em> child of MIN₂ and MIN₃ small (≤ α) to trigger an instant cut-off:</p>
+        <div class="formula">x1…x9 = 10, 11, 12 | 9, –, – | 8, –, – &nbsp; e.g. 10,11,12, 9,1,1, 8,1,1</div>
+        <ul>
+          <li>MIN₁ = min(10,11,12) = 10 → α = 10.</li>
+          <li>MIN₂: first child = 9 ≤ α = 10 → <strong>cut off, prune the other two</strong>.</li>
+          <li>MIN₃: first child = 8 ≤ α = 10 → <strong>cut off, prune the other two</strong>.</li>
+        </ul>
+        <p><strong>4 of 9 leaves pruned</strong> — the maximum for this shape (the first child of every node must always be examined).</p>
+        <h4>(c) When is α-β better than minimax?</h4>
+        <p>Only when <strong>move ordering</strong> lets cut-offs occur. With the best-first ordering, α-β runs in <strong>O(b<sup>m/2</sup>)</strong> vs minimax's O(b<sup>m</sup>) — effectively √b branching, doubling the searchable depth. With worst-case ordering it prunes nothing and matches minimax. The <em>result is always identical</em> to minimax.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 hospital robot PEAS -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">3 marks</span></div>
+    <img class="qfig" src="assets/img/regular_img3.png" alt="Q3 — smart hospital service robot">
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(A) PEAS</h4>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><td><b>Performance</b></td><td>on-time deliveries, emergency-priority handling, collisions avoided, patient safety, data-security compliance</td></tr>
+          <tr><td><b>Environment</b></td><td>hospital corridors, staff &amp; patients, beds/equipment, restricted zones, medical records</td></tr>
+          <tr><td><b>Actuators</b></td><td>wheels/motors, robotic arm/tray, display &amp; speaker, secure-compartment locks</td></tr>
+          <tr><td><b>Sensors</b></td><td>LIDAR/cameras, proximity &amp; bump sensors, RFID/barcode reader, microphone, localization (indoor GPS/markers)</td></tr>
+        </table></div>
+        <h4>(B) Task-environment dimensions</h4>
+        <ul>
+          <li><strong>Partially observable</strong> — can't see around every corner / all corridors at once.</li>
+          <li><strong>Stochastic</strong> — people move unpredictably; outcomes of moves aren't certain.</li>
+          <li><strong>Sequential</strong> — current navigation choices affect later ones.</li>
+          <li><strong>Dynamic</strong> — the environment changes while the robot deliberates.</li>
+          <li><strong>Continuous</strong> — position/speed/angle are continuous.</li>
+          <li><strong>Multi-agent</strong> — shares space with humans and possibly other robots.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 A* graph -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">4 marks · A* + Greedy critique</span></div>
+    <img class="qfig" src="assets/img/regular_img4.png" alt="Q4 — A* on a graph S to G">
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>Heuristics from the figure: h(S)=9, h(A)=8, h(B)=6, h(C)=7, h(D)=4, h(E)=6, h(F)=3, h(G)=0. Ties broken alphabetically.</p>
+        <h4>(A) A* procedure (read exact edge costs off the figure)</h4>
+        <ol class="steps">
+          <li>Start: g(S)=0, f(S)=0+9=9. OPEN = [S].</li>
+          <li>Expand the lowest-f node; for each child compute g (sum of edge costs on the path) and f = g + h; add/update on OPEN.</li>
+          <li>Apply the goal test when G is <em>expanded</em> (not generated), so the first time G is popped you have its optimal cost.</li>
+          <li>Continue until G is expanded; the parent pointers give the path.</li>
+        </ol>
+        <p>Following the arrows, the promising route is <code>S → A → C → F → G</code> / <code>S → A → D → F → G</code>; whichever has the lower <code>g</code> (using the figure's costs) is returned. The method — maintaining g/h/f and expanding minimum f — is what earns the marks; "only the final answer fetches no credit", so tabulate every f.</p>
+        <h4>(B) "Greedy Best-First is always smart" — disprove</h4>
+        <p><strong>False.</strong> Greedy uses f = h only and ignores the cost already paid, so it can march toward a node that <em>looks</em> close but sits behind an expensive edge. Counter-example (from Session 3): with h(D) small but the B→D edge costly, Greedy takes <code>S→B→D→G</code> (cost 11) while A* finds <code>S→B→C→G</code> (cost 8). Greedy is also <strong>incomplete</strong> (can loop) and <strong>not optimal</strong>. It is only "smart" when the heuristic is nearly perfect.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 rescue drone -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q5.</span> <span class="qmarks">4 marks · grid search</span></div>
+    <img class="qfig" src="assets/img/regular_img5.png" alt="Q5 — autonomous rescue drone grid">
+    <img class="qfig" src="assets/img/regular_img6.png" alt="Q5 — cost rules and heuristic">
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>Actions: MoveUp/Down/Left/Right (not into blocked ⊘ cells); supplies auto-collected. Costs: normal +1, smoke +12, medical kit −8, food packet −4. Heuristic H(n) = Manhattan(cell, EXIT) + remaining supplies + adjacent smoke zones.</p>
+        <h4>(A) Search tree to 2 levels</h4>
+        <ol class="steps">
+          <li>Level 0 = start cell S1.</li>
+          <li>Level 1 = each legal neighbour (skip blocked / off-grid).</li>
+          <li>Level 2 = legal neighbours of each Level-1 node. Annotate every node with the cell &amp; collected-supply set.</li>
+        </ol>
+        <h4>(B) g(n) and h(n) for each generated node — worked template</h4>
+        <p>For a move into a normal empty cell adjacent to no smoke, with all supplies still out:</p>
+        <div class="formula">g = (previous g) + 1 ; h = Manhattan(cell, EXIT) + (#supplies remaining) + (#smoke cells adjacent)</div>
+        <p>Example pattern for a child that <em>enters a smoke cell</em>: g = prev + 12. A child that <em>lands on a medical kit</em>: g = prev + 1 − 8 = prev − 7 (and "remaining supplies" in its h drops by 1). A child on a <em>food packet</em>: g = prev + 1 − 4. Compute f = g + h for every node and pick the minimum to drive A*.</p>
+        <div class="box exam"><div class="box-title">Marking</div>Level-1 tree (0.5) · Level-2 tree (depends) · correct g/h/f per node. Show the arithmetic for each cell using the rules above — the grid in the figure gives the cell types.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 CoDeepNEAT -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q6.</span> <span class="qmarks">3 marks</span></div>
+    <img class="qfig" src="assets/img/regular_img7.png" alt="Q6 — CoDeepNEAT 60% accuracy">
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>Concrete, justified improvements (generic answers earn nothing):</p>
+        <ul>
+          <li><strong>Add residual / skip-connection &amp; batch-norm modules</strong> to the module pool → deeper evolved nets train without vanishing gradients (why ResNet beats plain CNNs).</li>
+          <li><strong>Train each candidate for more epochs</strong> before scoring → 5-epoch fitness is noisy and under-trains good architectures, so evolution selects on bad signal.</li>
+          <li><strong>Increase population size &amp; mutation rate / add speciation pressure</strong> → escape a converged local optimum in architecture space after 50 generations.</li>
+          <li><strong>Data augmentation + more labelled data</strong> → if 60% is a data ceiling, no architecture change helps.</li>
+          <li><strong>Regularise the fitness</strong> (validation accuracy + dropout/weight-decay) → prevents overfit candidates from looking fit.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 Rubik pattern DB -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q7.</span> <span class="qmarks">4.5 marks</span></div>
+    <img class="qfig" src="assets/img/regular_img8.png" alt="Q7 — Rubik's cube pattern database">
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p><strong>What patterns to store:</strong> pick a <em>sub-problem</em> — e.g. only the 8 corner cubies (ignore edges), or a fixed subset of edge cubies. A "pattern" is the configuration of just those pieces.</p>
+        <p><strong>How the database is generated:</strong> run a <em>backward</em> breadth-first search from the solved cube over the sub-problem's state space; for every reachable pattern, store the <strong>exact minimum number of moves</strong> to solve <em>that subset</em>. (Corner DB ≈ 8!·3⁷ ≈ 88 million entries — feasible.)</p>
+        <p><strong>The heuristic:</strong> for any full cube state, project it onto the pattern, look up its stored cost; h(n) = that value. Since solving the whole cube needs <em>at least</em> as many moves as solving any subset, h never overestimates ⇒ <strong>admissible</strong>. Combine several disjoint pattern DBs by taking the <strong>max</strong> (or sum, if move-disjoint) for a stronger heuristic.</p>
+        <p><strong>How it guides search:</strong> plugged into IDA*/A*, the lookup is O(1) and far more informative than counting misplaced cubies, so the search expands dramatically fewer nodes toward the solved state.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q8 smart campus GA -->
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q8.</span> <span class="qmarks">4.5 marks · GA</span></div>
+    <img class="qfig" src="assets/img/regular_img9.png" alt="Q8 — smart campus energy GA">
+    <img class="qfig" src="assets/img/regular_img10.png" alt="Q8 — chromosome example">
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>Chromosome = a schedule of time-slot settings ⟨time, temperature, fan speed, light, water-heater⟩. Fitness rewards comfort + energy savings and <strong>penalises wasteful/uncomfortable settings</strong> (AC running below 18 °C, lights on when no one is around, heater on at peak hours, etc.).</p>
+        <h4>1st GA iteration — method</h4>
+        <ol class="steps">
+          <li><strong>Initial population:</strong> 4 random schedules (the example chromosome shows 4 time-slot genes).</li>
+          <li><strong>Fitness:</strong> for each schedule, comfort_score − energy_cost − penalty. Example: Parent A = 82, Parent B = 76, Parent C = 60, Parent D = 48.</li>
+          <li><strong>Roulette-wheel selection:</strong> total = 82+76+60+48 = 266. P(A)=82/266=0.308, P(B)=0.286, P(C)=0.226, P(D)=0.180. Spin twice → pick 2 parents (A and B most likely).</li>
+          <li><strong>One-point crossover</strong> after slot 2: Child1 = A[slot1,slot2] + B[slot3,slot4]; Child2 = B[slot1,slot2] + A[slot3,slot4].</li>
+          <li><strong>Mutation:</strong> randomly tweak one gene of a child (e.g. fan speed 2 → 1, or heater ON → OFF at a peak slot) to add diversity and cut waste.</li>
+          <li>Re-evaluate fitness; keep the fittest into the next generation.</li>
+        </ol>
+        <div class="box exam"><div class="box-title">Marking</div>Define a sensible fitness with the stated penalties; show roulette probabilities = fitness/Σfitness; show the one-point crossover slicing two parents; show one mutation. Numbers can be your own as long as the method is correct.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="paper-jul2025.html"><div class="dir">‹ Previous</div><div class="ttl">Jul 2025 — Makeup</div></a>
+    <a class="card next" href="paper-feb2025.html"><div class="dir">Next ›</div><div class="ttl">Feb 2025 — Makeup</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

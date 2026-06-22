@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACI Exam Prep · AIMLCZG557 Mid-Semester</title>
+<meta name="description" content="Interactive study hub for Artificial & Computational Intelligence (AIMLCZG557) — session-by-session notes, solved papers, practice, and algorithm visualizers.">
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="index">
+<main>
+
+  <section class="hero">
+    <div class="eyebrow">AIMLCZG557 · Artificial &amp; Computational Intelligence</div>
+    <h1>Your Mid-Semester command centre.</h1>
+    <p class="lead">Everything from <strong>CS1 → CS8</strong> — rebuilt from the slides, class recordings and past papers into one interactive site. Concepts, intuition, every in-class numerical worked out, fully solved past papers, a comprehensive practice bank, and step-through visualizers for A*, Minimax &amp; Alpha-Beta.</p>
+    <div class="cta">
+      <a class="btn" href="session1.html">Start with Session 1 →</a>
+      <a class="btn ghost" href="papers.html">Solved papers</a>
+      <a class="btn ghost" href="tools.html">Algorithm visualizers</a>
+    </div>
+  </section>
+
+  <section class="grid cols-4" style="margin-top:24px">
+    <div class="card stat"><div class="num" id="prog-pct">0%</div><div class="lbl">Your progress</div></div>
+    <div class="card stat"><div class="num">8</div><div class="lbl">Sessions · CS1–CS8</div></div>
+    <div class="card stat"><div class="num">7</div><div class="lbl">Solved past papers</div></div>
+    <div class="card stat"><div class="num">2 hr</div><div class="lbl">Exam · 30 marks</div></div>
+  </section>
+
+  <section class="card pad-lg" style="margin-top:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0">Progress tracker</h3>
+        <p class="dim" style="margin:.2em 0 0">Tick a module as you finish it. Saved on this device.</p>
+      </div>
+      <div style="font-weight:800;font-size:1.1rem"><span id="prog-count">0 / 8</span> done</div>
+    </div>
+    <div style="height:12px;border-radius:20px;background:var(--bg-card-2);border:1px solid var(--border);margin-top:14px;overflow:hidden">
+      <div id="prog-fill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The 8 sessions</h2>
+    <p class="dim">Each page mixes conceptual explanation, intuition boxes, every numerical solved step-by-step, an embedded visualizer where it helps, and a quick self-test.</p>
+    <div class="grid cols-2" id="modgrid"></div>
+  </section>
+
+  <section>
+    <h2>Jump to a study mode</h2>
+    <div class="grid cols-2">
+      <a class="card module-card" href="papers.html">
+        <div class="mnum">Exam practice</div><h3>Solved past papers →</h3>
+        <div class="topics">7 mid-sem papers including two with the official answer key, plus a full 8-question regular set — all with collapsible step-by-step solutions.</div>
+      </a>
+      <a class="card module-card" href="practice.html">
+        <div class="mnum">Drill</div><h3>Practice question bank →</h3>
+        <div class="topics">~90 extra questions across all modules — concept + numerical — each with a worked answer you reveal when ready.</div>
+      </a>
+      <a class="card module-card" href="tools.html">
+        <div class="mnum">Build intuition</div><h3>Algorithm visualizers →</h3>
+        <div class="topics">Step through A* / Greedy / UCS on a graph, watch Minimax &amp; Alpha-Beta prune a tree live, and get hill-climbing stuck on 4-Queens.</div>
+      </a>
+      <a class="card module-card" href="formulas.html">
+        <div class="mnum">Last-minute</div><h3>Formula &amp; cheat sheet →</h3>
+        <div class="topics">Searchable one-stop reference: every formula, definition, complexity table and exam trap in one place.</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="card pad-lg">
+    <h3 style="margin-top:0">📅 A sensible study order</h3>
+    <ol>
+      <li><strong>Understand the spine (CS1–CS3):</strong> what AI/agents are, how a problem becomes a search problem, then uninformed → informed search up to A* and its optimality (admissible + consistent).</li>
+      <li><strong>Heuristics &amp; optimisation (CS4–CS6):</strong> designing heuristics, local search (hill climbing, beam), then population methods — Genetic Algorithms, Ant Colony Optimization, and Neural Architecture Search (NEAT family).</li>
+      <li><strong>Games (CS7–CS8):</strong> adversarial search, static evaluation, Minimax, Alpha-Beta pruning, Monte-Carlo Tree Search.</li>
+      <li><strong>Drill:</strong> work the <a href="papers.html">solved papers</a> closed-book, then check; fill gaps from the <a href="practice.html">practice bank</a>; revise with the <a href="formulas.html">formula sheet</a>.</li>
+    </ol>
+    <div class="box exam"><div class="box-title">Exam at a glance (from CS8)</div>
+      Topics CS1–CS8 · Duration 2 hours · 30 marks · <strong>Subjective</strong> · Online at exam centre. Papers typically have 4 questions: a PEAS/agents conceptual one, an informed-search tree (A*/IDA*) on a grid, an ACO numerical, and a Genetic-Algorithm numerical — plus games (Minimax/Alpha-Beta) appear in the regular set.</div>
+  </section>
+
+</main>
+
+<script src="assets/app.js"></script>
+<script>
+  // Module cards
+  const MODS = [
+    ["session1","CS1","Introduction to AI &amp; Agents","Four views of AI (acting/thinking × human/rational), Turing test, rationality, agents, PEAS, foundations &amp; risks."],
+    ["session2","CS2","Agents, Environments &amp; Problem Solving","PEAS practice, 6 environment properties, 5 agent types, problem-solving agent, problem formulation, state space, search dimensions."],
+    ["session3","CS3","Uninformed &amp; Informed Search","BFS/DFS/UCS/IDS recap, heuristics, Greedy Best-First, A*, admissibility &amp; consistency, optimality of A*."],
+    ["session4","CS4","Heuristic Design &amp; Hill Climbing","Effective branching factor, relaxed problems, pattern DBs, landmarks, learning heuristics, local search, hill-climbing variants."],
+    ["session5","CS5","Local Search, GA &amp; ACO intro","Beam &amp; stochastic beam search, Genetic Algorithms (8-queens), online vs offline search, intro to Ant Colony Optimization."],
+    ["session6","CS6","ACO &amp; Neural Architecture Search","ACO on TSP (full numerical), NAS, NEAT → DeepNEAT → CoDeepNEAT, blueprints &amp; modules, worked caption example."],
+    ["session7","CS7","Adversarial Search &amp; Minimax","Games as search, two-player zero-sum, game trees, static evaluation functions, the Minimax algorithm."],
+    ["session8","CS8","Alpha-Beta Pruning &amp; MCTS","Alpha-Beta (α/β bounds, cut-offs), move ordering, Monte-Carlo Tree Search (4 phases), stochastic games."],
+  ];
+  const grid = document.getElementById("modgrid");
+  grid.innerHTML = MODS.map(([id,cs,title,topics],k)=>`
+    <a class="card module-card" data-session-card="${id}" href="${id}.html">
+      <span class="cs">${cs}</span>
+      <div class="mnum">Session ${k+1} <span class="done-badge pill green" style="display:none;margin-left:6px">✓ done</span></div>
+      <h3>${title}</h3>
+      <div class="topics">${topics}</div>
+    </a>`).join("");
+  // re-run progress UI now that cards exist
+  if (window.ACIProgress){ const p=ACIProgress.get(); document.querySelectorAll('[data-session-card]').forEach(c=>{const b=c.querySelector('.done-badge'); if(b) b.style.display = p[c.dataset.sessionCard]?'inline-block':'none';}); }
+  (function(){ const p=(window.ACIProgress?ACIProgress.get():{}); const done=MODS.filter(m=>p[m[0]]).length; const pct=Math.round(done/8*100);
+    const a=document.getElementById('prog-pct'); if(a)a.textContent=pct+'%'; const c=document.getElementById('prog-count'); if(c)c.textContent=done+' / 8'; const f=document.getElementById('prog-fill'); if(f)f.style.width=pct+'%'; })();
+</script>
+</body>
+</html>
