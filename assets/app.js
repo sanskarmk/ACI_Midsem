@@ -57,6 +57,7 @@
             <div class="dropdown"><a href="papers.html" data-p="papers">Papers</a>
               <div class="dropdown-menu"><a href="papers.html"><b>All papers ▸</b></a>${paperLinks}</div></div>
             <a href="practice.html" data-p="practice">Practice</a>
+            <a href="numericals.html" data-p="numericals">Numericals</a>
             <a href="tools.html" data-p="tools">Visualizers</a>
             <a href="formulas.html" data-p="formulas">Formula Sheet</a>
             <button class="theme-toggle" title="Toggle theme">🌙</button>

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numericals Masterclass · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="numericals">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Numericals Masterclass</div>
+    <h1>Numericals Masterclass — by question type</h1>
+    <p class="lead">Every type of numerical you'll meet, twice: first the <strong>method, step by step, for understanding</strong>, then the <strong>exam-solution write-up</strong> — exactly how to present it on paper, with the marks and the examiner traps. Filter by type below.</p>
+    <div class="tabs" id="typefilter">
+      <span class="tab active" data-f="all">All</span>
+      <span class="tab" data-f="peas">PEAS</span>
+      <span class="tab" data-f="astar">A* / IDA*</span>
+      <span class="tab" data-f="uninformed">Uninformed</span>
+      <span class="tab" data-f="heuristics">Heuristics</span>
+      <span class="tab" data-f="local">Local search</span>
+      <span class="tab" data-f="ga">Genetic Alg.</span>
+      <span class="tab" data-f="aco">ACO</span>
+      <span class="tab" data-f="minimax">Minimax</span>
+      <span class="tab" data-f="alphabeta">Alpha-Beta</span>
+      <span class="tab" data-f="staticeval">Static eval</span>
+      <span class="tab" data-f="nas">NAS</span>
+    </div>
+  </div>
+
+  <div class="box exam"><div class="box-title">The golden rule for method marks</div>
+    Examiners award marks for the <strong>formula, the intermediate tables and the trace</strong> — not just the final number. "Only the final answer fetches no credit" appears verbatim on the papers. So always: (1) write the formula, (2) show every row of the table, (3) state assumptions (tie-breaking, start node), (4) box the final answer.</div>
+
+  <!-- ============ PEAS ============ -->
+  <section data-type="peas">
+    <h2>1 · PEAS, Problem Formulation &amp; Environment <span class="pill">Q1 · 6 marks</span></h2>
+    <p>Not arithmetic, but the most predictable question — every paper. You're given a system (QC robot, criminal-ID, hospital robot…) and asked for (a) problem formulation, (b) PEAS, (c) task-environment dimensions.</p>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li><strong>Problem formulation (5 parts):</strong> Initial state · Actions · Transition model · Goal test · Path cost. Write one concrete line each — anchored to <em>this</em> system.</li>
+      <li><strong>PEAS:</strong> Performance (a measurable objective, not "works well"), Environment (where it operates), Actuators (how it acts), Sensors (how it perceives).</li>
+      <li><strong>Dimensions:</strong> classify on the six axes with a <em>one-line justification</em> each: observable? deterministic? episodic/sequential? static/dynamic? discrete/continuous? single/multi-agent?</li>
+    </ol>
+    <h4>Worked example — automated quality-control system</h4>
+    <p>Initial: line active, sensors initialised, nothing inspected. Goal: every component scanned &amp; classified, only good ones shipped. Actions: scan, compare-to-DB, classify, accept/reject. Transition: each scan updates a component's status &amp; routes it. Path cost: minimise false +/−.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p><strong>(a) Problem formulation [2 M]</strong> — five labelled bullets exactly as above.</p>
+      <p><strong>(b) PEAS [0.5 × 4 = 2 M]</strong> — a 4-row table:</p>
+      <div class="tbl-wrap"><table class="compact"><tr><td><b>P</b></td><td>accuracy, false +/− rate, throughput, cost-efficiency</td></tr><tr><td><b>E</b></td><td>factory floor, line, varying lighting, component types</td></tr><tr><td><b>A</b></td><td>robotic arm, conveyor controls, alarms, display</td></tr><tr><td><b>S</b></td><td>cameras, IR/X-ray, vibration/optical sensors, RFID</td></tr></table></div>
+      <p><strong>(c) Dimensions [2 M]</strong> — "≥4 with justification". E.g. <em>Fully observable</em> (sensors see all attributes), <em>Deterministic</em> (fixed classification rule), <em>Episodic</em> (each inspection independent), <em>Static</em>, <em>Discrete</em>, <em>Single-agent</em>.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>"Vague theory will not be awarded marks." Tie every point to the scenario. A performance measure must be <em>measurable</em>. Don't confuse Actuators (act) with Sensors (perceive). Justify each dimension in ≤30 words.</div>
+  </section>
+
+  <!-- ============ A*/IDA* ============ -->
+  <section data-type="astar">
+    <h2>2 · Informed search on a grid/graph — A* &amp; IDA* <span class="pill">Q2 · ~9 marks</span></h2>
+    <p>Given a grid (agent collecting items, avoiding hazards) or a weighted graph with heuristics: (a) build the search tree to k levels, (b) compute g, h, f for every node, (c) run A* (or IDA*) showing OPEN/CLOSED.</p>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li><strong>State &amp; cost rules.</strong> Read the special costs (e.g. +15 entering a hazard, −10 collecting a reward). \(g(n)\) = sum of step costs along the path, applying these.</li>
+      <li><strong>Heuristic.</strong> Compute \(h(n)\) from the given formula (often Manhattan distance to goal + #remaining items + #adjacent hazards). Then \(f(n)=g(n)+h(n)\).</li>
+      <li><strong>Expand the tree</strong> level by level; skip blocked/illegal moves; label each node with its state, g, h, f.</li>
+      <li><strong>A*:</strong> maintain OPEN (priority queue by f) and CLOSED. Repeatedly pop the <em>min-f</em> node to CLOSED, goal-test on expansion, push successors. Tie-break by stated rule (alphabetical / lower index).</li>
+      <li><strong>IDA*:</strong> set threshold = \(f(\text{root})\); DFS expanding only nodes with \(f \le\) threshold; if exceeded, remember the smallest exceeding f; raise threshold to it and restart. Repeat until goal.</li>
+    </ol>
+    <h4>Worked example — A* on a weighted graph</h4>
+    <p>h: S=6, A=6, B=4, C=3, D=2, G=0. Edges: S-A 2, S-B 3, A-C 4, B-C 1, B-D 5, C-D 2, C-G 4, D-G 3. Tie-break alphabetical.</p>
+    <div class="tbl-wrap"><table class="compact"><tr><th>Pop (min f)</th><th>OPEN after expanding (node: f)</th></tr>
+      <tr><td>S (f=6)</td><td>B: 3+4=7, A: 2+6=8</td></tr>
+      <tr><td>B (f=7)</td><td>C: 4+3=7, A: 8, D: 8+2=10</td></tr>
+      <tr><td>C (f=7)</td><td>A: 8, D: 6+2=8, G: 8+0=8</td></tr>
+      <tr><td>A (f=8)</td><td>D: 8, G: 8</td></tr>
+      <tr><td>D (f=8)</td><td>G: 8</td></tr>
+      <tr><td>G (f=8) 🎯</td><td>goal — path S→B→C→G, cost 8</td></tr></table></div>
+    <p>Try the same graph live in the <a href="tools.html#search">visualizer</a>.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <ol>
+        <li>State the formula: <strong>f(n) = g(n) + h(n)</strong>, and your tie-break assumption.</li>
+        <li>Draw the search tree to the required levels; annotate every node <code>(g, h, f)</code>. <span class="faint">[tree marks]</span></li>
+        <li>Make an <strong>OPEN / CLOSED table</strong> like above — one row per expansion, listing OPEN contents with f-values. <span class="faint">[trace marks]</span></li>
+        <li>Box the path &amp; cost: <strong>S → B → C → G, cost 8</strong>. <span class="faint">[best-path mark]</span></li>
+      </ol>
+      <p>For IDA*, instead show the threshold for each pass (e.g. "Threshold = 6 → exceeded at f = 7, raise to 7 → …") and the OPEN/CLOSED at each of the first few closed-list updates, as the question asks.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Goal test on <em>expansion</em>, not generation (a cheaper path may still be on OPEN). Apply reward/penalty costs to <em>g</em>, not <em>h</em>. Recompute h's "#remaining items" in the <em>resulting</em> state. Don't forget to exclude blocked cells.</div>
+  </section>
+
+  <!-- ============ Uninformed ============ -->
+  <section data-type="uninformed">
+    <h2>3 · Uninformed search traces — BFS / DFS / UCS / IDS <span class="pill">varies</span></h2>
+    <p>"Show the order of nodes expanded / the frontier at each step."</p>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li><strong>BFS</strong> — frontier = FIFO queue. Expand oldest first; explores level by level. Optimal if step costs equal.</li>
+      <li><strong>DFS</strong> — frontier = LIFO stack. Expand newest first; dives deep. Not optimal.</li>
+      <li><strong>UCS</strong> — frontier = priority queue by g(n). Expand cheapest; goal-test on expansion. Optimal.</li>
+      <li><strong>IDS</strong> — repeat depth-limited DFS for L = 0, 1, 2, …; first goal found is at minimum depth.</li>
+      <li>Fix a neighbour order (alphabetical) and state it.</li>
+    </ol>
+    <h4>Worked example — on the same graph</h4>
+    <div class="tbl-wrap"><table class="compact"><tr><th>Algorithm</th><th>Expansion order</th><th>Path found</th></tr>
+      <tr><td>BFS</td><td>S, A, B, C, D, G</td><td>S→A→C→G (fewest edges, cost 10)</td></tr>
+      <tr><td>DFS</td><td>S, B, D, G</td><td>S→B→D→G (cost 11)</td></tr>
+      <tr><td>UCS</td><td>S, A, B, C, D, G</td><td>S→B→C→G (cost 8, optimal)</td></tr>
+      <tr><td>IDS</td><td>passes L=0,1,2,3 → goal at L=3</td><td>S→A→C→G</td></tr></table></div>
+    <p>UCS Romania trace (cheapest-first) is the classic in-class example: Sibiu→Rimnicu→Pitesti→Bucharest = 278, beating the 310 route via Fagaras (because UCS tests on expansion).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>Make a step table with two columns: <strong>"Node expanded"</strong> and <strong>"Frontier / OPEN after"</strong>. For UCS show g beside each frontier node. Conclude with the path and (for UCS) its cost. State your neighbour-ordering assumption up front.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>BFS optimality needs <em>equal</em> step costs — say so. DFS can loop on graphs without a visited set. For UCS, never return a goal on generation.</div>
+  </section>
+
+  <!-- ============ Heuristics ============ -->
+  <section data-type="heuristics">
+    <h2>4 · Heuristics — values, admissibility, consistency, b* <span class="pill">2–4 marks</span></h2>
+    <h4>Method &amp; worked examples</h4>
+    <p><strong>(a) Tile heuristics.</strong> Misplaced tiles \(h_1\) = count tiles not in goal cell. Manhattan \(h_2\) = Σ |Δrow| + |Δcol| per tile. For the CS4 start: \(h_1 = 8\), \(h_2 = 3+1+2+2+2+3+3+2 = \mathbf{18}\). \(h_2\) dominates \(h_1\).</p>
+    <p><strong>(b) Admissibility.</strong> Check \(h(n) \le h^{*}(n)\) for each node (h* = true cost). If any h exceeds the true cost → <em>inadmissible</em>.</p>
+    <p><strong>(c) Consistency.</strong> For every edge check \(h(n) \le c(n,n') + h(n')\). One violation → not consistent. (Consistent ⟹ admissible, not the reverse.)</p>
+    <p><strong>(d) Effective branching factor.</strong> Solve \(N+1 = 1 + b^{*} + (b^{*})^{2} + \dots + (b^{*})^{d}\). Example N=12, d=2: \(13 = 1 + b^{*} + (b^{*})^{2} \Rightarrow (b^*)^2 + b^* - 12 = 0 \Rightarrow b^{*} = 3\).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>For admissibility/consistency, make a table: column <code>n</code>, <code>h(n)</code>, <code>h*(n)</code>, "admissible? Y/N", then a second table of arcs with the inequality <code>h(i) ≤ c(i,j)+h(j)</code> and Y/N. Conclude in one sentence which property holds. For b*, write the polynomial, solve it, state b* (near 1 = sharp heuristic).</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Manhattan counts both row and column distance — don't forget one. Admissibility is per-node vs h*; consistency is per-edge. To <em>combine</em> admissible heuristics, take the <strong>max</strong> (not the sum).</div>
+  </section>
+
+  <!-- ============ Local search ============ -->
+  <section data-type="local">
+    <h2>5 · Local search — Hill Climbing &amp; Simulated Annealing <span class="pill">3–4 marks</span></h2>
+    <h4>Method &amp; worked examples</h4>
+    <p><strong>Heuristic value (4-Queens).</strong> Queens on the main diagonal (1,1),(2,2),(3,3),(4,4): every pair attacks → \(h = \binom{4}{2} = \mathbf{6}\) attacking pairs.</p>
+    <p><strong>First-choice hill climbing — one step.</strong> Generate successors (move one queen within its column), accept the <em>first</em> that lowers conflicts. e.g. move the column-4 queen off the diagonal → h drops from 6 to ~3; accept it.</p>
+    <p><strong>Simulated annealing acceptance.</strong> Improving move: accept with probability 1. Worsening move of size ΔE at temperature T: accept with</p>
+    <div class="formula">\( P = e^{-\Delta E / T} \). With ΔE = 1, T = 0.2: \(P = e^{-1/0.2} = e^{-5} \approx 0.0067\).</div>
+    <p><strong>Stochastic hill climbing / beam.</strong> Selection probability ∝ fitness; beam keeps the best k successors across all k states.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>State h (with the working — count the attacking pairs). For the HC step, list a couple of successors with their h and pick the first improver, showing the board move. For SA, write the formula, plug in ΔE and T, and give the numeric probability; note improving moves are always accepted.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Be clear whether your fitness is "attacking pairs" (minimise) or "non-attacking pairs" (maximise, target \(\binom{n}{2}\)). For SA, an <em>improving</em> move doesn't use the exponential — P = 1.</div>
+  </section>
+
+  <!-- ============ GA ============ -->
+  <section data-type="ga">
+    <h2>6 · Genetic Algorithm <span class="pill">Q4 · 6–7 marks</span></h2>
+    <p>Variants: solve an equation, a knapsack (rescue drone), or a constrained schedule. Same pipeline.</p>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li><strong>Represent</strong> a chromosome (e.g. [a,b,c,d] integers, or a bitstring of item-included flags).</li>
+      <li><strong>Fitness.</strong> Equation: error <code>E = |LHS − RHS|</code> (lower better). Knapsack/schedule: total value/profit, <strong>penalised</strong> (×0.5 or /2) if a constraint is violated.</li>
+      <li><strong>Selection</strong> — roulette wheel: \(P(i) = f_i / \sum_j f_j\); fitter chromosomes more likely.</li>
+      <li><strong>Crossover</strong> — pick a split point, swap tails to make two children.</li>
+      <li><strong>Mutation</strong> — flip/alter one gene for diversity. Re-evaluate; repeat.</li>
+    </ol>
+    <h4>Worked example — solve 2a − 4b + 2c − 5d + 5 = 50</h4>
+    <div class="tbl-wrap"><table class="compact center-cells"><tr><th>Chromosome</th><th>LHS</th><th>E = |LHS−50|</th></tr>
+      <tr><td>P1 [10,0,10,0]</td><td>45</td><td><b>5 (fittest)</b></td></tr>
+      <tr><td>P2 [3,2,8,−1]</td><td>24</td><td>26</td></tr>
+      <tr><td>P3 [10,−2,4,1]</td><td>36</td><td>14</td></tr>
+      <tr><td>P4 [7,0,9,2]</td><td>27</td><td>23</td></tr></table></div>
+    <p>Select P1, P3. Crossover after gene 2: P1 [10,0 | 10,0], P3 [10,−2 | 4,1] → <strong>Child [10,−2,10,0] → LHS 53, E = 3</strong>. Mutate b: −2→−1 → [10,−1,10,0] → LHS 49, <strong>E = 1</strong> (near solved; e.g. [10,0,10,−1] gives exactly 50).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p><strong>(a)</strong> Define the PSA formulation + fitness function, with one numeric fitness example. <span class="faint">[~2 M]</span></p>
+      <p><strong>(b)</strong> A 4-row table: chromosome | LHS (or weight/profit) | fitness — with the penalty applied where a constraint breaks. <span class="faint">[~2 M]</span></p>
+      <p><strong>(c)</strong> Show <strong>one full iteration</strong>: selection (with probabilities or justification), a single-point crossover drawn on the strings, and one mutation — each with a line of explanation. <span class="faint">[~3 M]</span></p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>State whether higher fitness = better or worse (for equations it's an <em>error</em>, lower is better — say so). Apply the constraint penalty explicitly (e.g. weight 10 &gt; 9 → fitness ×0.5). "Without explanation" loses half the marks — annotate every step.</div>
+  </section>
+
+  <!-- ============ ACO ============ -->
+  <section data-type="aco">
+    <h2>7 · Ant Colony Optimization <span class="pill">Q3 · 8 marks</span></h2>
+    <p>Given a distance matrix + initial pheromone + (ρ, Q, α, β): compute the first transition probabilities, pick the move, then update pheromone over the tour.</p>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li><strong>Desirability</strong> \(\eta_{ij} = 1/d_{ij}\) for each candidate edge.</li>
+      <li><strong>Transition probability</strong> \(P_{ij} = \dfrac{\tau_{ij}^{\alpha}\eta_{ij}^{\beta}}{\sum_h \tau_{ih}^{\alpha}\eta_{ih}^{\beta}}\). Compute the numerator \(\tau^\alpha\eta^\beta\) for each option, normalise, pick the max.</li>
+      <li><strong>Move</strong> to the chosen city; add to the visited list.</li>
+      <li><strong>Pheromone update</strong> for each edge: \(\tau^{new} = (1-\rho)\tau^{old} + \Delta\tau\), with \(\Delta\tau = Q/d\) on the edge just used, else 0. Tabulate columns: <code>τ</code>, <code>(1−ρ)τ</code>, <code>Δτ</code>, <code>new τ</code>.</li>
+      <li>Repeat until the tour is complete; report the tour and its total distance.</li>
+    </ol>
+    <h4>Worked example — fire truck MFS → ZA, ZB → MFS</h4>
+    <p>d: MFS-ZA 6, MFS-ZB 8, ZA-ZB 5. τ: MFS-ZA 0.20, MFS-ZB 0.50, ZA-ZB 0.30. ρ=0.1, Q=100, α=0.5, β=0.3. η = 0.167, 0.125, 0.200.</p>
+    <p>From MFS: \(P_{MFS,ZA}=0.408\), \(P_{MFS,ZB}=\mathbf{0.592}\) (max) → go to <strong>ZB</strong>. Update on the used edge MFS-ZB: \(\Delta\tau = 100/8 = 12.5\), new τ = 0.9·0.5 + 12.5 = <strong>12.95</strong>. Final tour <strong>MFS → ZB → ZA → MFS = 19</strong>.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p><strong>1) Transition probability [3 M]</strong> — write the formula [1 M], then a table of η and the probabilities [2 M], circle the max.</p>
+      <p><strong>2) Pheromone update [5 M]</strong> — write the formula [0.5 M], then for <em>each</em> leg of the tour a 4-column table (τ, (1−ρ)τ, Δτ, new τ) [calculation marks], and finally the <strong>tour + total distance</strong> [0.5 M].</p>
+      <p>See the full multi-leg tables in the <a href="paper-jun2025.html">Jun 2025</a> and <a href="paper-jul2025.html">Jul 2025</a> solved papers.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>η is <strong>1/distance</strong>, not distance. Apply α to τ and β to η (not swapped). (1−ρ) multiplies the <em>old</em> τ before adding the deposit. Deposit Q/d (or Q/L) only on edges actually traversed.</div>
+  </section>
+
+  <!-- ============ Minimax ============ -->
+  <section data-type="minimax">
+    <h2>8 · Minimax <span class="pill">games · 4 marks</span></h2>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li>Identify levels: root = MAX, then alternate MIN, MAX, … Leaves carry utilities/eval values.</li>
+      <li>Work <strong>bottom-up</strong>: each MAX node = max(children), each MIN node = min(children).</li>
+      <li>The root value is MAX's guaranteed outcome; the child achieving it is the best move.</li>
+    </ol>
+    <h4>Worked example</h4>
+    <p>Root MAX, two MIN children with leaves (4,7) and (2,6): Left MIN = min(4,7)=4, Right MIN = min(2,6)=2, Root = max(4,2) = <strong>4</strong> → left branch.</p>
+    <p>CS8 8-leaf tree (6,5,8,10,2,1,9,12): MAX level = 6,10,2,12 → MIN level = 6,2 → root = <strong>6</strong>.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>Redraw the tree, write each backed-up value <em>inside</em> its node, and present a small table (Node → minimax value). State the chosen root move. Show the min()/max() at each internal node.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>MAX cannot "pick the +5 leaf" — after MAX moves, MIN replies and picks the worse value. Always evaluate the opponent's best reply. Get the MAX/MIN level alternation right (root is usually MAX).</div>
+  </section>
+
+  <!-- ============ Alpha-Beta ============ -->
+  <section data-type="alphabeta">
+    <h2>9 · Alpha-Beta pruning <span class="pill">games · 4 marks</span></h2>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li>Initialise α = −∞, β = +∞ at the root; pass them down.</li>
+      <li>At a <strong>MAX</strong> node: after each child, α = max(α, value). At a <strong>MIN</strong> node: β = min(β, value).</li>
+      <li><strong>Cut-off</strong> as soon as <strong>β ≤ α</strong> — prune the remaining siblings of that node.</li>
+      <li>Left-to-right; the final root value is identical to minimax.</li>
+    </ol>
+    <h4>Worked example — leaves 6,5,8,10,2,1,9,12 (root MAX)</h4>
+    <ol class="steps">
+      <li>B's left MAX = max(6,5)=6 → B (MIN) β = 6.</li>
+      <li>B's right MAX sees 8: 8 ≥ β 6 → <strong>β-cutoff, prune leaf 10</strong>. B = min(6,8)=6. Root α = 6.</li>
+      <li>C's left MAX = max(2,1)=2 → C (MIN) β = 2. Now α 6 ≥ β 2 → <strong>α-cutoff, prune C's whole right subtree (leaves 9, 12)</strong>. C = 2.</li>
+      <li>Root = max(6,2) = <strong>6</strong>. Pruned leaves: <strong>10, 9, 12</strong>.</li>
+    </ol>
+    <p>Step it visually in the <a href="tools.html#games">Alpha-Beta visualizer</a>.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>Annotate the tree with α/β at each node as you descend, mark each cut-off with "β ≤ α" and cross out the pruned branch, then <strong>list the pruned nodes</strong> explicitly (that's what's marked). For "no pruning / max pruning" questions, recall: pruning needs good ordering — make values increase L→R for no pruning; make the first child of later nodes small for max pruning.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>The result equals minimax — if yours differs, you pruned wrongly. The first child of every node is always evaluated. Best-case complexity is O(b^{m/2}) (perfect ordering), worst-case O(b^m).</div>
+  </section>
+
+  <!-- ============ Static eval ============ -->
+  <section data-type="staticeval">
+    <h2>10 · Static evaluation function <span class="pill">games · part-Q</span></h2>
+    <h4>Method &amp; worked example — Castle Battle</h4>
+    <p>Eval = 2·(Soldier adv) + 3·(Gate damage) + 2·(MAX safety) + 4·(Supply control). Plug each leaf's features:</p>
+    <div class="tbl-wrap"><table class="compact center-cells"><tr><th>Leaf</th><th>S</th><th>G</th><th>Saf</th><th>Sup</th><th>Eval</th></tr>
+      <tr><td>L1</td><td>2</td><td>3</td><td>2</td><td>0</td><td>17</td></tr>
+      <tr><td>L2</td><td>1</td><td>4</td><td>0</td><td>1</td><td>18</td></tr>
+      <tr><td>M1</td><td>3</td><td>2</td><td>3</td><td>0</td><td>18</td></tr>
+      <tr><td>M2</td><td>1</td><td>3</td><td>1</td><td>2</td><td>21</td></tr>
+      <tr><td>R1</td><td>2</td><td>2</td><td>2</td><td>1</td><td>18</td></tr>
+      <tr><td>R2</td><td>0</td><td>5</td><td>0</td><td>1</td><td>19</td></tr></table></div>
+    <p>Then minimax: Left = min(17,18)=17, Main = min(18,21)=18, Right = min(18,19)=18 → root = max(17,18,18) = <strong>18</strong> → Attack Main (or Right).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>Show the weighted sum for at least one leaf in full (e.g. L1 = 2·2+3·3+2·2+4·0 = 17), tabulate the rest, then back the values up the tree with min/max and state the best move.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Apply the weights exactly as given. The leaf eval is for a non-terminal position — then you <em>still</em> back it up through MIN/MAX; don't stop at the leaf values.</div>
+  </section>
+
+  <!-- ============ NAS ============ -->
+  <section data-type="nas">
+    <h2>11 · Neural Architecture Search — selection <span class="pill">CoDeepNEAT</span></h2>
+    <h4>Method &amp; worked example</h4>
+    <p>Networks scored by accuracy/BLEU; select parents by <strong>fitness-proportionate (roulette)</strong> selection, then crossover &amp; mutate architectures.</p>
+    <p>BLEU: N1 = 0.71, N2 = 0.88, N3 = 0.64. Total = 2.23.</p>
+    <div class="formula">P(N1) = 0.71/2.23 = 0.318 · P(N2) = 0.88/2.23 = <b>0.394</b> · P(N3) = 0.64/2.23 = 0.287</div>
+    <p>Select N2, N1. One-point crossover (after first module): CNN→LSTM→Dense × CNN→CNN→Dense → Child CNN→CNN→Dense. Mutation: CNN(3×3)→CNN(5×5)→Dense.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>Tabulate networks with fitness; compute Σfitness and each P(Ni)=fi/Σ; pick the top two; show the architecture crossover (as a sequence of layers) and one mutation (e.g. change a filter size / add a layer). Identify the best architecture.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Probabilities must sum to 1. Crossover/mutation act on the <em>architecture</em> (layers/modules), not weights — weights are trained by gradient descent (the bilevel idea).</div>
+  </section>
+
+</main>
+<script src="assets/app.js"></script>
+<script>
+  (function(){
+    const tabs=document.querySelectorAll('.tab'), secs=document.querySelectorAll('section[data-type]');
+    tabs.forEach(t=>t.addEventListener('click',()=>{
+      tabs.forEach(x=>x.classList.remove('active')); t.classList.add('active');
+      const f=t.dataset.f;
+      secs.forEach(s=> s.style.display=(f==='all'||s.dataset.type===f)?'':'none');
+      window.scrollTo({top:0,behavior:'smooth'});
+      if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise();
+    }));
+  })();
+</script>
+</body>
+</html>
