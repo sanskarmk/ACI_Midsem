@@ -138,6 +138,9 @@
         <h2>Try it — hill climbing on 4-Queens</h2>
         <p>Fitness \(h\) = number of attacking pairs (we <em>minimise</em>). Click "Climb" to move one queen to the best-improving row. Watch it get <strong>stuck in a local optimum</strong> — then use a random restart to escape.</p>
         <div data-viz="nqueens"></div>
+        <h3>…and how simulated annealing escapes</h3>
+        <p>Same problem on a bigger 8-Queens board, but accepting some worse moves (probability <code>e^(−ΔE/T)</code>) lets it climb out of the traps hill climbing got stuck in. Hit <strong>Auto</strong> and watch conflicts fall to 0 as the temperature cools.</p>
+        <div data-viz="anneal"></div>
       </section>
 
       <section id="worked">

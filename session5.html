@@ -44,6 +44,8 @@
           <div class="card"><h3 style="margin-top:0">Stochastic beam search</h3>
             Choose the k successors <strong>probabilistically</strong> (∝ fitness) rather than strictly the top k. This maintains diversity and helps avoid everyone collapsing onto one local optimum — analogous to natural selection.</div>
         </div>
+        <p>Local beam search on 4-Queens (k = 3): each round pools all successors of the 3 beams and keeps the best 3.</p>
+        <div data-viz="beam"></div>
       </section>
 
       <section id="ga">
@@ -79,6 +81,8 @@
         </ol>
         <div data-diagram="crossover" data-caption="Single-point crossover: two parents swap their tails after the cut point to produce two children."></div>
         <div class="box intuition"><div class="box-title">Where GA shines</div>Creative / exploratory / planning problems with rugged landscapes where gradient methods (hill climbing) get stuck. The randomness of crossover + mutation lets it jump across valleys.</div>
+        <p>Watch a GA evolve a 4-Queens solution — each board shows its fitness (non-attacking pairs) and roulette selection probability:</p>
+        <div data-viz="ga"></div>
       </section>
 
       <section id="online">
@@ -188,6 +192,7 @@
   </div>
 </main>
 <script src="assets/app.js"></script>
+<script src="assets/viz.js"></script>
 <script src="assets/diagrams.js"></script>
 </body>
 </html>

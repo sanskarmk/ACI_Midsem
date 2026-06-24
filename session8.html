@@ -85,6 +85,8 @@
         </div>
         <div data-diagram="mcts-cycle" data-caption="One MCTS iteration runs four phases; thousands of iterations grow the tree where it matters most."></div>
         <div class="formula"><strong>UCB / UCT</strong> (used in Selection): \( \text{UCB}_i = \underbrace{\frac{w_i}{n_i}}_{\text{exploit}} + c\,\underbrace{\sqrt{\frac{\ln N}{n_i}}}_{\text{explore}} \) — probability rises with a node's value (exploit) and falls with its visits (explore); every option is tried at least once.</div>
+        <p>Step through MCTS selecting among three actions by UCB. Hit Auto — visits concentrate on the truly-best action (B) as exploration tapers off:</p>
+        <div data-viz="mcts"></div>
         <p>Applies to <strong>combinatorial games</strong>: two-player, sequential, perfect information, finite well-defined moves (chess, checkers, Go, tic-tac-toe). <em>Why not naïve Monte-Carlo as an eval?</em> A single simulation is a noisy 0/1 signal and running many per node is too slow (Go: ~25 evals/sec) — MCTS fixes this by reusing simulations to <em>guide</em> tree growth.</p>
       </section>
 

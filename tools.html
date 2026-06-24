@@ -14,41 +14,72 @@
   <div class="page-head">
     <div class="breadcrumb"><a href="index.html">Home</a> › Visualizers</div>
     <h1>Algorithm Visualizers</h1>
-    <p class="lead">Step through the algorithms that carry the most marks. Use <strong>Step ▸</strong> to go one move at a time, <strong>Auto ▶</strong> to play, and <strong>Reset</strong>/dropdowns to change settings. The log explains every action.</p>
+    <p class="lead">Step through every algorithm in the syllabus. <strong>Step ▸</strong> = one move at a time · <strong>Auto ▶</strong> = play · <strong>Reset</strong>/dropdowns change settings. The log narrates each action.</p>
+    <div class="tag-row">
+      <a class="pill" href="#search">Uninformed &amp; informed search</a>
+      <a class="pill green" href="#local">Local search</a>
+      <a class="pill orange">Population-based</a>
+      <a class="pill pink">Games</a>
+    </div>
   </div>
 
-  <section>
-    <h2>1 · Informed search — A* / Greedy / Uniform-Cost</h2>
-    <p>The same graph, three algorithms. Switch the dropdown and notice: <strong>A*</strong> and <strong>UCS</strong> reach the optimal cost-8 path <code>S→B→C→G</code>, while <strong>Greedy</strong> is lured by D's small heuristic into the cost-11 path <code>S→B→D→G</code>. This is the textbook reason Greedy isn't optimal.</p>
-    <div data-viz="graph" data-preset="playground"></div>
-    <div class="box exam"><div class="box-title">How to read it</div>Each node shows <code>h=</code> (heuristic) and, once reached, <code>g=</code> (cost so far). A* expands the node with the smallest <code>f = g + h</code>. Orange ring = on OPEN/frontier; green = CLOSED; blue = current; pink = final path.</div>
+  <section id="search">
+    <h2>1 · Search — BFS · DFS · IDS · UCS · Greedy · A*</h2>
+    <p>One graph, <strong>six strategies</strong> — switch with the dropdown. Watch how the frontier behaves: a <strong>FIFO queue</strong> (BFS) sweeps level-by-level, a <strong>LIFO stack</strong> (DFS) dives deep, <strong>IDS</strong> re-runs depth-limited DFS, and the priority-queue methods (UCS/Greedy/A*) order by cost. Greedy is lured to the cost-11 path; UCS &amp; A* find the optimal cost-8 path.</p>
+    <div data-viz="graph" data-preset="playground" data-algo="bfs"></div>
+    <div class="box exam"><div class="box-title">What to notice</div>
+      <strong>BFS</strong> finds the goal in fewest <em>edges</em>; <strong>DFS</strong> may find a deeper, costlier path; <strong>IDS</strong> shows the depth-limit passes (L = 0, 1, 2, …); <strong>UCS</strong> expands by g; <strong>A*</strong> = g + h focuses the search and stays optimal.</div>
   </section>
 
-  <section>
-    <h2>2 · Minimax</h2>
-    <p>The CS8 tree (root = MAX). Values back up from the leaves: MAX nodes (squares) take the max of their children, MIN nodes (circles) take the min. The root resolves to <strong>6</strong>. Switch the dropdown to Alpha-Beta to compare.</p>
-    <div data-viz="tree" data-preset="cs8" data-mode="mm"></div>
-  </section>
-
-  <section>
-    <h2>3 · Alpha-Beta pruning</h2>
-    <p>Same tree, but now branches that can't change the result turn <span style="color:var(--bad);font-weight:700">red</span> and are skipped. The answer is still 6 — α-β never changes the decision, it just does less work. Watch α and β tighten in the log.</p>
-    <div data-viz="tree" data-preset="altA" data-mode="ab"></div>
-    <p class="dim">Tip: this preset uses a different set of leaf values so you can practise on a fresh tree. Reset re-runs it.</p>
-  </section>
-
-  <section>
-    <h2>4 · Hill climbing on 4-Queens</h2>
-    <p>Fitness = number of attacking pairs (minimise; 0 = solved). "Climb" moves a queen to the best-improving row. It often gets <strong>stuck at a local optimum / plateau</strong> — exactly hill climbing's weakness — at which point only a <strong>random restart</strong> helps.</p>
+  <section id="local">
+    <h2>2 · Local search</h2>
+    <h3>Hill climbing (4-Queens)</h3>
+    <p>Minimise attacking pairs. It often <strong>gets stuck</strong> at a local optimum — then only a random restart helps.</p>
     <div data-viz="nqueens"></div>
+
+    <h3>Simulated annealing (8-Queens)</h3>
+    <p>Same goal, but worse moves are accepted with probability <code>e^(−ΔE/T)</code>. Early on (high T) it wanders freely and <strong>escapes local optima</strong>; as T cools it behaves like hill climbing and freezes onto a solution. Hit Auto and watch the conflicts fall to 0.</p>
+    <div data-viz="anneal"></div>
+
+    <h3>Local beam search (k = 3)</h3>
+    <p>Keeps <strong>k</strong> states; each round generates all their successors and keeps the best k overall — information flows between beams, unlike k independent climbs.</p>
+    <div data-viz="beam"></div>
+  </section>
+
+  <section>
+    <h2 id="pop">3 · Population-based optimisation</h2>
+    <h3>Genetic Algorithm (4-Queens)</h3>
+    <p>A population of 4 boards evolves by <strong>roulette selection → single-point crossover → mutation</strong>. Fitness = non-attacking pairs (target 6). Each board shows its fitness and selection probability.</p>
+    <div data-viz="ga"></div>
+
+    <h3>Ant Colony Optimization (TSP)</h3>
+    <p>Ants build tours with probability ∝ <code>τ^α·η^β</code>; pheromone <strong>evaporates</strong> then is <strong>deposited</strong> (Q/L) on used edges. Over iterations the trail (edge thickness) concentrates on the shortest tour — the <span style="color:var(--accent-pink);font-weight:700">pink</span> path. It converges to the true optimal tour.</p>
+    <div data-viz="aco"></div>
+  </section>
+
+  <section>
+    <h2 id="games">4 · Adversarial search &amp; games</h2>
+    <h3>Minimax</h3>
+    <p>Values back up from the leaves: squares (MAX) take the max, circles (MIN) take the min. Root = 6.</p>
+    <div data-viz="tree" data-preset="cs8" data-mode="mm"></div>
+
+    <h3>Alpha-Beta pruning</h3>
+    <p>Same tree, but branches that can't change the result turn <span style="color:var(--bad);font-weight:700">red</span> and are skipped. Result unchanged — just less work. Watch α and β tighten in the log.</p>
+    <div data-viz="tree" data-preset="altA" data-mode="ab"></div>
+
+    <h3>Monte-Carlo Tree Search (UCB)</h3>
+    <p>Each iteration runs the four phases — <strong>Selection</strong> (max UCB), <strong>Expansion</strong> (first visit), <strong>Simulation</strong> (random rollout), <strong>Backpropagation</strong> (update w/n). UCB balances exploitation (win-rate) with exploration (√(ln N / n)); visits concentrate on the truly best action.</p>
+    <div data-viz="mcts"></div>
   </section>
 
   <section class="card pad-lg">
-    <h3 style="margin-top:0">Where these show up in the exam</h3>
+    <h3 style="margin-top:0">Where each shows up in the exam</h3>
     <ul>
-      <li><strong>A* / IDA*</strong> on a grid or graph → Q2 of most papers (≈ 9 marks). Practise the <a href="papers.html">solved papers</a>.</li>
-      <li><strong>Minimax + Alpha-Beta</strong> → the regular (games) papers; learn to <em>list which nodes are pruned</em>.</li>
-      <li><strong>Hill climbing / local search</strong> → conceptual + small numericals; know the failure modes.</li>
+      <li><strong>A* / IDA*</strong> on a grid or graph → Q2 of most papers (≈ 9 marks).</li>
+      <li><strong>ACO</strong> numerical → Q3 (≈ 8 marks) — guaranteed.</li>
+      <li><strong>Genetic Algorithm</strong> → Q4 (≈ 7 marks) — guaranteed.</li>
+      <li><strong>Minimax + Alpha-Beta</strong> → the games papers; know exactly which nodes get pruned.</li>
+      <li><strong>Hill climbing / SA / beam / MCTS</strong> → conceptual + small numericals; know the failure modes &amp; special cases.</li>
     </ul>
   </section>
 </main>

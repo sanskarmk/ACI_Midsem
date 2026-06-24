@@ -50,6 +50,8 @@
         </table></div>
         <div class="box intuition"><div class="box-title">Intuition</div>BFS is "cautious" — it checks all length-<em>i</em> paths before length <em>i+1</em>. DFS is "aggressive" — it dives down one full path first. <strong>IDS</strong> gets BFS's optimality/completeness with DFS's tiny <em>O(bd)</em> memory, by re-running DFS with limits 0,1,2,… The repeated work is cheap because the last (deepest) layer dominates the node count.</div>
         <div data-diagram="bfs-dfs" data-caption="Node expansion order: BFS sweeps level by level (FIFO); DFS dives down each path first (LIFO)."></div>
+        <p>Step through all six strategies on one graph (start on <strong>BFS</strong>, then try DFS and IDS):</p>
+        <div data-viz="graph" data-preset="playground" data-algo="bfs"></div>
         <div class="formula">IDS time: \(-(d{+}1)b^0 + d\,b^1 + (d{-}1)b^2 + \dots + b^d = O(b^d)\). Space \(O(bd)\). Optimal if step cost = 1.</div>
       </section>
 
@@ -122,7 +124,7 @@
       <section id="viz">
         <h2>Try it — A* / Greedy / UCS visualizer</h2>
         <p>Step through the same graph with each algorithm. Watch <strong>Greedy get lured to the wrong goal</strong> while A* and UCS find the optimal cost-8 path. The worked example below uses this exact graph.</p>
-        <div data-viz="graph" data-preset="playground"></div>
+        <div data-viz="graph" data-preset="playground" data-algo="astar"></div>
       </section>
 
       <section id="worked">
