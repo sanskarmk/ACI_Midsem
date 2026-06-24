@@ -43,6 +43,7 @@
           \[ P_{ij} = \frac{\tau_{ij}^{\alpha}\;\eta_{ij}^{\beta}}{\displaystyle\sum_{h \notin visit_k}\tau_{ih}^{\alpha}\;\eta_{ih}^{\beta}} \]
         </div>
         <div class="formula"><strong>Pheromone update:</strong> \( \tau_{ij}^{new} = (1-\rho)\,\tau_{ij}^{old} + \Delta\tau_{ij}, \qquad \Delta\tau_{ij} = \begin{cases}\dfrac{Q}{f_k} & \text{ant }k\text{ used }(i,j)\\[4pt] 0 & \text{otherwise}\end{cases}\)</div>
+        <div data-diagram="aco-graph" data-caption="Ants lay pheromone on the edges they use; shorter tours get reinforced, so trails on good edges thicken over time."></div>
         <ul>
           <li><strong>Evaporation</strong> \((1-\rho)\) prevents unlimited build-up — drives <em>exploration</em>.</li>
           <li><strong>Deposit</strong> \(\Delta\tau\) reinforces edges on good (short) tours — drives <em>exploitation</em>. \(f_k\) is the route cost of ant k, so shorter tours deposit more.</li>
@@ -109,6 +110,7 @@
           <div class="card"><strong>Blueprints</strong> (macro-architecture) — a graph whose nodes point to a <em>module species</em> (placeholders), defining overall structure &amp; data flow.</div>
           <div class="card"><strong>Modules</strong> (micro-architecture) — small reusable sub-networks (e.g. Conv→ReLU→Pool) with their own layers &amp; hyper-parameters, evolved in subpopulations.</div>
         </div>
+        <div data-diagram="codeepneat" data-caption="CoDeepNEAT co-evolves blueprints (macro-structure) and modules (reusable blocks); the phenotype fills blueprint nodes with modules to assemble a deep net."></div>
         <p><strong>Phenotype construction:</strong> pick a blueprint → replace each node with a chosen module from its species → connect per the blueprint → a full deep network you can train. <strong>Shared fitness:</strong> the assembled network's score is credited back to both the blueprint and every module it used, so good building blocks spread.</p>
         <div class="box intuition"><div class="box-title">Why it's better</div>Like real architectures (ResNet), it <strong>reuses modular blocks</strong> instead of building everything from scratch — giving structured, scalable, efficient networks. Used for image classification, captioning, speech, medical imaging.</div>
       </section>
@@ -189,5 +191,6 @@
   </div>
 </main>
 <script src="assets/app.js"></script>
+<script src="assets/diagrams.js"></script>
 </body>
 </html>

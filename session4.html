@@ -72,6 +72,7 @@
           <li>Relax "must move to adjacent blank" → a tile can teleport anywhere ⟹ heuristic = <strong>number of misplaced tiles</strong> (\(h_1\)).</li>
           <li>Relax "can't pass through other tiles" → ⟹ heuristic = <strong>sum of Manhattan distances</strong> (\(h_2\)). \(h_2\) dominates \(h_1\).</li>
         </ul>
+        <div data-diagram="puzzle-heuristics" data-caption="Two relaxations of the 8-puzzle give two admissible heuristics; Manhattan (h₂) dominates misplaced-tiles (h₁)."></div>
       </section>
 
       <section id="pdb">
@@ -130,6 +131,7 @@
           <li><strong>Stochastic hill climbing:</strong> pick a neighbour with probability proportional to its fitness — not always the steepest.</li>
         </ol>
         <div class="box warning"><div class="box-title">The three pitfalls</div><strong>Local maxima</strong> (a peak that isn't the highest), <strong>plateaus</strong> (flat regions with no gradient), and <strong>ridges</strong> (hard to climb with axis-aligned moves). Termination: no better successor, OR global optimum reached, OR restart budget \(k\) exhausted.</div>
+        <div data-diagram="hill-landscape" data-caption="Hill climbing follows the local gradient — so it can stall on a local maximum, plateau or shoulder and never reach the global maximum."></div>
       </section>
 
       <section id="viz">
@@ -237,5 +239,6 @@
 </main>
 <script src="assets/app.js"></script>
 <script src="assets/viz.js"></script>
+<script src="assets/diagrams.js"></script>
 </body>
 </html>

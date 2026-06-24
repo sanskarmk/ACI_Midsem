@@ -47,6 +47,7 @@
       <section id="fourviews">
         <h2>The four views of AI</h2>
         <p>AI definitions split along two axes — <strong>thought vs behaviour</strong> and <strong>human-like vs rational</strong> — giving a 2×2:</p>
+        <div data-diagram="four-views" data-caption="The four approaches to AI. This course lives in the bottom-right quadrant — acting rationally."></div>
         <div class="tbl-wrap"><table class="center-cells">
           <tr><th></th><th>Human performance</th><th>Rational (ideal) performance</th></tr>
           <tr><th>Thinking / reasoning</th><td>(1) Thinking <b>Humanly</b><br><span class="faint">Cognitive modelling</span></td><td>(3) Thinking <b>Rationally</b><br><span class="faint">Laws of thought / logic</span></td></tr>
@@ -118,6 +119,7 @@
           <div class="card"><strong>Software agent</strong><br><span class="dim">Senses data, reasons about goals, executes actions.</span></div>
         </div>
         <div class="formula">The <strong>agent function</strong> maps percept histories to actions: \( f : P^{*} \rightarrow A \). The <strong>agent program</strong> realises \(f\) on hardware: <strong>agent = architecture + program</strong>.</div>
+        <div data-diagram="agent-loop" data-caption="The agent–environment loop: percepts in through sensors, actions out through actuators, which change the environment."></div>
         <p><strong>Vacuum-cleaner agent.</strong> Percepts = <code>[location, contents]</code> e.g. <code>[A, Dirty]</code>; Actions = <code>Left, Right, Suck, NoOp</code>.</p>
         <div class="box warning"><div class="box-title">AI agent vs Agentic AI</div>In this course an "agent" just means a rational agent (we don't care if it's a robot or an LLM). The difference between an <em>AI agent</em> and <em>Agentic AI</em> is the <strong>level of autonomy</strong>: a scripted FAQ bot is an AI agent; a network of bots that escalate, analyse sentiment, and orchestrate sub-tasks they learned to decompose is Agentic AI.</div>
       </section>
@@ -234,5 +236,6 @@
   </div>
 </main>
 <script src="assets/app.js"></script>
+<script src="assets/diagrams.js"></script>
 </body>
 </html>

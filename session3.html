@@ -49,6 +49,7 @@
           <tr><td><b>IDS</b> (iterative deepening)</td><td>DFS with growing depth limit</td><td>Yes</td><td>Yes* (equal step costs)</td><td>O(b<sup>d</sup>)</td><td>O(bd)</td></tr>
         </table></div>
         <div class="box intuition"><div class="box-title">Intuition</div>BFS is "cautious" — it checks all length-<em>i</em> paths before length <em>i+1</em>. DFS is "aggressive" — it dives down one full path first. <strong>IDS</strong> gets BFS's optimality/completeness with DFS's tiny <em>O(bd)</em> memory, by re-running DFS with limits 0,1,2,… The repeated work is cheap because the last (deepest) layer dominates the node count.</div>
+        <div data-diagram="bfs-dfs" data-caption="Node expansion order: BFS sweeps level by level (FIFO); DFS dives down each path first (LIFO)."></div>
         <div class="formula">IDS time: \(-(d{+}1)b^0 + d\,b^1 + (d{-}1)b^2 + \dots + b^d = O(b^d)\). Space \(O(bd)\). Optimal if step cost = 1.</div>
       </section>
 
@@ -99,6 +100,7 @@
             <div class="formula">\( h(n) \le c(n,a,n') + h(n') \)</div>
             For every node and successor — a "triangle inequality". The estimate can't drop by more than the real step cost.</div>
         </div>
+        <div data-diagram="consistency-triangle" data-caption="Consistency is a triangle inequality: the heuristic can't drop by more than the real step cost."></div>
         <div class="box def"><div class="box-title">The relationship (frequently examined)</div>
           <strong>Every consistent heuristic is admissible</strong> (provided \(h(\text{goal})=0\)). But <strong>not every admissible heuristic is consistent.</strong> Consistency also guarantees \(f\) is non-decreasing along any path: \(f(n') \ge f(n)\), so once A* expands a node it has already found the best path to it (no re-opening needed).</div>
       </section>
@@ -219,5 +221,6 @@
 </main>
 <script src="assets/app.js"></script>
 <script src="assets/viz.js"></script>
+<script src="assets/diagrams.js"></script>
 </body>
 </html>

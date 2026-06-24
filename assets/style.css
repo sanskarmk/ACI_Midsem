@@ -354,6 +354,12 @@ html[data-theme="light"] .cell.block { background:#cfd6e6; }
 .cell.hazard { background: color-mix(in srgb, var(--bad) 25%, transparent);}
 .cell.reward { background: color-mix(in srgb, var(--accent-2) 25%, transparent);}
 
+/* diagrams */
+.diagram { margin: 18px 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 12px; }
+.diagram svg { display: block; width: 100%; height: auto; max-width: 720px; margin: 0 auto; }
+.dg-cap { text-align: center; font-size: 13px; color: var(--text-faint); margin-top: 10px; font-style: italic; }
+.diagram.tight { max-width: 560px; }
+
 /* responsive */
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }

@@ -58,6 +58,7 @@
           <tr><td>Crossover</td><td>mating</td><td>interchange substrings of two parents</td></tr>
           <tr><td>Mutation</td><td>DNA variation</td><td>randomly alter a gene (keeps diversity)</td></tr>
         </table></div>
+        <div data-diagram="ga-cycle" data-caption="One generation of a Genetic Algorithm: evaluate → select → crossover → mutate → repeat."></div>
         <div class="box exam"><div class="box-title">Special cases (a classic short question)</div>
           • Local beam search with <strong>k = 1</strong> → <strong>(steepest-ascent) hill climbing</strong>.<br>
           • Simulated annealing with <strong>T = ∞</strong> always → <strong>random walk</strong> (every move accepted).<br>
@@ -76,6 +77,7 @@
           <li><strong>Mutation</strong> — randomly change one gene for diversity.</li>
           <li><strong>Repeat</strong> from step 3 until threshold/limit reached.</li>
         </ol>
+        <div data-diagram="crossover" data-caption="Single-point crossover: two parents swap their tails after the cut point to produce two children."></div>
         <div class="box intuition"><div class="box-title">Where GA shines</div>Creative / exploratory / planning problems with rugged landscapes where gradient methods (hill climbing) get stuck. The randomness of crossover + mutation lets it jump across valleys.</div>
       </section>
 
@@ -186,5 +188,6 @@
   </div>
 </main>
 <script src="assets/app.js"></script>
+<script src="assets/diagrams.js"></script>
 </body>
 </html>

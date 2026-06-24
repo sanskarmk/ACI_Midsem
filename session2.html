@@ -54,6 +54,7 @@
       <section id="agenttypes">
         <h2>The five agent types</h2>
         <p>A one-word memory hook for each:</p>
+        <div data-diagram="agent-types" data-caption="Each agent type adds capability to the previous one — from pure reflex to a learning agent."></div>
         <div class="grid cols-2">
           <div class="card"><span class="pill">reacts</span><h3 style="margin:.4em 0">Simple reflex</h3>Acts only on the <em>current</em> percept via condition–action rules. Fails when the world isn't fully observable.</div>
           <div class="card"><span class="pill">remembers</span><h3 style="margin:.4em 0">Model-based reflex</h3>Keeps an internal <strong>state</strong> using a <em>transition model</em> (how the world evolves) + <em>sensor model</em> (how percepts map to state).</div>
@@ -94,6 +95,7 @@
           <tr><td>Goal test</td><td>Is this state a goal?</td><td><code>IsGoal(In(Bucharest)) = Yes</code></td></tr>
           <tr><td>Path cost</td><td>Numeric cost of a path (sum of step costs)</td><td><code>cost(In(Arad), Go(Sibiu)) = 140 km</code></td></tr>
         </table></div>
+        <div data-diagram="problem-formulation" data-caption="The five components that turn any goal into a searchable problem."></div>
         <div class="formula">A path is a sequence of actions; \( g(n) \) = cost from the initial state to node \(n\). <strong>Solution = a path; optimal solution = least-cost path.</strong></div>
         <div class="box intuition"><div class="box-title">Abstraction</div>Real states have endless irrelevant detail (you could turn the radio on while driving Arad→Sibiu). Good formulation <strong>abstracts away</strong> everything that doesn't matter for reaching the goal.</div>
       </section>
@@ -211,5 +213,6 @@
   </div>
 </main>
 <script src="assets/app.js"></script>
+<script src="assets/diagrams.js"></script>
 </body>
 </html>

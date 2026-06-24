@@ -67,6 +67,7 @@
         <h2>Game tree &amp; the Minimax principle</h2>
         <p>A <strong>game tree</strong> enumerates move sequences; levels alternate between MAX and MIN. At <strong>MAX nodes choose the largest</strong> backed-up value; at <strong>MIN nodes choose the smallest</strong>. Values propagate up from the leaves.</p>
         <div class="box intuition"><div class="box-title">The key insight</div>MAX does <strong>not</strong> pick the branch containing the best leaf — because after MAX moves, MIN replies! MAX picks the branch whose <strong>worst-case outcome is best</strong> ("maximise the minimum"). Minimax = minimise the maximum possible loss.</div>
+        <div data-diagram="minimax-tree" data-caption="MIN nodes back up the minimum of their children; the MAX root then takes the max. Here max(4,2)=4 → left branch."></div>
       </section>
 
       <section id="algo">
@@ -189,5 +190,6 @@
 </main>
 <script src="assets/app.js"></script>
 <script src="assets/viz.js"></script>
+<script src="assets/diagrams.js"></script>
 </body>
 </html>
