@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Notes — From the Recordings · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="lectures">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Class Notes</div>
+    <h1>Class Notes — straight from the recordings</h1>
+    <p class="lead">This section is built <strong>only from the 8 class recordings</strong> (Prof. Parthasarathy). It captures the numericals he actually worked <em>live</em> in class and the things he explicitly <strong>flagged as important for the mid-sem</strong> — nothing else.</p>
+    <div class="box warning"><div class="box-title">Read me</div>Paraphrased from the live sessions; a few spoken numbers were stated loosely on the recording, so cross-check exact arithmetic against the <a href="numericals.html">Numericals Masterclass</a> and <a href="papers.html">solved papers</a>. The "★ flagged" items are the professor's own emphasis, not a guarantee of what will appear.</div>
+    <div class="tabs" id="sessfilter">
+      <span class="tab active" data-f="all">All</span>
+      <span class="tab" data-f="exam">★ Exam guidance</span>
+      <span class="tab" data-f="s1">CS1</span><span class="tab" data-f="s2">CS2</span><span class="tab" data-f="s3">CS3</span>
+      <span class="tab" data-f="s4">CS4</span><span class="tab" data-f="s5">CS5</span><span class="tab" data-f="s6">CS6</span>
+      <span class="tab" data-f="s7">CS7</span><span class="tab" data-f="s8">CS8</span>
+    </div>
+  </div>
+
+  <!-- ============ EXAM GUIDANCE (from CS8 pre-exam class) ============ -->
+  <section data-sess="exam">
+    <h2>★ Mid-sem exam guidance — from the pre-exam class (CS8)</h2>
+    <div class="box exam"><div class="box-title">Format (stated verbatim in class)</div>
+      <strong>2 hours · 30 marks · subjective · NO MCQs · online, at an exam centre · no code / no Python.</strong> Closed book — but "in no class is there a formula you need to mug up"; understand the intuition instead.</div>
+    <div class="grid cols-2">
+      <div class="card"><h3 style="margin-top:0">Scope</h3>"Everything covered in classes 1 to 8 and the webinars." <strong>"You can expect any question from any topic… a question from all of them."</strong> Named: AI fundamentals, PEAS/environment, problem-solving agent &amp; agent types, informed search (A*, GBFS), local search (hill climbing), GA, ACO, large search trees (pattern DBs, relaxed constraints), NAS (NEAT/DeepNEAT/CoDeepNEAT), adversarial search (Minimax, Alpha-Beta, Monte-Carlo).</div>
+      <div class="card"><h3 style="margin-top:0">Paper shape</h3><strong>6–10 questions</strong>, small/medium, "well-balanced" (theory + numerical + apply), following Bloom's taxonomy (some easy, some applied, some that "push your boundaries"). <strong>Tight paper</strong> — "if prepared well, ~1 hr 50–55 min." Practice end-of-slide questions for <em>speed</em>. There may be <strong>sets</strong>; regular &amp; makeup are similar difficulty.</div>
+      <div class="card"><h3 style="margin-top:0">Marking</h3><strong>Step marking</strong> on some questions, <strong>0/1</strong> on others — "it's all in the key" (released after all exams). For trees, <strong>show the in-order traversal</strong>. For Alpha-Beta, grading <strong>stops at your first mistake</strong> ("the place you make a mistake, evaluation ends there") — but you keep the marks earned up to there.</div>
+      <div class="card"><h3 style="margin-top:0">Strategy pointers</h3>"If I were you, I'll <strong>use alpha-beta</strong>" (pruning only helps; if nothing prunes you still get the minimax answer). <strong>MCTS</strong>: just know the four phases — "you're not going to get a full-fledged problem to solve." <strong>Sample paper</strong> posted after class 8 — "don't take it as correlation," the syllabus changed a lot (BFS/DFS are <em>not</em> in the course).</div>
+    </div>
+  </section>
+
+  <!-- ============ CS1 ============ -->
+  <section data-sess="s1">
+    <h2>CS1 · Introduction to AI <span class="pill">conceptual</span></h2>
+    <h4>Worked in class (mostly conceptual)</h4>
+    <ul>
+      <li><strong>Compounding motivation:</strong> \(1^{365} = 1\) but \(1.01^{365} \approx 37.8\) — "go the extra mile" (a 1% daily delta compounds).</li>
+      <li><strong>Why "thinking rationally" doesn't scale:</strong> with a few hundred facts you face \(2^N\) combinations of decisions — an NP-complete blow-up, so pure logic systems "are not really scalable."</li>
+      <li><strong>Turing test thresholds:</strong> a chatbot first "passed" when <strong>10 of 30 judges</strong> believed it was human; the accepted benchmark is <strong>≥ 50%</strong> of judges; he cited a modern model convincing "~73%."</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      The <strong>four-views-of-AI quadrant</strong> is "a very important slide" — and the course is about the <strong>acting-rationally / rational-agent</strong> quadrant. Risks of AI stressed as "very important": <strong>lethal autonomous weapons</strong> (locate/select/eliminate without human intervention; the danger is scalability) and <strong>impact on employment</strong> ("AI shifts wealth from labour to capital" → inequality). Also the <em>Deep Blue</em> question ("a machine that beats humans vs one that thinks like humans while beating them"). The textbook (Russell &amp; Norvig, 4th ed.) is the #1 resource. <span class="dim">Foundations/contributing-fields were called "not really from the exam point of view."</span></div>
+  </section>
+
+  <!-- ============ CS2 ============ -->
+  <section data-sess="s2">
+    <h2>CS2 · Agents, PEAS &amp; Problem Formulation <span class="pill">CS#2</span></h2>
+    <h4>Numericals worked in class</h4>
+    <ul>
+      <li><strong>Vacuum world = 8 states.</strong> "Two rooms, two dots → 8 combinations." Actions = <strong>3</strong> (Left, Right, Suck); each step costs 1, path cost = number of steps.</li>
+      <li><strong>Romania map.</strong> From Arad there are <strong>3</strong> possible actions (Zerind, Sibiu, Timisoara); the path cost <strong>Arad → Sibiu = 140</strong> units. (Initial = Arad, goal = Bucharest.)</li>
+      <li><strong>8-puzzle.</strong> Walked the goal arrangement 1–8 + blank and generated successors by moving the blank (up/down/left/right).</li>
+      <li><strong>Learning agent</strong> braking example (numbers "cooked up"): apply 17 kN at 50 m → overshoot → critic gives a negative signal → adjust next time.</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      <strong>PEAS = "one mark in the mid-sem"</strong> ("if you're clear with this, you've got one mark"). Deducing <strong>relationships between environment properties</strong> is "for your exams." Two stated outcomes: (1) given a problem, produce its <strong>PEAS</strong>; (2) given an agent, classify its <strong>environment</strong>. <strong>Agent-architecture selection</strong> ("is reflex enough, or goal/utility?") and <strong>problem formulation (5 components)</strong> are listed question types. Important caveat: <strong>BFS/DFS/uninformed search "will not get exam questions"</strong> — prerequisite background only; informed search is what's tested.</div>
+  </section>
+
+  <!-- ============ CS3 ============ -->
+  <section data-sess="s3">
+    <h2>CS3 · UCS, Greedy, A* &amp; Admissibility <span class="pill">CS#3</span></h2>
+    <p class="dim">The richest numerical session — several full search traces on the Romania map and two toy graphs.</p>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> UCS — Sibiu → Bucharest (cheapest-first) <span class="chev">›</span></button><div class="sol-body">
+      <ul><li>From Sibiu: Rimnicu Vilcea 80, Fagaras 99.</li>
+      <li>Expand RV (80) → Pitesti 80+97 = 177. Frontier: Fagaras 99, Pitesti 177.</li>
+      <li>Expand Fagaras (99) → Bucharest 99+211 = 310 (generated, not tested).</li>
+      <li>Expand Pitesti (177) → Bucharest 177+101 = 278. Compare 278 &lt; 310.</li>
+      <li>Expand Bucharest (278) → goal. <strong>Key point: goal-test on expansion, not generation</strong> — else you'd return the worse 310.</li></ul>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> Greedy Best-First — and why it's not optimal <span class="chev">›</span></button><div class="sol-body">
+      <p><strong>Romania (h only):</strong> h(Arad)=366, Sibiu=253, Fagaras=176, Pitesti=100, Bucharest=0. Greedy picks Arad → Sibiu (253) → Fagaras (176) → Bucharest (0). But the <em>actual</em> cost of that path (140+99+211 ≈ 450) is worse than the optimal — so <strong>Greedy is not optimal</strong>.</p>
+      <p><strong>Toy 5-node graph:</strong> h(1)=60, h(2)=120, h(3)=30, h(4)=40, h(5)=0; edges 1→3=100, 3→5=125. Greedy path <strong>1 → 3 → 5</strong>, cost 100+125 = <strong>225</strong>. Bookkeeping he dictated: <strong>Expanded = 2, Generated = 6, Max queue length = 3</strong>.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> A* — toy graph &amp; full Romania (cost 418) <span class="chev">›</span></button><div class="sol-body">
+      <p><strong>Toy graph (f = g + h):</strong> edges 1→2=70, 1→3=125, 1→4=100, 4→5=50; h(2)=120, h(3)=70, h(4)=40, h(5)=0. f(2)=190, f(3)=195, <strong>f(4)=140</strong> → expand 4 → f(5)=100+50+0 = <strong>150</strong>. Path <strong>1 → 4 → 5</strong>.</p>
+      <p><strong>Full Romania (Arad → Bucharest):</strong> Arad f=366 → Sibiu 393, Timisoara 447, Zerind 449 → expand Sibiu → Rimnicu Vilcea 413, Fagaras 415 → expand RV → Pitesti 417. <strong>The pitfall he stressed: don't grab Pitesti's 417 — compare ALL leaves; Fagaras 415 &lt; 417</strong>, so expand Fagaras (generates Bucharest 450, not tested). Then expand Pitesti 417 → Bucharest 418. Expand Bucharest (418) → goal. <strong>Optimal path: Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest, cost 418.</strong></p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> Admissibility check (at Pitesti) <span class="chev">›</span></button><div class="sol-body">
+      <p>h(Pitesti) = 100; true cost to Bucharest h* = 101. Since 100 ≤ 101 it's <strong>admissible</strong> (optimistic — underestimating is fine, overestimating is not). He noted 100 is "close" to the true 101, which motivates the consistency condition (covered next class).</p>
+    </div></div>
+
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      A* "very important." <strong>A* optimality = admissibility + consistency</strong> (the two conditions to know). <strong>Tracing skill:</strong> "graph + h(n) + g(n) + source + goal given → produce the state-space tracing, the path and the cost." Pitfalls he called out: (1) at each step <strong>compare all frontier/leaf nodes</strong>, not just the children of the node you just expanded; (2) <strong>g(n) ≠ h*(n)</strong> — g is cost from start to n, h* is true cost from n to goal; (3) the heuristic value is <em>not</em> the edge cost. Old/past papers: "the syllabus changed a lot," so don't over-rely on them.</div>
+  </section>
+
+  <!-- ============ CS4 ============ -->
+  <section data-sess="s4">
+    <h2>CS4 · Designing Heuristics &amp; Consistency <span class="pill">CS#4</span></h2>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> Admissibility + consistency on the 5-node graph (goal = node 3) <span class="chev">›</span></button><div class="sol-body">
+      <p>Given h: 1=80, 2=60, 3=0, 4=200, 5=190. He computed true costs and checked each:</p>
+      <ul>
+        <li>Node 1: best path 1→2→3 = 70+50 = 120; h=80 ≤ 120 → <strong>admissible</strong>.</li>
+        <li>Node 2: best 2→3 = 50; h=60 ≤ 50? <strong>No → inadmissible</strong> (he noted the value should be corrected).</li>
+        <li>Node 5: best 5→1→2→3 = 75+70+50 = 195; h=190 ≤ 195 → admissible. Node 4 (h=200) admissible.</li>
+      </ul>
+      <p><strong>Consistency</strong> \(h(i) \le c(i,j)+h(j)\): edge <strong>5→1: 190 ≤ 75+80 = 155 → FALSE → inconsistent</strong>. All other edges hold (1→2: 80≤130, 1→4: 80≤300, 2→4: 60≤275, 2→5: 60≤315, 4→5: 200≤240). "Remember this — wherever it's false, that edge breaks consistency."</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> 8-puzzle, N-Queens &amp; N-Tile heuristic values <span class="chev">›</span></button><div class="sol-body">
+      <p><strong>8-puzzle:</strong> misplaced tiles = <strong>8</strong>; Manhattan per tile (1=3, 2=1, 3=2, …, 8=2) → sum = <strong>18</strong>.</p>
+      <p><strong>4-Queens (4 configs):</strong> 6 possible pairs. H1 = non-conflicting pairs (maximise) → <strong>2, 3, 3, 3</strong>; H2 = conflicting pairs (minimise) → <strong>1, 0, 0, 0</strong>; H3 = safe queens → <strong>1, 3, 3, 3</strong>. (H1 and H3 differ in number but capture the same idea.)</p>
+      <p><strong>N-tile (4 configs):</strong> H1 = Manhattan of the empty tile → <strong>2, 4, 2, 0</strong>; H2 = Manhattan of all labelled tiles (most expensive); H3 = misplaced tiles. State-space facts: 15-puzzle ≈ <strong>1.3 trillion</strong> states; N-Queens = <strong>N!</strong> states.</p>
+    </div></div>
+
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      "You will be asked to <strong>design heuristics</strong>" (in assignments and exam). The <strong>N-Queens heuristic design is "very important"</strong> — re-watch if unclear. A good heuristic = <strong>admissible + consistent + informative</strong> ("very important, just read this"). The big exam question pattern: <strong>given a problem → state representation → relaxed versions (which constraint is removed) → derive heuristics</strong>, plus a graph where you <strong>apply GBFS, A*, and check admissibility &amp; consistency</strong>. Exam format note: usually only the <strong>initial and goal states are given</strong> (sometimes only the goal — assume any initial state). <span class="dim">Meta-level/feature/neural learned heuristics, IDA*/SMA*, and the reference paper are "not directly from the exam point of view."</span></div>
+  </section>
+
+  <!-- ============ CS5 ============ -->
+  <section data-sess="s5">
+    <h2>CS5 · Local Search (Hill Climbing &amp; Beam) <span class="pill">CS#5</span></h2>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> 4-Queens fitness &amp; neighbourhood counts <span class="chev">›</span></button><div class="sol-body">
+      <ul>
+        <li>Board vector <code>2,4,2,2</code>: conflicting pairs = <strong>4</strong> (Q1Q3, Q1Q4 same row; Q2Q4 diagonal; Q3Q4) → non-conflicting = <strong>4</strong>/6. Goal = 0 conflicts (= 6 non-conflicting).</li>
+        <li><strong>1NN = 12 successors</strong> (move one queen: 4 columns × 3 other rows). <strong>2NN = 6 × 9 = 54</strong>. The course always uses <strong>1NN (one move at a time)</strong>.</li>
+        <li>Random restart with <strong>K = 5</strong>; <strong>K = 1 ⇒ plain hill climbing</strong>.</li>
+        <li><strong>Stochastic hill climbing:</strong> pick a successor with probability ∝ its fitness; the four shown successors got probabilities ≈ <strong>0.08, 0.42, 0.42, 0.33</strong> (frequencies over the 12 neighbours).</li>
+        <li><strong>Beam search:</strong> demonstrated with K = 3 (independent threads) and stochastic beam K = 2; <strong>stochastic beam K = 1 ⇒ stochastic hill climbing</strong>.</li>
+      </ul>
+    </div></div>
+
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      <strong>Use 1NN (one move) — "whatever you get in exam."</strong> Don't confuse 1NN with ML's K-nearest-neighbour. In local search a <strong>state itself is the solution</strong> (a big shift from path search), and you keep a <strong>single current state</strong>. <strong>Beam threads do NOT collaborate</strong> — when they do, that's a Genetic Algorithm (a likely distinguishing question). <strong>K will be given</strong> in the exam. Trap: an exercise's "heuristic value" <em>is</em> the fitness value. <strong>Hill climbing does not guarantee the global optimum.</strong>
+      <br><br><strong>Scope note:</strong> in this offering the professor said <strong>simulated annealing and particle swarm were NOT taught</strong> ("we will not be learning about particle swarm, simulated annealing") — so weight your prep toward hill-climbing/beam/GA/ACO. <span class="dim">(SA still appears in some older papers; know the acceptance-probability idea, but it wasn't a focus this run.)</span></div>
+  </section>
+
+  <!-- ============ CS6 ============ -->
+  <section data-sess="s6">
+    <h2>CS6 · Genetic Algorithm &amp; Ant Colony Optimization <span class="pill">CS#5–6</span></h2>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> GA on 4-Queens — one full iteration <span class="chev">›</span></button><div class="sol-body">
+      <p>4 boards (e.g. B1 = 1,4,2,2). Fitness = non-attacking pairs: <strong>B1=4, B2=4, B3=2, B4=3</strong>, total = <strong>13</strong>. Roulette probabilities = 4/13, 4/13, 2/13, 3/13 = <strong>0.31, 0.31, 0.15, 0.23</strong>. Four spins → B4, B1, B1, B3 → couples (B4,B1) and (B1,B3). Then single-point crossover on couple 1, two-point on couple 2; one-bit mutation per child (values 1–4); recompute fitness, stop if any = 6.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> ACO on a 5-city TSP — full tour <span class="chev">›</span></button><div class="sol-body">
+      <p>5 ants, start node 4; α=0.5, β=0.75, ρ=0.1, Q=100. η = 1/cost. Step 1 from node 4 (costs 4→1=69, 4→2=28, 4→3=72, 4→5=49; τ₄₁=0.35, τ₄₂=0.39, τ₄₃=0.32, τ₄₅=0.68):</p>
+      <div class="formula">P₄₁ ≈ 0.17, <b>P₄₂ ≈ 0.36 (max)</b>, P₄₃ ≈ 0.16, P₄₅ ≈ 0.31 → move <b>4 → 2</b>.</div>
+      <p>Pheromone update on the used edge: \(\tau^{new} = (1-0.1)\tau^{old} + Q/d\). Continue: 2→3, 3→5, then only-option moves 5→1 and 1→4. <strong>Final tour: 4 → 2 → 3 → 5 → 1 → 4.</strong></p>
+    </div></div>
+
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      <strong>GA:</strong> always use <strong>roulette-wheel selection</strong>; exams ask for <strong>only ONE iteration</strong> ("you'll be told — generate one iteration and stop"); the <strong>initial population is yours to choose</strong> but K is given. A <strong>linear equation solved by GA "was asked as a mid-sem question."</strong><br>
+      <strong>ACO:</strong> "very simple — substitute and get answers," but the <strong>formula must be memorised (closed book)</strong>; worth "<strong>3–4 marks</strong>" if it appears. <strong>Big trap:</strong> in iteration 2, use the <strong>updated</strong> τ values, not the original ones given in the question. ACO <strong>does not guarantee</strong> optimality (saying so is worth a mark).<br>
+      <strong>NAS:</strong> theory is <strong>not asked</strong>, but a CoDeepNEAT example is solved <em>like a GA problem</em> (fitness-proportionate selection → crossover → mutation).</div>
+  </section>
+
+  <!-- ============ CS7 ============ -->
+  <section data-sess="s7">
+    <h2>CS7 · Minimax &amp; Static Evaluation <span class="pill">CS#7</span></h2>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> Minimax trees <span class="chev">›</span></button><div class="sol-body">
+      <ul>
+        <li>Small tree: min(4,7)=4, min(2,6)=2 → root max(4,2) = <strong>4</strong>. "Best move = left branch, guaranteed ≥ 4 (not the 7)."</li>
+        <li>Larger tree: max layer 8, −1, 1, 4 → min layer −1, 2 → root max = <strong>2</strong>. Lesson: minimax <strong>avoids the worst</strong> (−1, −3), it doesn't promise the best (8).</li>
+        <li>Method: initialise MAX nodes to −∞, MIN nodes to +∞, then DFS / in-order traversal.</li>
+      </ul>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> Static evaluation (chess) <span class="chev">›</span></button><div class="sol-body">
+      <p>Piece values: Queen 9, Bishop/Horse 3, Soldier 1. SEV = Σutility(White/MAX) − Σutility(Black/MIN).</p>
+      <ul><li>Board 1: White 3+3 = 6, Black 3+1+9 = 13 → SEV = <strong>−7</strong> (Black dominant).</li>
+      <li>Boards 2 &amp; 3: 7 − 4 = <strong>+3</strong>.</li></ul>
+      <p>Tic-tac-toe SEV: (lines X can complete) − (lines O can complete) = 2 − 1 = <strong>1</strong>.</p>
+    </div></div>
+
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      The core takeaway, stated repeatedly: <strong>"MAX chooses the branch whose worst-case outcome is best"</strong> — MIN is minimising MAX's score, not "trying to win." <strong>Show the in-order traversal.</strong> A <strong>static evaluation value is NOT a heuristic</strong>; it's utility(you) − utility(opponent) with predefined piece values, and will be "given directly in the tree, or as a formula to substitute." <strong>Depth doesn't decide the move — the values do.</strong> NEAT's limitation (no deep layered architectures) was called "very important."</div>
+  </section>
+
+  <!-- ============ CS8 ============ -->
+  <section data-sess="s8">
+    <h2>CS8 · Alpha-Beta Pruning &amp; MCTS <span class="pill">CS#8</span></h2>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> Alpha-Beta — example 1 (root MAX) <span class="chev">›</span></button><div class="sol-body">
+      <ul>
+        <li>B's left subtree: leaf 6 → α = 6; sibling 5 (no change); B (MIN) β ← 6.</li>
+        <li>B's right MAX node sees 8 → α = 8. Now <strong>β(6) ≤ α(8) → prune leaf 10</strong> ("D wants &gt; 8 but the MIN parent wants &lt; 6 — contradiction").</li>
+        <li>Root α ← 6. C (MIN): leaf 2 → β = 2. Now <strong>β(2) ≤ α(6) → prune the rest of C's subtree</strong>. <strong>Root = 6.</strong></li>
+      </ul>
+      <p>(He also did a second tree giving <strong>root = 3</strong>, with two pruned subtrees, and the "what if the leaf were 4 instead of 10" counterfactual to show the prune is valid regardless.)</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> MCTS — selection &amp; back-propagation <span class="chev">›</span></button><div class="sol-body">
+      <p>Nodes shown as <strong>wins/visits</strong>. Selection: choose 2/3 over 1/3 (more promising), descend to a 1/1 over a 0/1. <strong>Expansion:</strong> add a new child initialised <strong>0/0</strong>. <strong>Simulation:</strong> random playout to the end. <strong>Back-propagation:</strong> increment visits up the path (7→8, 3→4, …) and the win count on a win. Second example traced 60/79 → … with back-prop 79→80, 100→101.</p>
+    </div></div>
+
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      <strong>Alpha-Beta:</strong> understand the <strong>parent/child contradiction</strong> rather than memorising; grading <strong>stops at your first mistake</strong> (cross out pruned branches clearly); <strong>"use alpha-beta"</strong> — it can only help (and pruning may legitimately not occur). <strong>MCTS:</strong> just know the <strong>four phases</strong> (Selection, Expansion, Simulation, Back-propagation) and that UCB/UCB1 drives selection — "you won't get a full-fledged problem." This completes the mid-sem portion.</div>
+  </section>
+
+</main>
+<script src="assets/app.js"></script>
+<script>
+  (function(){
+    const tabs=document.querySelectorAll('.tab'), secs=document.querySelectorAll('section[data-sess]');
+    tabs.forEach(t=>t.addEventListener('click',()=>{
+      tabs.forEach(x=>x.classList.remove('active')); t.classList.add('active');
+      const f=t.dataset.f;
+      secs.forEach(s=> s.style.display=(f==='all'||s.dataset.sess===f)?'':'none');
+      window.scrollTo({top:0,behavior:'smooth'});
+      if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise();
+    }));
+  })();
+</script>
+</body>
+</html>
