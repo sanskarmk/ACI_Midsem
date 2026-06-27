@@ -49,6 +49,7 @@
             <span class="logo">ACI</span>
             <span>ACI Exam Prep<small>AIMLCZG557 · Mid-Sem</small></span>
           </a>
+          <button class="search-btn" title="Search (press / or Ctrl/Cmd+K)">🔍 <span>Search</span> <span class="kbd">/</span></button>
           <button class="menu-btn" aria-label="Menu">☰</button>
           <nav class="links">
             <a href="index.html" data-p="index">Home</a>
@@ -270,6 +271,96 @@
     host.innerHTML = html;
   }
 
+  // ---- Global search (ranked + typo-tolerant) ----
+  function buildSearch() {
+    if (!document.getElementById("aci-search-idx")) {
+      const s = document.createElement("script");
+      s.id = "aci-search-idx"; s.src = "assets/search-index.js";
+      s.onload = () => { const inp = document.querySelector(".search-modal input"); if (inp && inp.value) inp.dispatchEvent(new Event("input")); };
+      document.head.appendChild(s);
+    }
+    const ov = el(`<div class="search-overlay" role="dialog" aria-modal="true" aria-label="Site search">
+      <div class="search-modal">
+        <div class="search-head"><span class="ic">🔍</span><input type="text" placeholder="Search sessions, papers, numericals, class notes…" autocomplete="off" spellcheck="false"><span class="esc">ESC</span></div>
+        <div class="search-results"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> navigate</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span><span style="margin-left:auto">case-insensitive · typo-tolerant</span></div>
+      </div></div>`);
+    document.body.appendChild(ov);
+    const input = ov.querySelector("input"), results = ov.querySelector(".search-results");
+    let sel = -1;
+    const isOpen = () => ov.classList.contains("open");
+    function open() { ov.classList.add("open"); input.value = ""; render(""); setTimeout(() => input.focus(), 30); }
+    function close() { ov.classList.remove("open"); }
+    const btn = document.querySelector(".search-btn"); if (btn) btn.addEventListener("click", open);
+    ov.addEventListener("click", e => { if (e.target === ov) close(); });
+    document.addEventListener("keydown", e => {
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      if (!isOpen() && e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); open(); }
+      else if (!isOpen() && (e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); open(); }
+      else if (isOpen()) {
+        if (e.key === "Escape") close();
+        else if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+        else if (e.key === "Enter") { const a = results.querySelectorAll("a")[sel] || results.querySelector("a"); if (a) location.href = a.getAttribute("href"); }
+      }
+    });
+    let deb; input.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(() => render(input.value), 110); });
+    function move(d) { const links = results.querySelectorAll("a"); if (!links.length) return; sel = (sel + d + links.length) % links.length; links.forEach((l, i) => l.classList.toggle("sel", i === sel)); links[sel].scrollIntoView({ block: "nearest" }); }
+
+    function escHtml(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+    function lev1(a, b) { // edit distance <= 1 ?
+      if (a === b) return true; const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
+      let i = 0, j = 0, ed = 0;
+      while (i < la && j < lb) { if (a[i] === b[j]) { i++; j++; } else { if (++ed > 1) return false; if (la > lb) i++; else if (lb > la) j++; else { i++; j++; } } }
+      if (i < la || j < lb) ed++; return ed <= 1;
+    }
+    function ensureIndex() {
+      const idx = window.ACI_SEARCH_INDEX;
+      if (idx && !idx._prepped) {
+        idx.forEach(r => { r._h = (r.h || "").toLowerCase(); r._b = (r.x || "").toLowerCase(); r._toks = (r._h + " " + r._b).split(/[^a-z0-9]+/).filter(w => w.length > 3); });
+        try { Object.defineProperty(idx, "_prepped", { value: true }); } catch (e) {}
+      }
+      return idx;
+    }
+    function scoreRec(r, terms, phrase) {
+      let s = 0, allHit = true;
+      if (phrase.length >= 3) { if (r._h.includes(phrase)) s += 12; else if (r._b.includes(phrase)) s += 6; }
+      terms.forEach(t => {
+        let hit = false;
+        if (r._h.includes(t)) { s += 4; hit = true; }
+        if (r._b.includes(t)) { s += (r._h.includes(t) ? 1 : 2); hit = true; }
+        if (!hit && t.length >= 4 && r._toks.some(tok => lev1(tok, t))) { s += 1.5; hit = true; }
+        if (!hit) allHit = false;
+      });
+      if (allHit && terms.length) s *= 1.4;
+      if (r._h === phrase) s += 10;
+      return s;
+    }
+    function snippet(r, terms) {
+      const body = r.x || "", low = body.toLowerCase();
+      let pos = -1; terms.forEach(t => { const p = low.indexOf(t); if (p >= 0 && (pos < 0 || p < pos)) pos = p; });
+      if (pos < 0) pos = 0;
+      const start = Math.max(0, pos - 55), end = Math.min(body.length, pos + 120);
+      let snip = (start > 0 ? "… " : "") + body.slice(start, end) + (end < body.length ? " …" : "");
+      snip = escHtml(snip);
+      terms.forEach(t => { if (t.length < 2) return; const re = new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"); snip = snip.replace(re, "<mark>$1</mark>"); });
+      return snip;
+    }
+    function render(q) {
+      sel = -1; q = (q || "").trim().toLowerCase();
+      const idx = ensureIndex();
+      if (!idx) { results.innerHTML = '<div class="search-empty">Loading index…</div>'; return; }
+      if (!q) { results.innerHTML = '<div class="search-empty">Type to search across sessions, papers, numericals, class notes &amp; formulas.</div>'; return; }
+      const terms = q.split(/[^a-z0-9]+/).filter(Boolean);
+      const scored = [];
+      idx.forEach(r => { const sc = scoreRec(r, terms, q); if (sc > 0) scored.push([sc, r]); });
+      scored.sort((a, b) => b[0] - a[0]);
+      const top = scored.slice(0, 25);
+      if (!top.length) { results.innerHTML = '<div class="search-empty">No matches for “' + escHtml(q) + '”.</div>'; return; }
+      results.innerHTML = top.map(([sc, r]) => `<a href="${r.u}"><div class="r-top"><span class="r-cat">${escHtml(r.c)}</span><span class="r-head">${escHtml(r.h)}</span></div><div class="r-snip">${snippet(r, terms)}</div></a>`).join("");
+    }
+  }
+
   // ---- MathJax ----
   function loadMathJax() {
     window.MathJax = {
@@ -287,6 +378,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     buildProgressBar();
     buildHeader();
+    buildSearch();
     buildFooter();
     wireCollapsibles();
     wireQuizzes();
