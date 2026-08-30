@@ -48,8 +48,9 @@
   // ---- Header ----
   function buildHeader() {
     const page = document.body.dataset.page || "";
+    const vizOn = { session3: 1, session4: 1, session5: 1, session6: 1, session7: 1, session8: 1 };
     const sessLinks = SESSIONS.map(([id, t]) =>
-      `<a href="${id}.html"><span class="mi-num">${t.split(" ")[0]}</span>${t.replace(/^S\d+ · /, "")}</a>`).join("");
+      `<a href="${id}.html"><span class="mi-num">${t.split(" ")[0]}</span><span class="dd-ttl">${t.replace(/^S\d+ · /, "")}</span>${vizOn[id] ? '<span class="viz-tag">viz</span>' : ""}</a>`).join("");
     const paperLinks = PAPERS.map(([id, t]) => `<a href="${id}.html">${t}</a>`).join("");
 
     const header = el(`
@@ -64,14 +65,21 @@
           <nav class="links">
             <a href="index.html" data-p="index">Home</a>
             <div class="dropdown"><a href="session1.html" data-p="sessions">Sessions</a>
-              <div class="dropdown-menu">${sessLinks}</div></div>
+              <div class="dropdown-menu cols-2">${sessLinks}</div></div>
             <div class="dropdown"><a href="papers.html" data-p="papers">Papers</a>
               <div class="dropdown-menu"><a href="papers.html"><b>All papers ▸</b></a>${paperLinks}</div></div>
             <a href="practice.html" data-p="practice">Practice</a>
             <a href="numericals.html" data-p="numericals">Numericals</a>
-            <a href="lectures.html" data-p="lectures">Class Notes</a>
-            <a href="tools.html" data-p="tools">Visualizers</a>
-            <a href="formulas.html" data-p="formulas">Formula Sheet</a>
+            <div class="dropdown"><a href="tools.html" data-p="tools">Visualizers</a>
+              <div class="dropdown-menu">
+                <a href="tools.html"><b>All visualizers ▸</b></a>
+                <a href="tools.html#search">Search — BFS · DFS · UCS · A*</a>
+                <a href="tools.html#local">Local search — hill climb · SA · beam</a>
+                <a href="tools.html#pop">GA &amp; ACO</a>
+                <a href="tools.html#games">Minimax · Alpha-Beta · MCTS</a>
+              </div></div>
+            <a href="lectures.html" data-p="lectures">Notes</a>
+            <a href="formulas.html" data-p="formulas">Formulas</a>
             <button class="theme-toggle" title="Toggle theme">🌙</button>
           </nav>
         </div>
