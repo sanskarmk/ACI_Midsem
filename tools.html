@@ -14,12 +14,16 @@
   <div class="page-head">
     <div class="breadcrumb"><a href="index.html">Home</a> › Visualizers</div>
     <h1>Algorithm Visualizers</h1>
-    <p class="lead">Step through every algorithm in the syllabus. <strong>Step ▸</strong> = one move at a time · <strong>Auto ▶</strong> = play · <strong>Reset</strong>/dropdowns change settings. The log narrates each action.</p>
+    <p class="lead">Step through every algorithm in the syllabus — mid-sem search &amp; games, plus the comprehensive stretch (DPLL, Bayes nets, HMM/Viterbi, Shapley). <strong>Step ▸</strong> = one move at a time · <strong>Auto ▶</strong> = play · <strong>Reset</strong>/dropdowns change settings. The log narrates each action.</p>
     <div class="tag-row">
       <a class="pill" href="#search">Uninformed &amp; informed search</a>
       <a class="pill green" href="#local">Local search</a>
-      <a class="pill orange">Population-based</a>
-      <a class="pill pink">Games</a>
+      <a class="pill orange" href="#pop">Population-based</a>
+      <a class="pill pink" href="#games">Games</a>
+      <a class="pill" href="#logic">Logic / DPLL</a>
+      <a class="pill green" href="#bn">Bayes nets</a>
+      <a class="pill orange" href="#hmm">HMM / Viterbi</a>
+      <a class="pill pink" href="#shapley">Shapley</a>
     </div>
   </div>
 
@@ -72,6 +76,38 @@
     <div data-viz="mcts"></div>
   </section>
 
+  <section id="logic">
+    <h2>5 · DPLL (propositional SAT)</h2>
+    <p>Class CNF \((A\lor B)\land(A\lor B\lor\lnot C)\land\lnot A\). Unit propagation solves it with no branching — the exam “one BSAT assignment” write-up.</p>
+    <div data-viz="dpll"></div>
+    <div class="box exam"><div class="box-title">What to notice</div>
+      \(\lnot A\) is a unit, so \(A\) is False; the first clause collapses to the unit \(B\); \(C\) stays free. Box \(A=\mathrm{F},\; B=\mathrm{T}\), \(C\) either way.</div>
+  </section>
+
+  <section id="bn">
+    <h2>6 · Bayesian-net enumeration — \(P(B\mid J,M)\)</h2>
+    <p>AIMA burglary net. Evidence: both John and Mary called. Hidden: Alarm, Earthquake. Eight worlds, then \(\alpha\).</p>
+    <div data-viz="bn"></div>
+    <div class="box exam"><div class="box-title">What to notice</div>
+      Write the factorisation <em>before</em> numbers. Both called and burglary is still only ~0.28 — false alarms and earthquakes remain in the mix.</div>
+  </section>
+
+  <section id="hmm">
+    <h2>7 · HMM filtering &amp; Viterbi (class pressure model)</h2>
+    <p>Hidden \(\{\mathrm{Low},\mathrm{High}\}\), evidence Storm–Storm–Rain. Switch the dropdown: <strong>filter = sum</strong> the two incoming paths; <strong>Viterbi = max</strong> and backtrack. Same table the professor insisted on.</p>
+    <div data-viz="hmm"></div>
+    <div class="box exam"><div class="box-title">What to notice</div>
+      Last unnormalised column sums to \(P(S,S,R)=\mathbf{0.2418}\). Viterbi path is High–High–High. Never skip a predecessor.</div>
+  </section>
+
+  <section id="shapley">
+    <h2>8 · Shapley value — taxi-sharing</h2>
+    <p>Solo fares 6, 12, 42; group cost = the max in the group. Step through all six arrival orders, then average.</p>
+    <div data-viz="shapley"></div>
+    <div class="box exam"><div class="box-title">What to notice</div>
+      \(\phi=(2,5,35)\). Sum is 42. The closest rider often pays 0 when a farther rider already entered.</div>
+  </section>
+
   <section class="card pad-lg">
     <h3 style="margin-top:0">Where each shows up in the exam</h3>
     <ul>
@@ -80,6 +116,10 @@
       <li><strong>Genetic Algorithm</strong> → Q4 (≈ 7 marks) — guaranteed.</li>
       <li><strong>Minimax + Alpha-Beta</strong> → the games papers; know exactly which nodes get pruned.</li>
       <li><strong>Hill climbing / SA / beam / MCTS</strong> → conceptual + small numericals; know the failure modes &amp; special cases.</li>
+      <li><strong>DPLL / resolution</strong> → CNF, unit propagation, empty clause (EC3 logic).</li>
+      <li><strong>BN enumeration</strong> → factorise, sum hidden worlds, \(\alpha\) (EC3 ~10 marks).</li>
+      <li><strong>HMM filtering + Viterbi</strong> → two-incoming-paths table (EC3). Prediction/smoothing are names-only unless the umbrella sample shows up.</li>
+      <li><strong>Shapley</strong> → \(n!\)-row taxi table, then average.</li>
     </ul>
   </section>
 </main>

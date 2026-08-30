@@ -623,6 +623,255 @@ window.ACIViz = (function () {
     reset();
   }
 
+  function round4(x) { return Math.round(x * 1e4) / 1e4; }
+  function vizShell(host) {
+    host.classList.add("viz");
+    host.innerHTML = "";
+    const ctr = document.createElement("div"); ctr.className = "viz-controls";
+    const stage = document.createElement("div"); stage.className = "viz-stage";
+    const log = document.createElement("div"); log.className = "viz-log";
+    host.append(ctr, stage, log);
+    return { ctr, stage, log };
+  }
+  function fillLog(log, lines, i) {
+    log.innerHTML = lines.slice(0, i + 1).map((s, k) => `${k === i ? "▶ " : "   "}${s}`).join("\n");
+    log.scrollTop = log.scrollHeight;
+  }
+
+  /* ============================================================
+     DPLL — class CNF (A∨B) ∧ (A∨B∨¬C) ∧ ¬A
+     ============================================================ */
+  function dpllViz(host) {
+    const { ctr, stage, log } = vizShell(host);
+    const bStep = btn("Step ▸", "alt"), bAuto = btn("Auto ▶"), bReset = btn("Reset");
+    ctr.append(bStep, bAuto, bReset);
+    const steps = [
+      { msg: "CNF: (A ∨ B) ∧ (A ∨ B ∨ ¬C) ∧ ¬A. Empty assignment.",
+        clauses: ["A ∨ B", "A ∨ B ∨ ¬C", "¬A"], assign: {}, hot: 2, note: "Look for a unit clause." },
+      { msg: "Unit clause ¬A forces A = False (unit propagation).",
+        clauses: ["A ∨ B", "A ∨ B ∨ ¬C", "¬A"], assign: { A: false }, hot: 2, note: "Strike A from every clause." },
+      { msg: "A is gone. First clause collapses to the unit B. Second becomes B ∨ ¬C.",
+        clauses: ["B", "B ∨ ¬C", "✓  (¬A already used)"], assign: { A: false }, hot: 0, note: "New unit: B." },
+      { msg: "Unit B forces B = True.",
+        clauses: ["B", "B ∨ ¬C", "✓"], assign: { A: false, B: true }, hot: 0, note: "Every remaining clause that contains B is satisfied." },
+      { msg: "B ∨ ¬C is true because B is true. C never appears as a unit — C is free.",
+        clauses: ["✓", "✓", "✓"], assign: { A: false, B: true, C: "free" }, hot: -1, note: "SAT. One BSAT solution: A=F, B=T, C=T (or F)." },
+      { msg: "Done. DPLL did not need to branch — unit propagation solved it. That is the exam write-up.",
+        clauses: ["✓", "✓", "✓"], assign: { A: false, B: true, C: "free" }, hot: -1, note: "Box A=False, B=True, C free." }
+    ];
+    let i = 0, timer = null;
+    function draw() {
+      const st = steps[i];
+      const bits = Object.entries(st.assign).map(([k, val]) => {
+        const lab = val === "free" ? "free" : val ? "T" : "F";
+        return `<span class="viz-chip ${val === "free" ? "" : val ? "ok" : "no"}">${k}=${lab}</span>`;
+      }).join("") || "<span class='faint'>∅</span>";
+      stage.innerHTML = `<div class="viz-assign">Assignment ${bits}</div>
+        <table class="viz-table"><tr><th>#</th><th>Clause</th></tr>
+        ${st.clauses.map((c, k) => `<tr class="${k === st.hot ? "hot" : ""}"><td>${k + 1}</td><td>${c}</td></tr>`).join("")}
+        </table><p class="faint" style="margin:8px 0 0">${st.note}</p>`;
+      fillLog(log, steps.map(s => s.msg), i);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; bAuto.textContent = "Auto ▶"; } }
+    function step() { if (i < steps.length - 1) { i++; draw(); } else stop(); }
+    function reset() { i = 0; stop(); draw(); }
+    bStep.onclick = step; bReset.onclick = reset;
+    bAuto.onclick = () => { if (timer) stop(); else { bAuto.textContent = "Pause ⏸"; timer = setInterval(step, 1400); } };
+    reset();
+  }
+
+  /* ============================================================
+     Bayes enumeration — P(B | John, Mary) on the AIMA burglary net
+     ============================================================ */
+  function bnEnumViz(host) {
+    const { ctr, stage, log } = vizShell(host);
+    const bStep = btn("Step ▸", "alt"), bAuto = btn("Auto ▶"), bReset = btn("Reset");
+    ctr.append(bStep, bAuto, bReset);
+    const PA = { TT: 0.95, TF: 0.94, FT: 0.29, FF: 0.001 };
+    const worlds = [];
+    [true, false].forEach(B => {
+      [true, false].forEach(E => {
+        [true, false].forEach(A => {
+          const key = (B ? "T" : "F") + (E ? "T" : "F");
+          const pA = A ? PA[key] : 1 - PA[key];
+          const pJ = A ? 0.90 : 0.05;
+          const pM = A ? 0.70 : 0.01;
+          const pB = B ? 0.001 : 0.999;
+          const pE = E ? 0.002 : 0.998;
+          const p = pB * pE * pA * pJ * pM;
+          worlds.push({ B, E, A, p });
+        });
+      });
+    });
+    const steps = [{ kind: "intro", msg: "Query P(Burglary | JohnCalls, MaryCalls). Hidden: Alarm, Earthquake. Factorisation: P(B)P(E)P(A|B,E)P(J|A)P(M|A)." }];
+    worlds.forEach((w, n) => {
+      steps.push({ kind: "row", n, msg: `World ${n + 1}/8: B=${w.B ? "T" : "F"} E=${w.E ? "T" : "F"} A=${w.A ? "T" : "F"}  →  ${w.p.toExponential(3)}` });
+    });
+    steps.push({ kind: "sum", msg: "Sum the four B=T rows and the four B=F rows, then α so they add to 1." });
+    let i = 0, timer = null;
+    function draw() {
+      const seen = {};
+      steps.slice(0, i + 1).forEach(s => { if (s.kind === "row") seen[s.n] = true; });
+      let pT = 0, pF = 0;
+      worlds.forEach((w, n) => { if (seen[n]) { if (w.B) pT += w.p; else pF += w.p; } });
+      const showA = steps[i].kind === "sum";
+      const den = pT + pF;
+      const rows = worlds.map((w, n) => {
+        const on = seen[n];
+        const cls = !on ? "" : (steps[i].kind === "row" && steps[i].n === n ? "hot" : "done");
+        return `<tr class="${cls}"><td>${w.B ? "T" : "F"}</td><td>${w.E ? "T" : "F"}</td><td>${w.A ? "T" : "F"}</td><td>${on ? w.p.toExponential(3) : "—"}</td></tr>`;
+      }).join("");
+      stage.innerHTML = `<table class="viz-table">
+        <tr><th>B</th><th>E</th><th>A</th><th>P(world, J, M)</th></tr>${rows}
+        <tr><td colspan="3"><b>Σ B=T</b></td><td>${pT ? pT.toExponential(3) : "—"}</td></tr>
+        <tr><td colspan="3"><b>Σ B=F</b></td><td>${pF ? pF.toExponential(3) : "—"}</td></tr>
+        ${showA && den ? `<tr class="hot"><td colspan="3"><b>P(B=T | J,M)</b></td><td><b>${(pT / den).toFixed(3)}</b></td></tr>` : ""}
+        </table>
+        <p class="faint" style="margin:8px 0 0">Evidence J=T, M=T is already folded into every row. Both called, burglary is still only ~28%.</p>`;
+      fillLog(log, steps.map(s => s.msg), i);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; bAuto.textContent = "Auto ▶"; } }
+    function step() { if (i < steps.length - 1) { i++; draw(); } else stop(); }
+    function reset() { i = 0; stop(); draw(); }
+    bStep.onclick = step; bReset.onclick = reset;
+    bAuto.onclick = () => { if (timer) stop(); else { bAuto.textContent = "Pause ⏸"; timer = setInterval(step, 900); } };
+    reset();
+  }
+
+  /* ============================================================
+     HMM — class pressure model, Filter vs Viterbi, evidence S–S–R
+     ============================================================ */
+  function hmmViz(host) {
+    const { ctr, stage, log } = vizShell(host);
+    const sel = document.createElement("select");
+    [["filter", "Filtering (forward / sum)"], ["viterbi", "Viterbi (max + backtrack)"]].forEach(([val, t]) => {
+      const o = document.createElement("option"); o.value = val; o.textContent = t; sel.appendChild(o);
+    });
+    const bStep = btn("Step ▸", "alt"), bAuto = btn("Auto ▶"), bReset = btn("Reset");
+    ctr.append(sel, bStep, bAuto, bReset);
+    const ev = ["S", "S", "R"];
+    const filterSteps = [
+      { msg: "Prior ⟨P(L), P(H)⟩ = ⟨0.5, 0.5⟩. Evidence S–S–R. Show both incoming paths at every cell.",
+        cells: {}, note: "Column 1 uses prior × emission only." },
+      { msg: "t=1, Storm. L: 0.5 × 0.2 = 0.1",
+        cells: { "1L": "0.1" }, hot: "1L", note: "P(S|L)=0.2" },
+      { msg: "t=1, Storm. H: 0.5 × 0.6 = 0.3. Normalise → ⟨0.25, 0.75⟩.",
+        cells: { "1L": "0.1", "1H": "0.3" }, hot: "1H", note: "Belief after t=1 is ⟨0.25, 0.75⟩." },
+      { msg: "t=2, Storm. L ← L: 0.25×0.5×0.2=0.025; L ← H: 0.75×0.2×0.2=0.03; sum 0.055",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.055" }, hot: "2L", note: "Two incoming paths, then add (filter)." },
+      { msg: "t=2, Storm. H ← L: 0.25×0.5×0.6=0.075; H ← H: 0.75×0.8×0.6=0.36; sum 0.435",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.055", "2H": "0.435" }, hot: "2H", note: "Keep unnormalised mass." },
+      { msg: "t=3, Rain. L ← L: 0.055×0.5×0.8=0.022; L ← H: 0.435×0.2×0.8=0.0696; sum 0.0916",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.055", "2H": "0.435", "3L": "0.0916" }, hot: "3L", note: "P(R|L)=0.8" },
+      { msg: "t=3, Rain. H ← L: 0.055×0.5×0.4=0.011; H ← H: 0.435×0.8×0.4=0.1392; sum 0.1502",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.055", "2H": "0.435", "3L": "0.0916", "3H": "0.1502" }, hot: "3H", note: "Last column ready." },
+      { msg: "P(S,S,R) = 0.0916 + 0.1502 = 0.2418. Filter: ⟨0.38, 0.62⟩ — more mass on High.",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.055", "2H": "0.435", "3L": "0.0916", "3H": "0.1502" },
+        hot: "", done: true, note: "Sequence likelihood = sum of last unnormalised column." }
+    ];
+    const vitSteps = [
+      { msg: "Viterbi: same cells, max instead of sum, store the winning predecessor.",
+        cells: {}, ptr: {}, note: "Evidence still S–S–R." },
+      { msg: "t=1. v(L)=0.5×0.2=0.1, v(H)=0.5×0.6=0.3",
+        cells: { "1L": "0.1", "1H": "0.3" }, ptr: {}, hot: "1H", note: "Start from the prior." },
+      { msg: "t=2 L: max(0.1×0.5×0.2=0.01 from L, 0.3×0.2×0.2=0.012 from H) = 0.012 ← H",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.012" }, ptr: { "2L": "H" }, hot: "2L", note: "Keep the pointer, not the sum." },
+      { msg: "t=2 H: max(0.1×0.5×0.6=0.03 from L, 0.3×0.8×0.6=0.144 from H) = 0.144 ← H",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.012", "2H": "0.144" }, ptr: { "2L": "H", "2H": "H" }, hot: "2H", note: "" },
+      { msg: "t=3 L: max(0.012×0.5×0.8=0.0048, 0.144×0.2×0.8=0.0230) = 0.0230 ← H",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.012", "2H": "0.144", "3L": "0.0230" },
+        ptr: { "2L": "H", "2H": "H", "3L": "H" }, hot: "3L", note: "" },
+      { msg: "t=3 H: max(0.012×0.5×0.4=0.0024, 0.144×0.8×0.4=0.0461) = 0.0461 ← H",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.012", "2H": "0.144", "3L": "0.0230", "3H": "0.0461" },
+        ptr: { "2L": "H", "2H": "H", "3L": "H", "3H": "H" }, hot: "3H", note: "argmax at t=3 is H." },
+      { msg: "Backtrack pointers: H ← H ← H. Most likely sequence: High, High, High.",
+        cells: { "1L": "0.1", "1H": "0.3", "2L": "0.012", "2H": "0.144", "3L": "0.0230", "3H": "0.0461" },
+        ptr: { "2L": "H", "2H": "H", "3L": "H", "3H": "H" }, path: ["1H", "2H", "3H"],
+        hot: "", done: true, note: "Box H–H–H. Score 0.0461." }
+    ];
+    let i = 0, timer = null;
+    function pack() { return sel.value === "viterbi" ? vitSteps : filterSteps; }
+    function draw() {
+      const steps = pack();
+      const st = steps[i];
+      const path = new Set(st.path || []);
+      function td(key) {
+        const val = st.cells[key];
+        const ptr = st.ptr && st.ptr[key] ? ` <span class="faint">←${st.ptr[key]}</span>` : "";
+        let cls = "";
+        if (st.hot === key) cls = "hot";
+        else if (path.has(key)) cls = "path";
+        else if (val) cls = "done";
+        return `<td class="${cls}">${val ? val + ptr : "—"}</td>`;
+      }
+      stage.innerHTML = `<table class="viz-table">
+        <tr><th>State</th><th>t=1 (${ev[0]})</th><th>t=2 (${ev[1]})</th><th>t=3 (${ev[2]})</th></tr>
+        <tr><td><b>Low</b></td>${td("1L")}${td("2L")}${td("3L")}</tr>
+        <tr><td><b>High</b></td>${td("1H")}${td("2H")}${td("3H")}</tr>
+        </table>
+        <p class="faint" style="margin:8px 0 0">${st.note || ""}</p>`;
+      fillLog(log, steps.map(s => s.msg), i);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; bAuto.textContent = "Auto ▶"; } }
+    function step() { const steps = pack(); if (i < steps.length - 1) { i++; draw(); } else stop(); }
+    function reset() { i = 0; stop(); draw(); }
+    bStep.onclick = step; bReset.onclick = reset; sel.onchange = reset;
+    bAuto.onclick = () => { if (timer) stop(); else { bAuto.textContent = "Pause ⏸"; timer = setInterval(step, 1300); } };
+    reset();
+  }
+
+  /* ============================================================
+     Shapley — taxi 6 / 12 / 42
+     ============================================================ */
+  function shapleyViz(host) {
+    const { ctr, stage, log } = vizShell(host);
+    const bStep = btn("Step ▸", "alt"), bAuto = btn("Auto ▶"), bReset = btn("Reset");
+    ctr.append(bStep, bAuto, bReset);
+    const C = { 1: 6, 2: 12, 3: 42 };
+    const orders = [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]];
+    function rowOf(ord) {
+      const pay = { 1: 0, 2: 0, 3: 0 };
+      let cost = 0;
+      ord.forEach(p => {
+        const next = Math.max(cost, C[p]);
+        pay[p] = next - cost;
+        cost = next;
+      });
+      return pay;
+    }
+    const rows = orders.map(o => ({ ord: o.join("–"), pay: rowOf(o) }));
+    const steps = [{ msg: "Solo fares 6, 12, 42. Group cost = max in the group. Average over all 3! = 6 arrival orders.", n: -1 }];
+    rows.forEach((r, n) => {
+      const p = r.pay;
+      steps.push({ n, msg: `Order ${r.ord}: pays (${p[1]}, ${p[2]}, ${p[3]}). Running taxi cost ends at 42.` });
+    });
+    steps.push({ n: 6, msg: "Average columns: (12+0+0+0+0+0)/6 = 2,  (6+0+12+12+0+0)/6 = 5,  rest 35. φ = (2, 5, 35)." });
+    let i = 0, timer = null;
+    function draw() {
+      const st = steps[i];
+      const shown = st.n;
+      let s1 = 0, s2 = 0, s3 = 0, k = 0;
+      const body = rows.map((r, n) => {
+        const on = shown >= n;
+        if (on) { s1 += r.pay[1]; s2 += r.pay[2]; s3 += r.pay[3]; k++; }
+        const cls = shown === n ? "hot" : on ? "done" : "";
+        return `<tr class="${cls}"><td>${r.ord}</td><td>${on ? r.pay[1] : "—"}</td><td>${on ? r.pay[2] : "—"}</td><td>${on ? r.pay[3] : "—"}</td></tr>`;
+      }).join("");
+      const avg = k ? `<tr class="${shown === 6 ? "hot" : ""}"><th>mean / ${k}</th><th>${round4(s1 / k)}</th><th>${round4(s2 / k)}</th><th>${round4(s3 / k)}</th></tr>` : "";
+      stage.innerHTML = `<table class="viz-table">
+        <tr><th>Order</th><th>1 pays</th><th>2 pays</th><th>3 pays</th></tr>
+        ${body}${avg}</table>
+        <p class="faint" style="margin:8px 0 0">Closer riders free-ride when someone already going further entered first. Sum of Shapley = 42 = v(N).</p>`;
+      fillLog(log, steps.map(s => s.msg), i);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; bAuto.textContent = "Auto ▶"; } }
+    function step() { if (i < steps.length - 1) { i++; draw(); } else stop(); }
+    function reset() { i = 0; stop(); draw(); }
+    bStep.onclick = step; bReset.onclick = reset;
+    bAuto.onclick = () => { if (timer) stop(); else { bAuto.textContent = "Pause ⏸"; timer = setInterval(step, 1100); } };
+    reset();
+  }
+
   /* ---------------- AUTO INIT ---------------- */
   function init(root) {
     (root || document).querySelectorAll("[data-viz]").forEach(elm => {
@@ -636,8 +885,12 @@ window.ACIViz = (function () {
       else if (kind === "beam") beamQueens(elm);
       else if (kind === "aco") acoTSP(elm);
       else if (kind === "mcts") mctsViz(elm);
+      else if (kind === "dpll") dpllViz(elm);
+      else if (kind === "bn") bnEnumViz(elm);
+      else if (kind === "hmm") hmmViz(elm);
+      else if (kind === "shapley") shapleyViz(elm);
     });
   }
   document.addEventListener("DOMContentLoaded", () => init());
-  return { graphSearch, gameTree, nqueens, gaQueens, saQueens, beamQueens, acoTSP, mctsViz, init, GRAPHS, TREES };
+  return { graphSearch, gameTree, nqueens, gaQueens, saQueens, beamQueens, acoTSP, mctsViz, dpllViz, bnEnumViz, hmmViz, shapleyViz, init, GRAPHS, TREES };
 })();

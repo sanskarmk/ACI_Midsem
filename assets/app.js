@@ -48,7 +48,7 @@
   // ---- Header ----
   function buildHeader() {
     const page = document.body.dataset.page || "";
-    const vizOn = { session3: 1, session4: 1, session5: 1, session6: 1, session7: 1, session8: 1 };
+            const vizOn = { session3: 1, session4: 1, session5: 1, session6: 1, session7: 1, session8: 1, session9: 1, session11: 1, session12: 1, session13: 1, session15: 1 };
     const sessLinks = SESSIONS.map(([id, t]) =>
       `<a href="${id}.html"><span class="mi-num">${t.split(" ")[0]}</span><span class="dd-ttl">${t.replace(/^S\d+ · /, "")}</span>${vizOn[id] ? '<span class="viz-tag">viz</span>' : ""}</a>`).join("");
     const paperLinks = PAPERS.map(([id, t]) => `<a href="${id}.html">${t}</a>`).join("");
@@ -77,6 +77,10 @@
                 <a href="tools.html#local">Local search — hill climb · SA · beam</a>
                 <a href="tools.html#pop">GA &amp; ACO</a>
                 <a href="tools.html#games">Minimax · Alpha-Beta · MCTS</a>
+                <a href="tools.html#logic">DPLL (SAT)</a>
+                <a href="tools.html#bn">Bayes-net enumeration</a>
+                <a href="tools.html#hmm">HMM filtering · Viterbi</a>
+                <a href="tools.html#shapley">Shapley taxi-sharing</a>
               </div></div>
             <a href="lectures.html" data-p="lectures">Notes</a>
             <a href="formulas.html" data-p="formulas">Formulas</a>

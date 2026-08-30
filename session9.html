@@ -31,6 +31,7 @@
       <a href="#theorem">Theorem proving</a>
       <a href="#cnf">CNF &amp; resolution</a>
       <a href="#dpll">DPLL</a>
+      <a href="#viz">Try it: DPLL</a>
       <a href="#proscons">Pros &amp; cons</a>
       <a href="#worked">Worked examples</a>
       <a href="#quiz">Self-test</a>
@@ -153,6 +154,9 @@
           <li><strong>Unit-clause heuristic</strong> — a clause with one remaining unassigned literal <em>must</em> take the value that satisfies it (unit propagation). This is the workhorse — it chains.</li>
         </ol>
         <p>DPLL is complete: it finds a satisfying assignment if one exists (a BSAT solution), or reports unsatisfiable. Exam questions often ask for <strong>one sample complete BSAT assignment</strong>.</p>
+        <h3 id="viz">Try it — DPLL on the class CNF</h3>
+        <p>Step through unit propagation on \((A\lor B)\land(A\lor B\lor\lnot C)\land\lnot A\).</p>
+        <div data-viz="dpll"></div>
       </section>
 
       <section id="proscons">
@@ -248,5 +252,6 @@
 </main>
 <script src="assets/app.js"></script>
 <script src="assets/diagrams.js"></script>
+<script src="assets/viz.js"></script>
 </body>
 </html>

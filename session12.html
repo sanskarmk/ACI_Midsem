@@ -25,6 +25,7 @@
       <div class="toc-title">On this page</div>
       <a href="#exact">Exact inference</a>
       <a href="#enum">Enumeration</a>
+      <a href="#viz">Try it: P(B|J,M)</a>
       <a href="#dsep">D-separation</a>
       <a href="#ve">Variable elimination</a>
       <a href="#approx">Approximate inference</a>
@@ -61,6 +62,9 @@
           <li>Joint: \(P(L,W,\lnot R,\lnot F,\lnot C)\) — one product, no sum.</li>
           <li>Conditional: \(P(F\mid C)\), \(P(L\mid F)\) — hidden vars appear, so enumerate.</li>
         </ul>
+        <h3 id="viz">Try it — burglary enumeration</h3>
+        <p>The Session 11 query \(P(B\mid J,M)\), one world per step.</p>
+        <div data-viz="bn"></div>
       </section>
 
       <section id="dsep">
@@ -206,5 +210,6 @@
   </div>
 </main>
 <script src="assets/app.js"></script>
+<script src="assets/viz.js"></script>
 </body>
 </html>

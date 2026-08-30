@@ -26,6 +26,7 @@
       <a href="#coop">Cooperative vs non-cooperative</a>
       <a href="#shapley">Shapley value</a>
       <a href="#taxi">Taxi-sharing numerical</a>
+      <a href="#viz">Try it: Shapley</a>
       <a href="#core">Core &amp; imputation</a>
       <a href="#vote">Voting for collective decisions</a>
       <a href="#theorems">Arrow &amp; Gibbard–Satterthwaite</a>
@@ -73,6 +74,8 @@
         </table></div>
         <p>Rider 1 only ever pays when they enter <em>first</em> (two of six orders) — hence \(12/6=2\). Shapley vector \(\phi=(2,5,35)\). Sum = 42 = \(v(N)\) (efficiency). Fairer than "the last drop pays the whole 42."</p>
         <div class="box exam"><div class="box-title">★ From the recordings</div>He worked order 2–1–3 live: 2 enters first → pays 12; 1 enters → already past 1's house, pays 0; 3 pays the remaining 30. Always write all \(n!\) rows, then average. That table is the exam write-up.</div>
+        <h3 id="viz">Try it — all six orders</h3>
+        <div data-viz="shapley"></div>
       </section>
 
       <section id="core">
@@ -178,5 +181,6 @@
   </div>
 </main>
 <script src="assets/app.js"></script>
+<script src="assets/viz.js"></script>
 </body>
 </html>

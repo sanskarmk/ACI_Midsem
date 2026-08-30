@@ -336,6 +336,17 @@ pre code { background: none; padding: 0; color: var(--text); }
 .viz svg { width: 100%; height: auto; display: block; background: var(--bg-soft); border-radius: 10px; border: 1px solid var(--border-soft); }
 .viz .viz-log { font-family: var(--mono); font-size: 12.5px; background: var(--bg-soft); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px 12px; margin-top: 12px; max-height: 220px; overflow-y: auto; white-space: pre-wrap; color: var(--text-dim); }
 .viz .viz-log b { color: var(--accent-2); }
+.viz-stage { margin-top: 4px; }
+.viz-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.viz-table th, .viz-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; font-size: 13.5px; }
+.viz-table th { background: var(--bg-card-2); font-size: 12px; letter-spacing: .3px; }
+.viz-table tr.hot td, .viz-table td.hot { background: color-mix(in srgb, var(--accent) 28%, transparent); font-weight: 800; }
+.viz-table tr.done td, .viz-table td.done { background: color-mix(in srgb, var(--good) 14%, transparent); }
+.viz-table td.path { background: color-mix(in srgb, var(--accent-pink) 28%, transparent); font-weight: 800; }
+.viz-assign { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 13.5px; color: var(--text-dim); }
+.viz-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); font-weight: 800; font-size: 12.5px; }
+.viz-chip.ok { color: var(--good); border-color: var(--good); }
+.viz-chip.no { color: var(--bad); border-color: var(--bad); }
 .viz select, .viz input { background: var(--bg-card-2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 7px 10px; font-family: var(--sans); font-size: 13.5px; }
 .viz-node circle, .viz-node rect { transition: fill .25s, stroke .25s; }
 .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--text-dim); margin-top:10px;}
