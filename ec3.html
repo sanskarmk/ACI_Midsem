@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC3 Briefing — Pattern, Mix &amp; Topics · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="ec3">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › EC3 briefing</div>
+    <h1>EC3 briefing — mix, pattern, topics</h1>
+    <p class="lead">From the <strong>final class</strong> (voting + ethics + exam announcement) and the two files he posted: a full sample paper, and a pack of past-paper problems. He was blunt about the mix. He was also blunt: <em>do not reverse-engineer the whole syllabus from the sample — the real paper will look different.</em></p>
+  </div>
+
+  <div class="box exam"><div class="box-title">Format — last class, almost verbatim</div>
+    <strong>40 marks · 2.5 hours</strong> (+ upload buffer) · <strong>open book</strong> · online at a physical centre · <strong>subjective only, no MCQs</strong>. Complete portion, <strong>emphasis on post mid-sem</strong>. Materials allowed: watermarked lecture PDFs. The un-watermarked sample pack is for practice at home, not in the hall.</div>
+
+  <section>
+    <h2>How much is mid-sem vs post?</h2>
+    <p>Two numbers, both from the same last-class recording:</p>
+    <div class="grid cols-2">
+      <div class="card"><h3 style="margin-top:0">What he said</h3>
+        First: “post mid-semester <strong>95%</strong>, pre <strong>5%</strong>.” Then he walked it back: “maybe <strong>10% pre / 90% post</strong>.” Then: this course is connected, so pre-mid topics will still show up as PEAS, A*, restarts — not as a second ACO paper.</div>
+      <div class="card"><h3 style="margin-top:0">What the sample paper actually does</h3>
+        Makeup sample is 40 marks, 4 questions. Mark-by-mark audit below: about <strong>13.5 / 40 ≈ 34% pre</strong> and <strong>26.5 / 40 ≈ 66% post</strong>. Heavier on pre than the 90/10 line — treat the sample as a <em>shape</em>, not a quota.</div>
+    </div>
+    <div style="margin:18px 0 8px;height:18px;border-radius:20px;overflow:hidden;border:1px solid var(--border);display:flex">
+      <div style="width:10%;background:var(--accent-3);display:grid;place-items:center;font-size:11px;font-weight:800;color:#1a2238">10% pre</div>
+      <div style="width:90%;background:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff">90% post (his target)</div>
+    </div>
+    <p class="faint">His stated target. The sample is closer to ⅓ pre / ⅔ post because PEAS, A* and hill-climbing still sit inside “connected” questions.</p>
+  </section>
+
+  <section>
+    <h2>Sample paper — mark map (EC3 Makeup, 40 M)</h2>
+    <p>Worked in full on <a href="paper-ec3-makeup.html">the solved page</a>. Split by where the marks live:</p>
+    <div class="tbl-wrap"><table class="compact">
+      <tr><th>Q</th><th>Part</th><th>M</th><th>Side</th><th>Session</th><th>Write-up</th></tr>
+      <tr><td>1A(a)</td><td>Soft vs hard AI + example</td><td>2</td><td><span class="pill orange">pre</span></td><td>S1</td><td>One contrast sentence each</td></tr>
+      <tr><td>1A(b)</td><td>Fairness in a goal-based agent</td><td>2</td><td><span class="pill">post</span></td><td>S16</td><td>Goal can encode harm + override</td></tr>
+      <tr><td>1A(c)</td><td>Hill-climb restarts, \(p=0.2\)</td><td>2</td><td><span class="pill orange">pre</span></td><td>S4–5</td><td>\(\mathbb{E}=1/p=5\)</td></tr>
+      <tr><td>1A(d)</td><td>Discount factor \(\gamma\)</td><td>2</td><td><span class="pill">post</span></td><td>S13</td><td>Myopic vs long-run, one scenario</td></tr>
+      <tr><td>1A</td><td>PEAS of Echo / Siri</td><td>3</td><td><span class="pill orange">pre</span></td><td>S1–2</td><td>Four rows, privacy in P or S</td></tr>
+      <tr><td>1B</td><td>Resolution tautology (\(a\) constant)</td><td>4</td><td><span class="pill">post</span></td><td>S9–10</td><td>Negate → CNF → \(\square\)</td></tr>
+      <tr><td>2A</td><td>A* + least-cost path</td><td>4</td><td><span class="pill orange">pre</span></td><td>S3</td><td>OPEN/CLOSED, α-betical ties</td></tr>
+      <tr><td>2B</td><td>Umbrella HMM: predict / \(k\to\infty\) / smooth</td><td>6</td><td><span class="pill">post</span></td><td>S13</td><td>Filter then predict; stationary 0.5; forward–back</td></tr>
+      <tr><td>3A</td><td>Forward vs backward search graphs</td><td>2.5</td><td><span class="pill orange">pre</span></td><td>S2–3</td><td>Two sketches + branching reason</td></tr>
+      <tr><td>3B</td><td>Safe learning agents (health / AV)</td><td>2.5</td><td><span class="pill">post</span></td><td>S16</td><td>FAT + freeze + human override</td></tr>
+      <tr><td>4</td><td>BN factorise, naïve Bayes, Atul/Kavya/Sruthi</td><td>10</td><td><span class="pill">post</span></td><td>S11–12</td><td>Product of CPTs; no \(a_1\to a_2\); \(P(A\mid S,K)=0.8\)</td></tr>
+    </table></div>
+    <p><strong>Pre total 13.5</strong> (PEAS, restarts, A*, forward/backward, soft/hard). <strong>Post total 26.5</strong> (logic, HMM, BN, ethics, \(\gamma\)). No ACO. No GA. No Shapley on <em>this</em> sample — still in the syllabus.</p>
+  </section>
+
+  <section>
+    <h2>Faculty pack — 6–8 past problems (not a timed paper)</h2>
+    <p>He called it “7 to 8 problems… already solved… from past papers.” Worked on <a href="paper-ec3-samples.html">EC3 Solved Samples</a>.</p>
+    <div class="tbl-wrap"><table class="compact">
+      <tr><th>Module</th><th>Question type</th><th>Side</th></tr>
+      <tr><td>3 · Gaming</td><td>Sliding-tile game tree, static eval, Minimax then Alpha-Beta</td><td><span class="pill orange">pre</span></td></tr>
+      <tr><td>4 · Logic</td><td>Marketing KB → CNF → DPLL three models → resolution query</td><td><span class="pill">post</span></td></tr>
+      <tr><td>5 · BN</td><td>Exact \(P(\neg\mathrm{fever}\mid\mathrm{viral},\mathrm{dehydration})\); prior / rejection / LW; cricket BN + d-separation</td><td><span class="pill">post</span></td></tr>
+      <tr><td>6 · HMM</td><td>Ride-sharing Viterbi, class two-incoming-paths table, (short, long) → Economy → Premium</td><td><span class="pill">post</span></td></tr>
+    </table></div>
+    <p>Again: games from pre, everything else post. Combined with the makeup sample, the repeating post-midsem engines are <strong>logic, BN, HMM</strong>.</p>
+  </section>
+
+  <section>
+    <h2>Mid-sem papers (for contrast)</h2>
+    <p>2025 EC2 papers are a different exam: <strong>2 h · 30 M · closed book</strong>, almost all pre. Recurring four-block:</p>
+    <ol>
+      <li>PEAS / formulation / environment dimensions (~6)</li>
+      <li>A* or IDA* on a grid (~9)</li>
+      <li>ACO numerical (~8)</li>
+      <li>GA numerical (~7)</li>
+    </ol>
+    <p>Older sets add Minimax / Alpha-Beta. That pattern is <em>not</em> the EC3 paper. ACO and GA were mid-sem staples; they are missing from both EC3 files he posted. Do not skip them entirely (he said the course is connected) — but do not budget them like HMM/BN.</p>
+  </section>
+
+  <section>
+    <h2>Important topics — last-class recap + what actually gets marks</h2>
+    <p>He walked the whole course in five minutes at the end. Below is that list, tagged by how it is asked.</p>
+
+    <h3>Score these (post — numericals)</h3>
+    <div class="grid cols-2">
+      <div class="card"><strong>HMM filtering + Viterbi</strong> (S13) — “we’ll only have these two.” Two-incoming-paths table, not a matrix one-liner. Umbrella numbers if the figure is AIMA. Ride-share: English → TPM/EPM first. <a href="tools.html#hmm">Visualizer</a></div>
+      <div class="card"><strong>BN enumeration</strong> (S11–12) — write the factorisation, sum hidden worlds, \(\alpha\). Naïve Bayes: <em>no</em> arrow between features. Atul/Kavya/Sruthi collider. Sampling: prior / rejection / LW if asked. <a href="tools.html#bn">Visualizer</a></div>
+      <div class="card"><strong>CNF → DPLL / resolution</strong> (S9–10) — negate the query, convert, unit-propagate or resolve to \(\square\). “\(a\) is a constant” = FOL + unify \(\{x/a\}\). <a href="tools.html#logic">Visualizer</a></div>
+      <div class="card"><strong>Shapley taxi</strong> (S15) — costs 6/12/42, group = max, \(\phi=(2,5,35)\). Write all \(n!\) rows. Investors 45/45/10 → \(1/3\) each. <a href="tools.html#shapley">Visualizer</a></div>
+    </div>
+
+    <h3>Score these (post — short / judgment)</h3>
+    <ul>
+      <li><strong>Voting</strong> (S15) — plurality vs Borda vs IRV on a tiny table; Condorcet paradox; Arrow / Gibbard–Satterthwaite punchlines. “From our exam point of view, these are pretty enough.”</li>
+      <li><strong>Nash / mixed maximin / SPNE / Tit-for-Tat</strong> (S14) — classify the game; underline best replies; mix at the intersection of payoff lines.</li>
+      <li><strong>Ethics</strong> (S16) — “some theory or judgment questions.” Ethics ≠ law. FAT. Bias lives in the data. Safe adaptation in healthcare / AV. Do not claim it is solved.</li>
+      <li><strong>FOL chaining</strong> (S10) — unification, forward vs backward; given English, <em>first represent, then infer</em>.</li>
+      <li><strong>Discount factor \(\gamma\)</strong> (S13) — one original scenario.</li>
+    </ul>
+
+    <h3>Keep warm (pre — the connected 10%)</h3>
+    <ul>
+      <li><strong>Four views of AI</strong> + soft/hard; <strong>PEAS</strong> + 6 environment properties + 5 agent types.</li>
+      <li><strong>Problem formulation</strong> (5 parts). <strong>A*</strong> with admissible/consistent \(h\), OPEN/CLOSED, alphabetical ties. Forward vs backward branching sketches.</li>
+      <li><strong>Hill climbing + random restarts</strong> \(\mathbb{E}=1/p\). Local / beam as concepts.</li>
+      <li><strong>Minimax / Alpha-Beta</strong> if a game tree appears (faculty pack). MCTS = name the four phases, not a full numerical.</li>
+      <li>GA / ACO / NAS — mid-sem core; light on the posted EC3 files. Know one iteration of each in case a connected question appears.</li>
+    </ul>
+
+    <h3>Do not over-invest</h3>
+    <ul>
+      <li>Dynamic Bayesian nets — “we had not covered”; he put that on the syllabus sheet so you would not chase it.</li>
+      <li>HMM prediction / smoothing as standalone questions — he said “not really”; they still appear as parts of the umbrella sample, so know the names and one forward–backward pass.</li>
+      <li>Full axiom list of Arrow — punchline is enough.</li>
+      <li>Python / code — never.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How to sit the paper</h2>
+    <ol class="steps">
+      <li>Open book means <em>you can look up a formula</em>. It does not mean they mark a copied paragraph. Numbers and tables still have to be yours.</li>
+      <li>Every numerical: formula → table → boxed answer. “Only the final answer fetches no credit.”</li>
+      <li>English first, then a representation (PL / FOL / BN / HMM matrices), then inference. He repeated this after mid-sem.</li>
+      <li>Start each question on a fresh page; keep parts consecutive.</li>
+      <li>Glance at the samples after you have covered CS9–CS16. He: “the paper will definitely be very different.”</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Solve them</h2>
+    <div class="grid cols-2">
+      <a class="card module-card" href="paper-ec3-makeup.html">
+        <span class="cs">40 marks · timed shape</span>
+        <div class="mnum">Makeup sample</div>
+        <h3>Full EC3 paper, exam-style solutions →</h3>
+        <div class="topics">Concepts + PEAS + resolution · A* + umbrella HMM · search graphs + ethics · BN / naïve Bayes / Atul–Kavya–Sruthi.</div>
+      </a>
+      <a class="card module-card" href="paper-ec3-samples.html">
+        <span class="cs">Past-paper drills</span>
+        <div class="mnum">Faculty pack</div>
+        <h3>Minimax, DPLL, BN, Viterbi →</h3>
+        <div class="topics">Sliding-tile games · marketing CNF · fever / cricket nets · ride-sharing Viterbi Economy→Premium.</div>
+      </a>
+    </div>
+  </section>
+
+  <div class="pager">
+    <a class="card" href="papers.html"><div class="dir">‹ Papers</div><div class="ttl">All solved papers</div></a>
+    <a class="card next" href="paper-ec3-makeup.html"><div class="dir">Start solving ›</div><div class="ttl">EC3 Makeup Sample</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

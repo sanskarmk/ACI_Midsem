@@ -15,14 +15,15 @@
     <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › EC3 Makeup Sample</div>
     <h1>Comprehensive (EC3) — Makeup Sample</h1>
     <div class="session-meta"><span class="pill">fully worked</span><span class="dim">Open book · 40 marks · 2.5 hr · 4 questions</span></div>
-    <p class="lead" style="margin-top:10px">From <code>EC3_Sample1.pdf</code>. Two figures (A* graph, tautology formula, BN DAG) sit as images on the paper — copy them, then follow the method here. HMM numbers use the standard AIMA umbrella model from class.</p>
+    <p class="lead" style="margin-top:10px">From <code>EC3_Sample1.pdf</code> (same file as in <code>imp-files/</code>). Two figures (A* graph, tautology formula, BN DAG) sit as images on the paper — copy them, then follow the method here. HMM numbers use the standard AIMA umbrella model from class. Mix on this paper: about <strong>13.5 pre / 26.5 post</strong> of 40. <a href="ec3.html">Full briefing →</a></p>
+    <div class="box exam"><div class="box-title">On the booklet</div>Formula or definition first, then the table, then a boxed number. Parts of a question consecutive, each question on a fresh page. Figures: copy the printed graph, don’t invent nodes.</div>
     <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
   </div>
 
   <div class="qblock">
-    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">15 marks · 2+2+2+2+3+4</span></div>
-    <p class="scenario"><strong>A)</strong> (a) Soft vs hard AI, one example each. (b) Fairness in a goal-based agent. (c) Hill climbing succeeds with \(p=0.2\) per run; expected number of random-restart runs until success. (d) Discount factor in RL, plagiarism-free scenario. Then PEAS of a voice assistant (Echo / Siri).<br>
-    <strong>B)</strong> Using resolution, check whether the printed formula is a tautology; \(a\) is a constant. Show all steps.</p>
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">15 marks · 2+2+2+2+3+4</span> <span class="pill orange">7 pre</span> <span class="pill">8 post</span></div>
+    <p class="scenario"><strong>A)</strong> (a) Soft vs hard AI, one example each. <span class="pill orange">pre</span> (b) Fairness in a goal-based agent. <span class="pill">post</span> (c) Hill climbing succeeds with \(p=0.2\) per run; expected number of random-restart runs until success. <span class="pill orange">pre</span> (d) Discount factor in RL, plagiarism-free scenario. <span class="pill">post</span> Then PEAS of a voice assistant (Echo / Siri). <span class="pill orange">pre</span><br>
+    <strong>B)</strong> Using resolution, check whether the printed formula is a tautology; \(a\) is a constant. Show all steps. <span class="pill">post</span></p>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
       <div class="sol-body">
         <h4>A(a) Soft vs hard AI</h4>
@@ -30,7 +31,9 @@
         <h4>A(b) Fairness in a goal-based agent</h4>
         <p>The <em>goal itself</em> can encode harm (maximise arrests → over-police one neighbourhood). A fair goal-based agent (1) writes whose welfare is in the goal test / performance measure, (2) checks disparate impact of the plan, (3) keeps a human able to override irreversible acts. Fairness is not “treat everyone identically” if groups start from different baselines — name the notion you are using.</p>
         <h4>A(c) Random restarts</h4>
-        <p>Each independent run is a Bernoulli trial with success probability \(p=0.2\). Number of runs until first success is Geometric: \(\mathbb{E}[N]=1/p=\mathbf{5}\).</p>
+        <p>Each independent run is a Bernoulli trial with success probability \(p=0.2\). Number of runs until first success is Geometric:</p>
+        <div class="formula">\(\mathbb{E}[N]=1/p=1/0.2=\mathbf{5}\)</div>
+        <p class="faint">On the booklet: name Geometric, write \(1/p\), box 5. Do not write “5 restarts after a failure” — it is expected runs until first success, including the successful one.</p>
         <h4>A(d) Discount factor</h4>
         <p>\(\gamma\in[0,1]\) scales future reward: return \(G_t=r_t+\gamma r_{t+1}+\gamma^2 r_{t+2}+\cdots\). \(\gamma=0\) is myopic (only today’s prize); \(\gamma\to 1\) values the long run. Scenario: a warehouse robot can grab a nearby parcel now (\(+1\)) or detour to a charging dock that keeps it alive for the whole shift. With small \(\gamma\) it grabs and dies; with large \(\gamma\) it charges. \(\gamma\) is how much the designer cares about later consequences.</p>
         <h4>PEAS — Echo / Siri</h4>
@@ -54,7 +57,7 @@
   </div>
 
   <div class="qblock">
-    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">10 marks · A* 4 + HMM 6</span></div>
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">10 marks · A* 4 + HMM 6</span> <span class="pill orange">4 pre</span> <span class="pill">6 post</span></div>
     <p class="scenario"><strong>A)</strong> Graph with start \(S\), goal \(G\), edge costs and \(h\) in the nodes. (a) A* search with steps. (b) Least-cost path \(S\to G\). Alphabetical tie-breaking.<br>
     <strong>B)</strong> Underground-guard / umbrella HMM, \(P(R_0)=[0.5,0.5]\). (a) \(P(R_3\mid U_1=\mathrm{T})\). (b) Accuracy of \(P(R_k\mid U_1=\mathrm{T})\) as \(k\gg 1\). (c) \(P(R_2\mid U_1=\mathrm{F},U_2=\mathrm{F},U_3=\mathrm{T})\).</p>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
@@ -73,18 +76,23 @@
         <p>Rain \(R_t\in\{\mathrm{T},\mathrm{F}\}\). \(P(R_t=\mathrm{T}\mid R_{t-1}=\mathrm{T})=0.7\), \(P(R_t=\mathrm{T}\mid R_{t-1}=\mathrm{F})=0.3\). \(P(U_t=\mathrm{T}\mid R_t=\mathrm{T})=0.9\), \(P(U_t=\mathrm{T}\mid R_t=\mathrm{F})=0.2\). Prior \(P(R_0)=[0.5,0.5]\).</p>
         <p><strong>(a) \(P(R_3\mid U_1=\mathrm{T})\)</strong> — filter at \(t=1\), then predict (no more evidence).</p>
         <p>Predict \(t=1\): \(P(R_1=\mathrm{T})=0.5\). Update \(U_1=\mathrm{T}\): unnorm \(\langle 0.9\cdot 0.5,\; 0.2\cdot 0.5\rangle=\langle 0.45,0.10\rangle\), so \(P(R_1\mid U_1)=\langle 0.818,0.182\rangle\).</p>
-        <p>Predict \(t=2\): \(0.7\cdot 0.818 + 0.3\cdot 0.182 = \mathbf{0.627}\) rain. Predict \(t=3\): \(0.7\cdot 0.627 + 0.3\cdot 0.373 = \mathbf{0.551}\) rain. So \(P(R_3\mid U_1=\mathrm{T})\approx\langle 0.55,\;0.45\rangle\).</p>
-        <p><strong>(b) \(k\gg 1\)</strong> — the chain is ergodic; belief forgets \(U_1\) and converges to the stationary distribution. Stationary: \(\pi=0.7\pi+0.3(1-\pi)\Rightarrow\pi=1/2\). Prediction \(\to\langle 0.5,0.5\rangle\): the day-1 umbrella no longer helps. “Accuracy” of that far-ahead forecast is no better than the climate prior.</p>
+        <p>Predict \(t=2\): \(0.7\cdot 0.818 + 0.3\cdot 0.182 = \mathbf{0.627}\) rain. Predict \(t=3\): \(0.7\cdot 0.627 + 0.3\cdot 0.373 = \mathbf{0.551}\) rain.</p>
+        <div class="formula">\(P(R_3\mid U_1=\mathrm{T})\approx\langle 0.55,\;0.45\rangle\)</div>
+        <p><strong>(b) \(k\gg 1\)</strong> — the chain is ergodic; belief forgets \(U_1\) and converges to the stationary distribution. Stationary: \(\pi=0.7\pi+0.3(1-\pi)\Rightarrow\pi=1/2\).</p>
+        <div class="formula">\(P(R_k\mid U_1=\mathrm{T})\;\xrightarrow{k\to\infty}\;\langle 0.5,\;0.5\rangle\)</div>
+        <p>Prediction far ahead is no better than the climate prior. “Accuracy” of that forecast does not keep the day-1 umbrella.</p>
         <p><strong>(c) Smoothing</strong> \(P(R_2\mid U_{1:3}=\mathrm{F},\mathrm{F},\mathrm{T})\).</p>
         <p>Forward \(U=\mathrm{F},\mathrm{F}\): after \(t=1\), \(P(R_1)\approx\langle 0.111,0.889\rangle\); after \(t=2\), \(P(R_2\mid e_{1:2})\approx\langle 0.062,0.938\rangle\).</p>
         <p>Backward message from \(U_3=\mathrm{T}\): \(b(r)=0.9\cdot 0.7+0.2\cdot 0.3=0.69\), \(b(s)=0.9\cdot 0.3+0.2\cdot 0.7=0.41\).</p>
-        <p>Multiply: \(\langle 0.062\cdot 0.69,\; 0.938\cdot 0.41\rangle=\langle 0.043,0.385\rangle\), renormalise → \(P(R_2\mid e_{1:3})\approx\langle\mathbf{0.10},\;\mathbf{0.90}\rangle\). Two dry days make rain at \(t=2\) unlikely even with an umbrella on day 3.</p>
+        <p>Multiply: \(\langle 0.062\cdot 0.69,\; 0.938\cdot 0.41\rangle=\langle 0.043,0.385\rangle\), renormalise.</p>
+        <div class="formula">\(P(R_2\mid U_{1:3}=\mathrm{F},\mathrm{F},\mathrm{T})\approx\langle\mathbf{0.10},\;\mathbf{0.90}\rangle\)</div>
+        <p>Two dry days make rain at \(t=2\) unlikely even with an umbrella on day 3. On the booklet: filter table, then backward message, then \(\alpha\). Do not skip the unnormalised product.</p>
       </div>
     </div>
   </div>
 
   <div class="qblock">
-    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">5 marks · 2.5+2.5</span></div>
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">5 marks · 2.5+2.5</span> <span class="pill orange">2.5 pre</span> <span class="pill">2.5 post</span></div>
     <p class="scenario"><strong>A)</strong> Draw two graphs (mark start and goal): one where <em>forward</em> search is better, one where <em>backward</em> search is better.<br>
     <strong>B)</strong> How can learning agents adapt to new environments without compromising safety and ethics in healthcare or AVs?</p>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
@@ -107,7 +115,7 @@
   </div>
 
   <div class="qblock">
-    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">10 marks · BN</span></div>
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">10 marks · BN</span> <span class="pill">10 post</span></div>
     <p class="scenario">(a) Observe the printed graph; write the joint as it factorises. (b) Naïve-Bayes net, class \(C\), binary features \(a_1,a_2\): should there be an arrow \(a_1\to a_2\)? (c–e) Atul joins with 0.8, Kavya with 0.6, independent. Neither? At least one? Sruthi iff Atul or Kavya. Draw the net + CPTs. \(P(\text{Atul}\mid\text{Sruthi},\text{Kavya})\).</p>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
       <div class="sol-body">
@@ -117,8 +125,8 @@
         <p><strong>No.</strong> Naïve Bayes assumes features are independent given the class: \(P(a_1,a_2\mid C)=P(a_1\mid C)P(a_2\mid C)\). An \(a_1\to a_2\) edge would model residual dependence and would no longer be naïve Bayes. (If the exam asks “could you,” the answer is: only if you drop the naïve assumption.)</p>
         <h4>Atul / Kavya / Sruthi</h4>
         <p>Let \(A,K,S\) be Boolean. \(P(A=1)=0.8\), \(P(K=1)=0.6\), independent. \(S\Leftrightarrow A\lor K\) (deterministic OR).</p>
-        <p>(a) Neither: \(P(\neg A,\neg K)=0.2\times 0.4=\mathbf{0.08}\).<br>
-        (b) At least one: \(1-0.08=\mathbf{0.92}\).</p>
+        <div class="formula">Neither: \(P(\neg A,\neg K)=0.2\times 0.4=\mathbf{0.08}\)<br>
+        At least one: \(1-0.08=\mathbf{0.92}\)</div>
         <p>Net: \(A\) and \(K\) are roots (no edge between them). \(S\) has parents \(A,K\).</p>
         <div class="tbl-wrap"><table class="compact center-cells">
           <tr><th>\(A\)</th><th>\(K\)</th><th>\(P(S=1\mid A,K)\)</th></tr>
@@ -128,14 +136,16 @@
           <tr><td>1</td><td>1</td><td>1</td></tr>
         </table></div>
         <p>Priors: \(P(A)=\langle 0.8,0.2\rangle\), \(P(K)=\langle 0.6,0.4\rangle\).</p>
-        <p><strong>\(P(A\mid S=1,K=1)\).</strong> Given \(K=1\), the OR is already true, so \(S=1\) with probability 1 regardless of \(A\). The extra observation \(S=1\) adds nothing. Independence of \(A\) and \(K\) then gives \(P(A\mid S=1,K=1)=P(A)=\mathbf{0.8}\).</p>
+        <p><strong>\(P(A\mid S=1,K=1)\).</strong> Given \(K=1\), the OR is already true, so \(S=1\) with probability 1 regardless of \(A\). The extra observation \(S=1\) adds nothing. Independence of \(A\) and \(K\) then gives:</p>
+        <div class="formula">\(P(A\mid S=1,K=1)=P(A)=\mathbf{0.8}\)</div>
+        <p class="faint">On the booklet: name the collider, then “Kavya already explains Sruthi.”</p>
         <div class="box exam"><div class="box-title">Collider trap</div>\(A\to S\leftarrow K\) is a collider. Observing only \(S\) would couple \(A\) and \(K\) (explaining away). Observing \(K=1\) as well <em>screens off</em> that: Sruthi’s presence is already explained by Kavya.</div>
       </div>
     </div>
   </div>
 
   <div class="pager">
-    <a class="card" href="paper-jan2020.html"><div class="dir">‹ Previous</div><div class="ttl">Jan 2020 — Makeup</div></a>
+    <a class="card" href="ec3.html"><div class="dir">‹ Briefing</div><div class="ttl">Mix, mark map, topics</div></a>
     <a class="card next" href="paper-ec3-samples.html"><div class="dir">Next ›</div><div class="ttl">EC3 Solved Samples</div></a>
   </div>
 </main>

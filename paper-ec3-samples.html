@@ -15,12 +15,13 @@
     <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › EC3 Samples</div>
     <h1>EC3 — Previous-year sample problems</h1>
     <div class="session-meta"><span class="pill">fully worked</span><span class="dim">Gaming · PL/DPLL · BN · HMM Viterbi (ride-share)</span></div>
-    <p class="lead" style="margin-top:10px">From <code>EC3_SolvedSamples.pdf</code> (faculty sample pack, not a timed paper). Board diagrams for the sliding-tile game and the fever BN are images — use them with the methods below. The ride-sharing Viterbi is fully numeric.</p>
+    <p class="lead" style="margin-top:10px">From <code>EC3_SolvedSamples.pdf</code> (same file as in <code>imp-files/</code> — he said 7–8 past-paper problems, already solved). Board diagrams for the sliding-tile game and the fever BN are images — use them with the methods below. The ride-sharing Viterbi is fully numeric. Mix: games from <span class="pill orange">pre</span>, logic / BN / HMM from <span class="pill">post</span>. <a href="ec3.html">Briefing →</a></p>
+    <div class="box exam"><div class="box-title">On the booklet</div>Not a timed paper — treat each module as a standalone drill. Games: neat boards + backed-up numbers. Logic: CNF then DPLL/resolution. BN: factorise then enumerate or sample. HMM: two-incoming-paths table, box the sequence.</div>
     <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
   </div>
 
   <div class="qblock">
-    <div class="qhead"><span class="qno">M3.</span> <span class="qmarks">Gaming · sliding-tile</span></div>
+    <div class="qhead"><span class="qno">M3.</span> <span class="qmarks">Gaming · sliding-tile</span> <span class="pill orange">pre</span></div>
     <p class="scenario">2-player sliding-tile: three A, three B, two empty (grey). Win = three of your tiles adjacent in a row or column. A starts. Moves: slide into an adjacent empty, or hop over one tile in the same row into empty. Expand the tree <strong>exactly 3 levels</strong>. Static eval: \(U=3(\text{MAX win-chance}-\text{MIN win-chance})+2(\text{MAX adjacent-pairs}-\text{MIN adjacent-pairs})\). Win-chance example: tiles adjacent to empty. Then Minimax, then Alpha-Beta.</p>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (method)</span> Show <span class="chev">›</span></button>
       <div class="sol-body">
@@ -36,7 +37,7 @@
   </div>
 
   <div class="qblock">
-    <div class="qhead"><span class="qno">M4.</span> <span class="qmarks">Propositional logic · DPLL · resolution</span></div>
+    <div class="qhead"><span class="qno">M4.</span> <span class="qmarks">Propositional logic · DPLL · resolution</span> <span class="pill">post</span></div>
     <p class="scenario">Marketing KB: all advertised products gain popularity; not all profitable products have been popular; all popular products have been profitable; profitable products attract corporate investment. Represent in PL (no quantifiers), CNF, three complete DPLL models. Then a query about a customer with \(\neg T\) (not tech-savvy): prove by contradiction / resolution whether they get electronics recommendations (extra clauses on the slide).</p>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
       <div class="sol-body">
@@ -55,7 +56,7 @@
   </div>
 
   <div class="qblock">
-    <div class="qhead"><span class="qno">M5.</span> <span class="qmarks">Bayesian nets</span></div>
+    <div class="qhead"><span class="qno">M5.</span> <span class="qmarks">Bayesian nets</span> <span class="pill">post</span></div>
     <p class="scenario"><strong>Problem 1.</strong> Exact: \(P(\neg\mathrm{Fever}\mid\mathrm{viral},\mathrm{dehydration})\). Then prior / rejection / likelihood weighting on the given random stream.<br>
     <strong>Problem 2.</strong> Build a BN from the scenario. Joint: ardent cricket fan, parent of two, never misses IPL, not stressed, viral infection, does well in the comprehensive — \(P(F,P,W,\neg S,V,G)\). D-separation: is exam performance independent of work-stress given viral infection?</p>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (method)</span> Show <span class="chev">›</span></button>
@@ -77,7 +78,7 @@
   </div>
 
   <div class="qblock">
-    <div class="qhead"><span class="qno">M6.</span> <span class="qmarks">HMM · Viterbi · ride-sharing</span></div>
+    <div class="qhead"><span class="qno">M6.</span> <span class="qmarks">HMM · Viterbi · ride-sharing</span> <span class="pill">post</span></div>
     <p class="scenario">Rides: Economy, Premium, Luxury. Emissions: Economy 80% short-trip (so 20% long); Premium 70% long (30% short); Luxury 30% long (70% short). Transitions: from Economy 60% upgrade to Premium, 40% stay; from Premium 75% stay, 20% Luxury, 5% Economy; from Luxury 90% stay, 10% Premium. Observations: <strong>(short-trip, long-trip)</strong>. Most likely ride-category sequence. Class two-incoming-paths table only.</p>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (worked)</span> Show <span class="chev">›</span></button>
       <div class="sol-body">
@@ -97,7 +98,9 @@
           <tr><td>P · em=0.7</td><td>0.2667×0.60×0.7 = <b>0.1120</b></td><td>0.1000×0.75×0.7 = 0.0525</td><td>0.2333×0.10×0.7 = 0.0163</td><td>0.1120 ← E</td></tr>
           <tr><td>L · em=0.3</td><td>0</td><td>0.1000×0.20×0.3 = 0.0060</td><td>0.2333×0.90×0.3 = <b>0.0630</b></td><td>0.0630 ← L</td></tr>
         </table></div>
-        <p>Last-column argmax is <strong>Premium</strong> (0.112). Pointer is Economy. Most likely sequence: <strong>Economy → Premium</strong>.</p>
+        <p>Last-column argmax is <strong>Premium</strong> (0.112). Pointer is Economy.</p>
+        <div class="formula">Most likely sequence: <strong>Economy → Premium</strong></div>
+        <p class="faint">On the booklet: two-incoming-paths table (class method), not a matrix one-liner. State the uniform prior. Box the sequence.</p>
         <p>Sense-check: short trip first favours Economy; then a long trip favours upgrading to Premium rather than jumping to Luxury (Luxury is sticky but weak on a single long observation after a short start).</p>
       </div>
     </div>
@@ -105,7 +108,7 @@
 
   <div class="pager">
     <a class="card" href="paper-ec3-makeup.html"><div class="dir">‹ Previous</div><div class="ttl">EC3 Makeup Sample</div></a>
-    <a class="card next" href="papers.html"><div class="dir">Next ›</div><div class="ttl">All papers</div></a>
+    <a class="card next" href="ec3.html"><div class="dir">Briefing ›</div><div class="ttl">Mix &amp; topics</div></a>
   </div>
 </main>
 <script src="assets/app.js"></script>

@@ -67,7 +67,7 @@
             <div class="dropdown"><a href="session1.html" data-p="sessions">Sessions</a>
               <div class="dropdown-menu cols-2">${sessLinks}</div></div>
             <div class="dropdown"><a href="papers.html" data-p="papers">Papers</a>
-              <div class="dropdown-menu"><a href="papers.html"><b>All papers ▸</b></a>${paperLinks}</div></div>
+              <div class="dropdown-menu"><a href="ec3.html"><b>EC3 briefing ★</b></a><a href="papers.html">All papers ▸</a>${paperLinks}</div></div>
             <a href="practice.html" data-p="practice">Practice</a>
             <a href="numericals.html" data-p="numericals">Numericals</a>
             <div class="dropdown"><a href="tools.html" data-p="tools">Visualizers</a>
@@ -94,7 +94,7 @@
     const map = { index: "index", sessions: "sessions", papers: "papers", practice: "practice", tools: "tools", formulas: "formulas" };
     let group = "";
     if (page.startsWith("session")) group = "sessions";
-    else if (page.startsWith("paper")) group = "papers";
+    else if (page.startsWith("paper") || page === "ec3") group = "papers";
     else group = page;
     header.querySelectorAll("nav.links > a, .dropdown > a").forEach(a => {
       if (a.dataset.p === group) a.classList.add("active");
