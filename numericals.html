@@ -28,6 +28,10 @@
       <span class="tab" data-f="alphabeta">Alpha-Beta</span>
       <span class="tab" data-f="staticeval">Static eval</span>
       <span class="tab" data-f="nas">NAS</span>
+      <span class="tab" data-f="logic">Logic / DPLL</span>
+      <span class="tab" data-f="bayes">Bayes / BN</span>
+      <span class="tab" data-f="hmm">HMM / Viterbi</span>
+      <span class="tab" data-f="shapley">Shapley</span>
     </div>
   </div>
 
@@ -266,6 +270,80 @@
       <p>Tabulate networks with fitness; compute Σfitness and each P(Ni)=fi/Σ; pick the top two; show the architecture crossover (as a sequence of layers) and one mutation (e.g. change a filter size / add a layer). Identify the best architecture.</p>
     </div></div>
     <div class="box warning"><div class="box-title">Examiner traps</div>Probabilities must sum to 1. Crossover/mutation act on the <em>architecture</em> (layers/modules), not weights — weights are trained by gradient descent (the bilevel idea).</div>
+  </section>
+
+  <!-- ============ LOGIC ============ -->
+  <section data-type="logic">
+    <h2>12 · Propositional inference — CNF, resolution, DPLL <span class="pill">EC3 · logic</span></h2>
+    <p>Given English (or a Wumpus-style KB) and a query: represent, convert, prove. Closed- or open-book, the marks are in the <em>trace</em>.</p>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li><strong>Represent.</strong> One proposition symbol per atomic claim. Write the KB as sentences using \(\lnot\land\lor\implies\iff\).</li>
+      <li><strong>CNF.</strong> Drop \(\iff\), drop \(\implies\) as \(\lnot\alpha\lor\beta\), push \(\lnot\) in, distribute \(\lor\) over \(\land\). List numbered clauses.</li>
+      <li><strong>Resolution.</strong> Add the negation of the query. Resolve complementary literals. Box the empty clause. (Or run DPLL and report one BSAT assignment if that's what was asked.)</li>
+    </ol>
+    <h4>Worked example — Wumpus \(\lnot P_{1,2}\)</h4>
+    <p>From \(R_4:\lnot B_{1,1}\) and \(R_7:\lnot P_{1,2}\lor B_{1,1}\) resolve \(\lnot P_{1,2}\); with the assumption \(P_{1,2}\) get \(\{\}\). Query entailed.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>Number every clause after conversion (don't skip to the resolvent). State "assumption = negation of query". Each resolution step: two parent clauses → resolvent. Last line: empty clause ⇒ assumption false ⇒ query is a logical consequence of the KB.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Wrong connective for FOL ("all" with \(\land\)). Forgetting to negate the query. Distributing too early. DPLL: forget unit propagation and enumerate \(2^n\) by hand — you'll run out of time.</div>
+  </section>
+
+  <!-- ============ BAYES ============ -->
+  <section data-type="bayes">
+    <h2>13 · Bayesian network queries <span class="pill">EC3 · ~10 marks</span></h2>
+    <h4>Method — step by step</h4>
+    <ol class="steps">
+      <li><strong>Draw the net</strong> from the English (one node per RV, edges = direct influence). Fill CPTs if numbers are given.</li>
+      <li><strong>Joint:</strong> write \(P=\prod P(x_i\mid\text{parents})\), substitute, multiply.</li>
+      <li><strong>Conditional:</strong> \(P(Q\mid e)=\alpha\sum_h P(Q,e,h)\). Expand both \(Q\) and \(\lnot Q\). Hidden vars = everything not query and not evidence.</li>
+      <li><strong>Sampling:</strong> topological order; one random per sampled node; for LW clamp evidence and multiply weights.</li>
+    </ol>
+    <h4>Worked example — both called, was it a burglary?</h4>
+    <p>\(P(B\mid J,M)=\alpha\sum_{A,E}P(J\mid A)P(M\mid A)P(A\mid B,E)P(B)P(E)\). Four terms for \(B\), four for \(\lnot B\), \(\alpha\) → \(\approx 0.28\).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>Draw the DAG. Write the factorisation <em>before</em> numbers. Tabulate the \(2^{|h|}\) rows (A,E pairs). Add, then \(\alpha = 1/(p+\bar p)\). For sampling, show the random stream consumed left-to-right and the resulting assignment / weight.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Treating a conditional as a joint (forgetting \(\alpha\) and the \(\lnot Q\) term). Summing a variable that is evidence. Adding an \(a_1\to a_2\) edge in naïve Bayes (features are independent given the class — no arrow). D-separation: collider vs chain polarity.</div>
+  </section>
+
+  <!-- ============ HMM ============ -->
+  <section data-type="hmm">
+    <h2>14 · HMM filtering &amp; Viterbi <span class="pill">EC3 · filtering + MLE</span></h2>
+    <p>Translate English into prior / TPM / EPM first. Then a table, one column per time step. He asked for the class method — two incoming paths into each state — not a one-line matrix product.</p>
+    <h4>Method — filtering (forward)</h4>
+    <ol class="steps">
+      <li>Column 1: \(P(x)\,P(e_1\mid x)\). Optionally normalise (filtering belief) or keep unnormalised (sequence probability).</li>
+      <li>Column \(t\): for each state \(x\), add <em>every</em> predecessor \(x'\): \(m_{t-1}(x')\cdot P(x\mid x')\cdot P(e_t\mid x)\).</li>
+      <li>Sequence likelihood = sum of the last unnormalised column. Filtering posterior = those values renormalised.</li>
+    </ol>
+    <h4>Method — Viterbi</h4>
+    <p>Same cells, <strong>max</strong> instead of sum, store the winning predecessor, backtrack from \(\arg\max\) in the last column. That path is the most likely hidden sequence.</p>
+    <h4>Worked example — S–S–R pressure HMM</h4>
+    <p>After S: \(\langle 0.25,0.75\rangle\). After SS: unnormalised 0.055 / 0.435. After SSR: 0.0916 / 0.1502. \(P(S,S,R)=\mathbf{0.2418}\).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>Draw two rows (states) × T columns. In each cell write both incoming products and the sum (or max). Box the last-column sum for likelihood, or the backtracked state sequence for Viterbi. State the start prior you used.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Forgetting the emission at \(t=1\). Using max when asked for \(P(e_{1:t})\) (that's a sum). Dropping a predecessor. Prediction/smoothing were <em>not</em> promised as standalone questions — still know the names (they appear on the EC3 makeup sample).</div>
+  </section>
+
+  <!-- ============ SHAPLEY ============ -->
+  <section data-type="shapley">
+    <h2>15 · Shapley value <span class="pill">EC3 · cooperative GT</span></h2>
+    <p>Players already form the grand coalition. Pay each their <strong>average extra value</strong> over every order they might have walked into the room. Write all \(n!\) rows.</p>
+    <h4>Method</h4>
+    <ol class="steps">
+      <li>Define \(v(S)\) for every coalition (often \(v(S)=\) max cost, or majority-win = 1).</li>
+      <li>List permutations of \(N\). Walking left to right, player \(i\)'s marginal is \(v(\text{prefix}\cup\{i\})-v(\text{prefix})\).</li>
+      <li>Average the column. Check \(\sum\phi_i=v(N)\).</li>
+    </ol>
+    <h4>Worked example — taxi 6, 12, 42</h4>
+    <p>Group cost = max individual. Six orders average to \(\phi=(2,5,35)\). See <a href="session15.html">Session 15</a> for the full table.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Exam-style write-up</span> Show <span class="chev">›</span></button><div class="sol-body">
+      <p>State \(v(S)\). Draw the 6-row table with a heading "order / 1 / 2 / 3". One fully-worked row (e.g. 2–1–3: 12, 0, 30). Average. Box \((2,5,35)\). One sentence: closer riders free-ride when a farther rider already entered.</p>
+    </div></div>
+    <div class="box warning"><div class="box-title">Examiner traps</div>Splitting equally. Using Nash instead of Shapley. Forgetting that \(v(\{1,2\})=\max(6,12)=12\), not 18. Voting questions want the protocol applied to a preference table, not just the name.</div>
   </section>
 
 </main>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S13 · MDPs, Temporal Models &amp; HMMs · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session13">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 13</div>
+    <h1>Reasoning over Time — MDPs &amp; HMMs</h1>
+    <div class="session-meta">
+      <span class="pill">CS#13</span><span class="pill orange">Module 6 · Time</span>
+      <span class="dim">Markov chains · MDP · filtering · prediction · smoothing · Viterbi</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#seq">Sequential decisions &amp; MDPs</a>
+      <a href="#markov">Markov chains</a>
+      <a href="#hmm">Hidden Markov Models</a>
+      <a href="#infer">Five inference tasks</a>
+      <a href="#filter">Filtering (forward)</a>
+      <a href="#viterbi">Viterbi</a>
+      <a href="#umbrella">Umbrella example</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Bayesian nets are for a <em>snapshot</em>. When the world evolves, we slice time and add a Markov assumption: the future depends only on a finite past. A <strong>Markov chain</strong> has fully observed states; an <strong>HMM</strong> hides the state and shows only evidence. The exam numericals are almost always <strong>filtering</strong> (forward algorithm) and <strong>Viterbi</strong> (most likely explanation).</p>
+
+      <section id="seq">
+        <h2>Sequential decisions &amp; MDPs</h2>
+        <p>An agent in a partially observable, sequential world must keep a <strong>belief state</strong> — a distribution over where it actually is. A robot in a new maze is the textbook picture.</p>
+        <ul>
+          <li><strong>Transition model / TPM</strong> — \(P(\text{next state}\mid\text{current state}, \text{action})\). How the world might evolve.</li>
+          <li><strong>Markov assumption</strong> — the current state depends on only a finite number of previous states (usually one: first-order).</li>
+          <li><strong>Static vs dynamic:</strong> diagnosing a broken car is static (one joint); treating a diabetic patient or tracking a robot is dynamic (a variable per time slice).</li>
+        </ul>
+        <p>Each time slice has unobserved state variables \(X_t\) and observable evidence \(E_t\). We assume the same subset is observable every slice. An MDP adds actions and rewards to a Markov process so the agent can choose a policy; this session's numericals stay on the inference side (chains and HMMs).</p>
+      </section>
+
+      <section id="markov">
+        <h2>Markov chains — fully observed</h2>
+        <p>Electronics-store example. Two categories: Computer (C) and Media (M).</p>
+        <div class="formula">\(P(C\to M)=0.6,\; P(C\to C)=0.4,\qquad P(M\to M)=0.8,\; P(M\to C)=0.2\)</div>
+        <p>Three inference patterns the slides drill:</p>
+        <div class="tbl-wrap"><table>
+          <tr><th>Type</th><th>Question</th><th>Method</th></tr>
+          <tr><td>1. Sequence probability</td><td>\(P(C,M,M,C)\) given start-at-C</td><td>Chain rule: \(1\cdot 0.6\cdot 0.8\cdot 0.2=\mathbf{0.096}\)</td></tr>
+          <tr><td>2. Stay-then-leave</td><td>Start in M, two more M, then C</td><td>\(1\cdot 0.8\cdot 0.8\cdot 0.2=\mathbf{0.128}\)</td></tr>
+          <tr><td>3. Most likely continuation</td><td>Start at C, next 3 visits</td><td>Greedy max each step: \(1\cdot 0.6\cdot 0.8\cdot 0.8\) → <strong>(C, M, M, M)</strong></td></tr>
+        </table></div>
+        <p>Type 3 is "Viterbi-flavoured" on an observed chain: at each step pick the transition with the larger probability. (True Viterbi on an HMM has to consider the evidence as well.)</p>
+      </section>
+
+      <section id="hmm">
+        <h2>Hidden Markov Models</h2>
+        <div data-diagram="hmm-pressure" data-caption="Pressure HMM used in class: hidden state ∈ {Low, High}, evidence ∈ {Storm, Rain}."></div>
+        <p>An HMM is a temporal BN with one discrete hidden state \(X_t\) and one evidence variable \(E_t\) per slice, plus:</p>
+        <ul>
+          <li><strong>Prior</strong> \(P(X_0)\)</li>
+          <li><strong>Transition</strong> \(P(X_t\mid X_{t-1})\) (the TPM)</li>
+          <li><strong>Emission / sensor</strong> \(P(E_t\mid X_t)\) (the EPM)</li>
+        </ul>
+        <p>Class pressure model (numbers from the live trace):</p>
+        <div class="formula">
+          \(P(L)=P(H)=0.5\)<br>
+          \(P(L\mid L)=0.5,\; P(H\mid L)=0.5,\quad P(H\mid H)=0.8,\; P(L\mid H)=0.2\)<br>
+          \(P(S\mid L)=0.2,\; P(R\mid L)=0.8,\quad P(S\mid H)=0.6,\; P(R\mid H)=0.4\)
+        </div>
+      </section>
+
+      <section id="infer">
+        <h2>Five inference tasks</h2>
+        <div class="tbl-wrap"><table>
+          <tr><th>Task</th><th>Query</th><th>In this offering</th></tr>
+          <tr><td>Sequence likelihood</td><td>\(P(e_{1:t})\)</td><td>Forward algorithm, then sum the last column</td></tr>
+          <tr><td><strong>Filtering</strong></td><td>\(P(X_t\mid e_{1:t})\)</td><td>★ exam — forward from 1 to \(t\)</td></tr>
+          <tr><td>Prediction</td><td>\(P(X_{t+k}\mid e_{1:t})\)</td><td>Know the definition; "not really" a direct question</td></tr>
+          <tr><td>Smoothing</td><td>\(P(X_k\mid e_{1:t}),\; k&lt;t\)</td><td>Same — definition only</td></tr>
+          <tr><td><strong>Most likely explanation</strong></td><td>\(\arg\max_{x_{1:t}} P(x_{1:t}\mid e_{1:t})\)</td><td>★ exam — Viterbi</td></tr>
+        </table></div>
+        <div class="box exam"><div class="box-title">★ From the recordings</div>"We'll only have <strong>filtering and Viterbi</strong>." Prediction and smoothing are in the syllabus conceptually (and the underground-guard umbrella example is in AIMA 15.2) but he said they will not be asked directly. Still be able to <em>name</em> all five.</div>
+      </section>
+
+      <section id="filter">
+        <h2>Filtering — the forward algorithm</h2>
+        <p>Two steps, repeated:</p>
+        <ol class="steps">
+          <li><strong>Predict:</strong> \(\sum_{x_{t-1}} P(X_t\mid x_{t-1})\,P(x_{t-1}\mid e_{1:t-1})\).</li>
+          <li><strong>Update:</strong> multiply by the emission \(P(e_t\mid X_t)\) and renormalise.</li>
+        </ol>
+        <p>Worked live: evidence <strong>S–S–R</strong>.</p>
+        <p><strong>t = 1 (S):</strong> \(P(L)\cdot P(S\mid L)=0.5\cdot 0.2=0.1\), \(P(H)\cdot P(S\mid H)=0.5\cdot 0.6=0.3\). Normalise → \(\langle 0.25,\, 0.75\rangle\).</p>
+        <p><strong>t = 2 (S):</strong></p>
+        <div class="formula">
+          L: \(0.25\cdot 0.5\cdot 0.2 + 0.75\cdot 0.2\cdot 0.2 = 0.025+0.03=0.055\)<br>
+          H: \(0.25\cdot 0.5\cdot 0.6 + 0.75\cdot 0.8\cdot 0.6 = 0.075+0.36=0.435\)
+        </div>
+        <p><strong>t = 3 (R):</strong></p>
+        <div class="formula">
+          L: \(0.055\cdot 0.5\cdot 0.8 + 0.435\cdot 0.2\cdot 0.8 = 0.022+0.0696=0.0916\)<br>
+          H: \(0.055\cdot 0.5\cdot 0.4 + 0.435\cdot 0.8\cdot 0.4 = 0.011+0.1392=0.1502\)
+        </div>
+        <p>Unnormalised mass \(P(S,S,R)=0.0916+0.1502=\mathbf{0.2418}\). Filtering belief = those two numbers divided by 0.2418, i.e. \(\langle 0.38,\, 0.62\rangle\) roughly — more mass on High.</p>
+        <div class="box warning"><div class="box-title">Write-up trap</div>Show the <em>two incoming paths</em> into each state at each time (from L and from H). "Strictly follow the approach as discussed in class" on the sample paper means this table, not a matrix-library one-liner.</div>
+      </section>
+
+      <section id="viterbi">
+        <h2>Viterbi — most likely state sequence</h2>
+        <p>Same skeleton as forward, but <strong>max</strong> instead of <strong>sum</strong>, and keep an argmax pointer so you can backtrack.</p>
+        <div class="formula">
+          \(v_t(x) = P(e_t\mid x)\cdot \max_{x'} \bigl(P(x\mid x')\, v_{t-1}(x')\bigr)\)<br>
+          At the end: \(\hat x_T = \arg\max_x v_T(x)\), then follow pointers back to \(t=1\).
+        </div>
+        <p>Ride-sharing sample (EC3): hidden = {Economy, Premium, Luxury}, evidence = {short-trip, long-trip}. Fill a 3×T table of Viterbi scores, then backtrack. The question will give the TPM and EPM in English — translate to two matrices first.</p>
+      </section>
+
+      <section id="umbrella">
+        <h2>The umbrella / underground-guard example</h2>
+        <p>AIMA 15.2, flagged on the slides as extra practice and appearing on the EC3 sample. Hidden rain \(R_t\in\{\text{rain},\text{sun}\}\), evidence umbrella \(U_t\). \(P(R_0)=\langle 0.5,0.5\rangle\). Standard parameters:</p>
+        <div class="formula">
+          \(P(r_t\mid r_{t-1})=0.7,\quad P(r_t\mid \lnot r_{t-1})=0.3\)<br>
+          \(P(u_t\mid r_t)=0.9,\quad P(u_t\mid \lnot r_t)=0.2\)
+        </div>
+        <p>EC3 asks (a) \(P(R_3\mid U_1=\text{T})\) — that's <em>prediction</em> of day 3 given only day-1 evidence; (b) as \(k\to\infty\), \(P(R_k\mid U_1)\) forgets the evidence and returns to the stationary distribution of the chain; (c) \(P(R_2\mid U_1=\text{F},U_2=\text{F},U_3=\text{T})\) — smoothing (forward–backward).</p>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Markov chain type-1 / type-3 <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Start \(P(C)=1\). Sequence probability \(P(C,M,M,C)=1\times 0.6\times 0.8\times 0.2=\mathbf{0.096}\).</p>
+            <p>Most likely 3-step continuation: from C the 0.6 edge to M wins; from M the 0.8 self-loop wins twice. Pattern <strong>(C, M, M, M)</strong>, score \(0.384\).</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Method</span> Viterbi table (2 states) <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>For evidence \(e_1,e_2,e_3\) and states {L,H}:</p>
+            <ol class="steps">
+              <li>Column 1: \(v_1(x)=P(x)\,P(e_1\mid x)\). Remember the winning state (there is no predecessor).</li>
+              <li>Column \(t\): for each state, compute both predecessors' scores × transition × emission; keep the <em>max</em> and the argmax parent.</li>
+              <li>Read \(\arg\max\) in the last column; follow parent pointers backward. That path is the most likely explanation.</li>
+            </ol>
+            <p>Filtering uses the same cells with a <em>sum</em> instead of a max, and then you normalise the last column (or report the unnormalised sequence probability as the sum).</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> Filtering computes:</div>
+            <button class="opt">\(P(X_{t+k}\mid e_{1:t})\) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(P(X_t\mid e_{1:t})\) — belief now, given evidence so far <span class="mark"></span></button>
+            <button class="opt">\(\arg\max P(x_{1:t}\mid e_{1:t})\) <span class="mark"></span></button>
+            <button class="opt">\(P(X_k\mid e_{1:t})\) for \(k&lt;t\) <span class="mark"></span></button>
+            <div class="explain">Prediction looks ahead; smoothing looks back; Viterbi picks a whole path. Filtering is the posterior at the present.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Viterbi differs from the forward algorithm by:</div>
+            <button class="opt">Using a different emission table <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Taking max (and pointers) instead of sum <span class="mark"></span></button>
+            <button class="opt">Dropping the transition model <span class="mark"></span></button>
+            <button class="opt">Sampling <span class="mark"></span></button>
+            <div class="explain">Same recurrence shape; sum → likelihood of the evidence, max → most likely path.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> First-order Markov means:</div>
+            <button class="opt">Evidence is independent of everything <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(P(X_t\mid X_{0:t-1})=P(X_t\mid X_{t-1})\) <span class="mark"></span></button>
+            <button class="opt">The chain is hidden <span class="mark"></span></button>
+            <button class="opt">Rewards are discounted <span class="mark"></span></button>
+            <div class="explain">Only the previous state matters. HMMs add \(P(E_t\mid X_t)\) on top.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> In the class pressure HMM, \(P(S,S,R)\) after the forward pass is:</div>
+            <button class="opt">1 <span class="mark"></span></button>
+            <button class="opt">0.5 <span class="mark"></span></button>
+            <button class="opt" data-correct="1">0.2418 (sum of the last unnormalised column) <span class="mark"></span></button>
+            <button class="opt">0 <span class="mark"></span></button>
+            <div class="explain">Termination phase of the live trace: 0.0916 + 0.1502 = 0.2418.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/diagrams.js"></script>
+</body>
+</html>

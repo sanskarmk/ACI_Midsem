@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC3 Makeup Sample (solved) · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="paper-ec3-makeup">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › EC3 Makeup Sample</div>
+    <h1>Comprehensive (EC3) — Makeup Sample</h1>
+    <div class="session-meta"><span class="pill">fully worked</span><span class="dim">Open book · 40 marks · 2.5 hr · 4 questions</span></div>
+    <p class="lead" style="margin-top:10px">From <code>EC3_Sample1.pdf</code>. Two figures (A* graph, tautology formula, BN DAG) sit as images on the paper — copy them, then follow the method here. HMM numbers use the standard AIMA umbrella model from class.</p>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q1.</span> <span class="qmarks">15 marks · 2+2+2+2+3+4</span></div>
+    <p class="scenario"><strong>A)</strong> (a) Soft vs hard AI, one example each. (b) Fairness in a goal-based agent. (c) Hill climbing succeeds with \(p=0.2\) per run; expected number of random-restart runs until success. (d) Discount factor in RL, plagiarism-free scenario. Then PEAS of a voice assistant (Echo / Siri).<br>
+    <strong>B)</strong> Using resolution, check whether the printed formula is a tautology; \(a\) is a constant. Show all steps.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>A(a) Soft vs hard AI</h4>
+        <p><strong>Soft / weak AI:</strong> the system <em>acts as if</em> intelligent — no claim of real understanding. Example: Siri mapping speech to a calendar intent. <strong>Hard / strong AI:</strong> the system is claimed to <em>actually</em> think / have a mind. Example (aspirational, not deployed): a robot whose inner states are genuine beliefs, not just useful vectors. One sentence of contrast earns the marks.</p>
+        <h4>A(b) Fairness in a goal-based agent</h4>
+        <p>The <em>goal itself</em> can encode harm (maximise arrests → over-police one neighbourhood). A fair goal-based agent (1) writes whose welfare is in the goal test / performance measure, (2) checks disparate impact of the plan, (3) keeps a human able to override irreversible acts. Fairness is not “treat everyone identically” if groups start from different baselines — name the notion you are using.</p>
+        <h4>A(c) Random restarts</h4>
+        <p>Each independent run is a Bernoulli trial with success probability \(p=0.2\). Number of runs until first success is Geometric: \(\mathbb{E}[N]=1/p=\mathbf{5}\).</p>
+        <h4>A(d) Discount factor</h4>
+        <p>\(\gamma\in[0,1]\) scales future reward: return \(G_t=r_t+\gamma r_{t+1}+\gamma^2 r_{t+2}+\cdots\). \(\gamma=0\) is myopic (only today’s prize); \(\gamma\to 1\) values the long run. Scenario: a warehouse robot can grab a nearby parcel now (\(+1\)) or detour to a charging dock that keeps it alive for the whole shift. With small \(\gamma\) it grabs and dies; with large \(\gamma\) it charges. \(\gamma\) is how much the designer cares about later consequences.</p>
+        <h4>PEAS — Echo / Siri</h4>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><td><b>Performance</b></td><td>intent accuracy, latency, privacy (minimise retained audio), user satisfaction, false-wake rate</td></tr>
+          <tr><td><b>Environment</b></td><td>home/car, overlapping speech, accents, noisy rooms, connected devices, cloud services</td></tr>
+          <tr><td><b>Actuators</b></td><td>speaker, device-control APIs, on-screen cards, notifications</td></tr>
+          <tr><td><b>Sensors</b></td><td>microphone array, wake-word detector, device state, location (if allowed), calendar/contacts with consent</td></tr>
+        </table></div>
+        <h4>B) Resolution tautology</h4>
+        <p>Copy the printed formula. “\(a\) is a constant” almost always means a FOL sentence such as \(\forall x\,P(x)\to P(a)\) (or \((\forall x(P(x)\to Q(x)))\land P(a)\to Q(a)\)). Method — this is the 4-mark write-up:</p>
+        <ol class="steps">
+          <li>To show \(\alpha\) is valid / a tautology, prove \(\neg\alpha\) is unsatisfiable.</li>
+          <li>Negate, drop \(\forall\) (universal instantiation), Skolemize \(\exists\), convert to CNF.</li>
+          <li>Resolve complementary literals; unify if they contain variables (here \(\{x/a\}\)).</li>
+          <li>Empty clause \(\square\) ⇒ unsatisfiable negation ⇒ original is valid. If you saturate without \(\square\), it is not a tautology.</li>
+        </ol>
+        <p>Worked skeleton for \(\forall x\,P(x)\to P(a)\): \(\neg(\forall x P(x)\to P(a))\equiv P(x)\land\neg P(a)\). Resolve \(P(x)\) with \(\neg P(a)\) under \(\{x/a\}\) → \(\square\).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q2.</span> <span class="qmarks">10 marks · A* 4 + HMM 6</span></div>
+    <p class="scenario"><strong>A)</strong> Graph with start \(S\), goal \(G\), edge costs and \(h\) in the nodes. (a) A* search with steps. (b) Least-cost path \(S\to G\). Alphabetical tie-breaking.<br>
+    <strong>B)</strong> Underground-guard / umbrella HMM, \(P(R_0)=[0.5,0.5]\). (a) \(P(R_3\mid U_1=\mathrm{T})\). (b) Accuracy of \(P(R_k\mid U_1=\mathrm{T})\) as \(k\gg 1\). (c) \(P(R_2\mid U_1=\mathrm{F},U_2=\mathrm{F},U_3=\mathrm{T})\).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>A) A* (figure is on the paper)</h4>
+        <ol class="steps">
+          <li>OPEN = \(\{S\}\) with \(f=g+h=0+h(S)\). CLOSED empty.</li>
+          <li>Pop the smallest \(f\); ties → alphabetical node name.</li>
+          <li>If it is \(G\), stop: the path stored with that node is the A* path (and, with a consistent \(h\), the least-cost path).</li>
+          <li>Else expand: for each neighbour \(n'\), \(g(n')=g(n)+c(n,n')\), \(f=g+h(n')\). If a cheaper \(g\) is found, update parent.</li>
+          <li>Write every OPEN/CLOSED snapshot. Box the path and its \(g\).</li>
+        </ol>
+        <p>(b) Least-cost path is the same as A*’s path when \(h\) is consistent (never overestimates a step). If you only need least cost, UCS on the same graph is a check. Do not invent nodes — copy the figure.</p>
+
+        <h4>B) Umbrella HMM (AIMA / class)</h4>
+        <p>Rain \(R_t\in\{\mathrm{T},\mathrm{F}\}\). \(P(R_t=\mathrm{T}\mid R_{t-1}=\mathrm{T})=0.7\), \(P(R_t=\mathrm{T}\mid R_{t-1}=\mathrm{F})=0.3\). \(P(U_t=\mathrm{T}\mid R_t=\mathrm{T})=0.9\), \(P(U_t=\mathrm{T}\mid R_t=\mathrm{F})=0.2\). Prior \(P(R_0)=[0.5,0.5]\).</p>
+        <p><strong>(a) \(P(R_3\mid U_1=\mathrm{T})\)</strong> — filter at \(t=1\), then predict (no more evidence).</p>
+        <p>Predict \(t=1\): \(P(R_1=\mathrm{T})=0.5\). Update \(U_1=\mathrm{T}\): unnorm \(\langle 0.9\cdot 0.5,\; 0.2\cdot 0.5\rangle=\langle 0.45,0.10\rangle\), so \(P(R_1\mid U_1)=\langle 0.818,0.182\rangle\).</p>
+        <p>Predict \(t=2\): \(0.7\cdot 0.818 + 0.3\cdot 0.182 = \mathbf{0.627}\) rain. Predict \(t=3\): \(0.7\cdot 0.627 + 0.3\cdot 0.373 = \mathbf{0.551}\) rain. So \(P(R_3\mid U_1=\mathrm{T})\approx\langle 0.55,\;0.45\rangle\).</p>
+        <p><strong>(b) \(k\gg 1\)</strong> — the chain is ergodic; belief forgets \(U_1\) and converges to the stationary distribution. Stationary: \(\pi=0.7\pi+0.3(1-\pi)\Rightarrow\pi=1/2\). Prediction \(\to\langle 0.5,0.5\rangle\): the day-1 umbrella no longer helps. “Accuracy” of that far-ahead forecast is no better than the climate prior.</p>
+        <p><strong>(c) Smoothing</strong> \(P(R_2\mid U_{1:3}=\mathrm{F},\mathrm{F},\mathrm{T})\).</p>
+        <p>Forward \(U=\mathrm{F},\mathrm{F}\): after \(t=1\), \(P(R_1)\approx\langle 0.111,0.889\rangle\); after \(t=2\), \(P(R_2\mid e_{1:2})\approx\langle 0.062,0.938\rangle\).</p>
+        <p>Backward message from \(U_3=\mathrm{T}\): \(b(r)=0.9\cdot 0.7+0.2\cdot 0.3=0.69\), \(b(s)=0.9\cdot 0.3+0.2\cdot 0.7=0.41\).</p>
+        <p>Multiply: \(\langle 0.062\cdot 0.69,\; 0.938\cdot 0.41\rangle=\langle 0.043,0.385\rangle\), renormalise → \(P(R_2\mid e_{1:3})\approx\langle\mathbf{0.10},\;\mathbf{0.90}\rangle\). Two dry days make rain at \(t=2\) unlikely even with an umbrella on day 3.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q3.</span> <span class="qmarks">5 marks · 2.5+2.5</span></div>
+    <p class="scenario"><strong>A)</strong> Draw two graphs (mark start and goal): one where <em>forward</em> search is better, one where <em>backward</em> search is better.<br>
+    <strong>B)</strong> How can learning agents adapt to new environments without compromising safety and ethics in healthcare or AVs?</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>A) Forward vs backward</h4>
+        <p><strong>Forward better:</strong> one start, many goals (or a goal test), branching factor small going forward — e.g. a tree that fans out toward many terminals; searching backward from “any goal” explodes. Sketch: \(S\) with 2 children, each splitting until a wide last layer of goals.</p>
+        <p><strong>Backward better:</strong> one (or few) goals, huge forward branching from \(S\) — e.g. \(S\) has 8 successors, but \(G\) has only 1 predecessor. Searching from \(G\) stays skinny. Classic picture: a funnel into a unique goal.</p>
+        <p>State the comparison: effective branching, not “backward is always smarter.”</p>
+        <h4>B) Safe adaptation (use FAT)</h4>
+        <ol class="steps">
+          <li><strong>Constrained updates:</strong> learn in sim / shadow mode; freeze the policy that commands irreversible acts (drug dose, brake) until a safety envelope is passed.</li>
+          <li><strong>Fairness:</strong> new data can re-introduce bias — monitor subgroup error before promoting a model.</li>
+          <li><strong>Accountability:</strong> log who approved the update; “the model decided” is not an answer in clinic or on the road.</li>
+          <li><strong>Transparency:</strong> prefer inspectable models, or post-hoc explanations that are tested, not slogans.</li>
+          <li><strong>Human override</strong> for high-stakes actions. Ethics in AI is still an open issue — don’t claim it is solved.</li>
+        </ol>
+        <p>Full write-up lives on <a href="session16.html">Session 16</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">Q4.</span> <span class="qmarks">10 marks · BN</span></div>
+    <p class="scenario">(a) Observe the printed graph; write the joint as it factorises. (b) Naïve-Bayes net, class \(C\), binary features \(a_1,a_2\): should there be an arrow \(a_1\to a_2\)? (c–e) Atul joins with 0.8, Kavya with 0.6, independent. Neither? At least one? Sruthi iff Atul or Kavya. Draw the net + CPTs. \(P(\text{Atul}\mid\text{Sruthi},\text{Kavya})\).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>(a) Factorisation</h4>
+        <p>Copy the DAG. Joint = product over nodes of \(P(X_i\mid\mathrm{Parents}(X_i))\). Example shape (replace with the printed names): \(P(A,B,C)=P(A)\,P(B\mid A)\,P(C\mid A,B)\). No extra arrows, no missing parents.</p>
+        <h4>(b) Arrow between \(a_1\) and \(a_2\)?</h4>
+        <p><strong>No.</strong> Naïve Bayes assumes features are independent given the class: \(P(a_1,a_2\mid C)=P(a_1\mid C)P(a_2\mid C)\). An \(a_1\to a_2\) edge would model residual dependence and would no longer be naïve Bayes. (If the exam asks “could you,” the answer is: only if you drop the naïve assumption.)</p>
+        <h4>Atul / Kavya / Sruthi</h4>
+        <p>Let \(A,K,S\) be Boolean. \(P(A=1)=0.8\), \(P(K=1)=0.6\), independent. \(S\Leftrightarrow A\lor K\) (deterministic OR).</p>
+        <p>(a) Neither: \(P(\neg A,\neg K)=0.2\times 0.4=\mathbf{0.08}\).<br>
+        (b) At least one: \(1-0.08=\mathbf{0.92}\).</p>
+        <p>Net: \(A\) and \(K\) are roots (no edge between them). \(S\) has parents \(A,K\).</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>\(A\)</th><th>\(K\)</th><th>\(P(S=1\mid A,K)\)</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>1</td><td>1</td><td>1</td></tr>
+        </table></div>
+        <p>Priors: \(P(A)=\langle 0.8,0.2\rangle\), \(P(K)=\langle 0.6,0.4\rangle\).</p>
+        <p><strong>\(P(A\mid S=1,K=1)\).</strong> Given \(K=1\), the OR is already true, so \(S=1\) with probability 1 regardless of \(A\). The extra observation \(S=1\) adds nothing. Independence of \(A\) and \(K\) then gives \(P(A\mid S=1,K=1)=P(A)=\mathbf{0.8}\).</p>
+        <div class="box exam"><div class="box-title">Collider trap</div>\(A\to S\leftarrow K\) is a collider. Observing only \(S\) would couple \(A\) and \(K\) (explaining away). Observing \(K=1\) as well <em>screens off</em> that: Sruthi’s presence is already explained by Kavya.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="paper-jan2020.html"><div class="dir">‹ Previous</div><div class="ttl">Jan 2020 — Makeup</div></a>
+    <a class="card next" href="paper-ec3-samples.html"><div class="dir">Next ›</div><div class="ttl">EC3 Solved Samples</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

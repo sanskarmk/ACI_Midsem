@@ -16,6 +16,14 @@
     ["session6", "S6 · ACO & Neural Architecture Search"],
     ["session7", "S7 · Adversarial Search & Minimax"],
     ["session8", "S8 · Alpha-Beta Pruning & MCTS"],
+    ["session9", "S9 · Propositional Logic & DPLL"],
+    ["session10", "S10 · FOL, Unification & Chaining"],
+    ["session11", "S11 · Probability, Bayes & Bayesian Nets"],
+    ["session12", "S12 · Exact & Approximate Inference"],
+    ["session13", "S13 · MDPs, Temporal Models & HMMs"],
+    ["session14", "S14 · Multi-Agent Decision Making"],
+    ["session15", "S15 · Shapley Value & Voting"],
+    ["session16", "S16 · Ethics in AI"],
   ];
   const PAPERS = [
     ["paper-jun2025", "Jun 2025 — Regular ★answers"],
@@ -25,6 +33,8 @@
     ["paper-aug2019-reg", "Aug 2019 — Regular (solved)"],
     ["paper-aug2019-makeup", "Aug 2019 — Makeup (solved)"],
     ["paper-jan2020", "Jan 2020 — Makeup (solved)"],
+    ["paper-ec3-makeup", "EC3 Makeup Sample (solved)"],
+    ["paper-ec3-samples", "EC3 Solved Samples"],
   ];
 
   const rel = (window.ACI_REL || ""); // pages set ACI_REL='' (root). Kept for flexibility.
@@ -47,7 +57,7 @@
         <div class="nav-inner">
           <a class="brand" href="index.html">
             <span class="logo">ACI</span>
-            <span>ACI Exam Prep<small>AIMLCZG557 · Mid-Sem</small></span>
+            <span>ACI Exam Prep<small>AIMLCZG557 · CS1–CS16</small></span>
           </a>
           <button class="search-btn" title="Search (press / or Ctrl/Cmd+K)">🔍 <span>Search</span> <span class="kbd">/</span></button>
           <button class="menu-btn" aria-label="Menu">☰</button>
@@ -91,7 +101,7 @@
     const f = el(`
       <footer class="site">
         <div class="f-inner">
-          <div>Built from CS1–CS8 slides, class transcripts &amp; past papers · <strong>AIMLCZG557 — Artificial &amp; Computational Intelligence</strong></div>
+          <div>Built from CS1–CS16 slides, class transcripts &amp; past papers · <strong>AIMLCZG557 — Artificial &amp; Computational Intelligence</strong></div>
           <div>Reference: Russell &amp; Norvig, <em>AI: A Modern Approach</em> (4th ed.) · Study aid, not official material.</div>
         </div>
       </footer>`);

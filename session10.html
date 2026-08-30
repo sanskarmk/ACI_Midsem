@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S10 · First-Order Logic &amp; Chaining · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session10">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 10</div>
+    <h1>First-Order Logic, Unification &amp; Chaining</h1>
+    <div class="session-meta">
+      <span class="pill">CS#10</span><span class="pill orange">Module 4 · Logics</span>
+      <span class="dim">Predicates · quantifiers · unification · forward &amp; backward chaining</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#why">Why FOL</a>
+      <a href="#syntax">Syntax of FOL</a>
+      <a href="#quant">Quantifiers</a>
+      <a href="#inst">Instantiation &amp; propositionalisation</a>
+      <a href="#unify">Unification</a>
+      <a href="#fc">Forward chaining</a>
+      <a href="#bc">Backward chaining</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Propositional logic cannot say "pits cause breezes in <em>adjacent</em> squares" without one sentence per square. <strong>First-order (predicate) logic</strong> talks about objects, relations and functions, with \(\forall\) and \(\exists\). Once the world is written down, you infer either by converting to PL, or directly by <strong>forward / backward chaining</strong> with unification.</p>
+
+      <section id="why">
+        <h2>Why first-order logic</h2>
+        <p>PL assumes the world contains <em>facts</em>. FOL (like natural language) assumes it contains:</p>
+        <ul>
+          <li><strong>Objects</strong> — people, houses, numbers, colours, wars…</li>
+          <li><strong>Relations</strong> — red, round, prime, brother-of, bigger-than…</li>
+          <li><strong>Functions</strong> — father-of, one-more-than, plus…</li>
+        </ul>
+        <div class="box exam"><div class="box-title">★ From the recordings</div>Exam two-step: (1) <strong>represent</strong> English as FOL, (2) <strong>infer</strong> the query. You may propositionalise then use TT/resolution/DPLL, <em>or</em> chain directly on the predicates. Representation is "the first step, very important."</div>
+      </section>
+
+      <section id="syntax">
+        <h2>Syntax</h2>
+        <div class="tbl-wrap"><table>
+          <tr><th>Piece</th><th>Examples</th></tr>
+          <tr><td>Constants</td><td>John, 2, Nono, America, M1</td></tr>
+          <tr><td>Variables</td><td>\(x, y, z, a\)</td></tr>
+          <tr><td>Predicates</td><td>Brother, &gt;, Red, Missile, American</td></tr>
+          <tr><td>Functions</td><td>FatherOf, Cosine, Sqrt</td></tr>
+          <tr><td>Connectives</td><td>\(\lnot\land\lor\implies\iff\) (same as PL)</td></tr>
+          <tr><td>Quantifiers</td><td>\(\forall\) (for all), \(\exists\) (there exists)</td></tr>
+          <tr><td>Equality</td><td>\(=\)</td></tr>
+        </table></div>
+        <p>A <strong>term</strong> is a constant, a variable, or a function applied to terms: \(\text{FatherOf}(\text{John})\). An <strong>atomic sentence</strong> is a predicate applied to terms: \(\text{Brother}(\text{John},\text{Richard})\). Complex sentences are built with the connectives and quantifiers.</p>
+        <p>An atomic sentence is true in a model if the objects referred to by the terms stand in the relation named by the predicate.</p>
+      </section>
+
+      <section id="quant">
+        <h2>Quantifiers</h2>
+        <div class="grid cols-2">
+          <div class="card">
+            <h3 style="margin-top:0">Universal \(\forall x\)</h3>
+            <p>Read: for all / for each / for every \(x\). "All men drink coffee":</p>
+            <div class="formula">\(\forall x\ \text{Man}(x) \implies \text{Drinks}(x,\text{coffee})\)</div>
+            <p>Use \(\implies\) as the main connective. Using \(\land\) would claim <em>everything in the universe</em> is a man who drinks coffee.</p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">Existential \(\exists x\)</h3>
+            <p>Read: there exists / for some / for at least one \(x\). "Some boys are intelligent":</p>
+            <div class="formula">\(\exists x\ \text{Boy}(x) \land \text{Intelligent}(x)\)</div>
+            <p>Use \(\land\) as the main connective. Using \(\implies\) would be almost vacuously true (anything that isn't a boy satisfies the implication).</p>
+          </div>
+        </div>
+        <ul>
+          <li>\(\forall x\ \forall y\ \equiv\ \forall y\ \forall x\) (order of like quantifiers doesn't matter).</li>
+          <li>\(\exists x\ \exists y\ \equiv\ \exists y\ \exists x\).</li>
+          <li>Mixed order <em>does</em> matter: \(\forall x\ \exists y\ \text{Loves}(x,y)\) ("everyone loves someone") \(\neq\) \(\exists y\ \forall x\ \text{Loves}(x,y)\) ("someone is loved by everyone").</li>
+          <li>De Morgan for quantifiers: \(\lnot\forall x\ P(x) \equiv \exists x\ \lnot P(x)\); \(\lnot\exists x\ P(x) \equiv \forall x\ \lnot P(x)\).</li>
+        </ul>
+        <p>Slide examples: "Prof John is teaching ML for WILP students" → \(\exists c,s\ \text{Teaching}(\text{John}, c, s)\) with \(c=\) ML, \(s=\) WILP. "Seller sells all products to customers" → \(\forall p\ \text{Sells}(S, p, C)\).</p>
+      </section>
+
+      <section id="inst">
+        <h2>Instantiation &amp; reduction to PL</h2>
+        <div class="grid cols-2">
+          <div class="card"><strong>Universal Instantiation (UI)</strong> — from \(\forall x\ P(x)\) infer \(P(g)\) for any ground term \(g\). "All men are mortal" + "Socrates is a man" style: instantiate the universal to Socrates.</div>
+          <div class="card"><strong>Existential Instantiation (EI)</strong> — from \(\exists x\ P(x)\) infer \(P(k)\) for a <em>new</em> constant \(k\) (Skolem constant) that doesn't already appear. You don't get to pick an existing name.</div>
+        </div>
+        <p><strong>Propositionalisation:</strong> instantiate every universal to every object in the domain, Skolem-replace existentials, then the KB is a pile of PL sentences — and Session 9's algorithms apply. It works, but the grounding can explode (\(k^n\) instantiations). Chaining avoids that explosion by only instantiating what's needed.</p>
+      </section>
+
+      <section id="unify">
+        <h2>Unification</h2>
+        <p>To fire a rule whose premises mention variables, you need a substitution \(\theta\) that makes two expressions identical. \(\text{UNIFY}(\alpha,\beta)=\theta\) such that \(\text{SUBST}(\theta,\alpha)=\text{SUBST}(\theta,\beta)\). \(\theta\) is usually the <strong>most general unifier (MGU)</strong>.</p>
+        <div class="formula">\(\text{UNIFY}(\text{Knows}(\text{John},x),\ \text{Knows}(\text{John},\text{Jane})) = \{x/\text{Jane}\}\)</div>
+        <p>Occurs-check: you cannot unify \(x\) with \(f(x)\) — that would be an infinite term. Standard exam unifications are small: bind the variables that line the two atoms up.</p>
+      </section>
+
+      <section id="fc">
+        <h2>Forward chaining</h2>
+        <p>Data-driven. Works on <strong>definite clauses</strong> (Horn: \(\text{premises} \implies \text{atom}\)).</p>
+        <ol class="steps">
+          <li>Start from the facts in the KB.</li>
+          <li>Trigger every rule whose premises are satisfied (after unification / pattern matching).</li>
+          <li>Add the conclusion as a new fact.</li>
+          <li>Repeat until nothing new is added, or the query is answered.</li>
+        </ol>
+        <p>Implementation headaches the slides name: conjunct ordering, pattern matching, irrelevant facts, redundant re-matching of rules.</p>
+        <div class="box intuition"><div class="box-title">Intuition</div>FC is "what else is now true?" — like spreading activation from known facts until you bump into the query (or saturate).</div>
+      </section>
+
+      <section id="bc">
+        <h2>Backward chaining</h2>
+        <p>Goal-driven. Divide-and-conquer with unification:</p>
+        <ol class="steps">
+          <li>Write knowledge as definite clauses.</li>
+          <li>Start from the <em>query</em> (the goal).</li>
+          <li>Find a rule whose head unifies with the current goal; the premises become new subgoals.</li>
+          <li>Succeed when every subgoal matches a known fact (the "empty set" of remaining goals).</li>
+        </ol>
+        <p>This is the engine under Prolog. Prefer BC when the query is specific and the fact base is large; prefer FC when you want all consequences (or a production-rule system).</p>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Translate</span> Five English sentences → FOL <span class="chev">›</span></button>
+          <div class="sol-body">
+            <ol>
+              <li>All birds fly. \(\forall x\ \text{Bird}(x) \implies \text{Fly}(x)\)</li>
+              <li>Every man respects his parent. \(\forall x\ \text{Man}(x) \implies \text{Respects}(x,\text{Parent}(x))\)</li>
+              <li>Some boys play cricket. \(\exists x\ \text{Boy}(x) \land \text{Play}(x,\text{Cricket})\)</li>
+              <li>Not all students like both Mathematics and Science. \(\exists x\ \text{Student}(x) \land (\lnot\text{Likes}(x,\text{Math}) \lor \lnot\text{Likes}(x,\text{Science}))\) — equivalently \(\lnot\forall x\ \text{Student}(x)\implies(\text{Likes}(x,\text{Math})\land\text{Likes}(x,\text{Science}))\).</li>
+              <li>Only one student failed Mathematics. \(\exists x\ \text{Student}(x)\land\text{Failed}(x,\text{Math})\land \forall y\bigl(\text{Student}(y)\land\text{Failed}(y,\text{Math})\implies y=x\bigr)\)</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> West / Nono / America — forward chaining <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Facts: \(\text{American}(\text{West})\), \(\text{Enemy}(\text{Nono},\text{America})\), \(\text{Owns}(\text{Nono},M_1)\), \(\text{Missile}(M_1)\).</p>
+            <p>Rules (standard AIMA "crime" KB):</p>
+            <ul>
+              <li>\(\text{Missile}(x)\implies\text{Weapon}(x)\)</li>
+              <li>\(\text{Owns}(\text{Nono},x)\land\text{Missile}(x)\implies\text{Sells}(\text{West},\text{Nono},x)\)</li>
+              <li>\(\text{Enemy}(x,\text{America})\implies\text{Hostile}(x)\)</li>
+              <li>\(\text{American}(x)\land\text{Weapon}(y)\land\text{Sells}(x,z,y)\land\text{Hostile}(z)\implies\text{Criminal}(x)\)</li>
+            </ul>
+            <p>Query: \(\text{Criminal}(\text{West})\).</p>
+            <ol class="steps">
+              <li>From \(\text{Missile}(M_1)\) fire rule 1 → \(\text{Weapon}(M_1)\).</li>
+              <li>From Owns + Missile fire rule 2 → \(\text{Sells}(\text{West},\text{Nono},M_1)\).</li>
+              <li>From Enemy fire rule 3 → \(\text{Hostile}(\text{Nono})\).</li>
+              <li>All four premises of rule 4 now hold with \(\{x/\text{West},\, y/M_1,\, z/\text{Nono}\}\) → \(\text{Criminal}(\text{West})\). <strong>Query answered.</strong></li>
+            </ol>
+            <p>Backward chaining starts at \(\text{Criminal}(\text{West})\), posts the four subgoals, and succeeds when each unifies with a fact (after the same three supporting rules fire). Same substitution, opposite direction.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> "All men drink coffee" is correctly written:</div>
+            <button class="opt">\(\forall x\ \text{Man}(x) \land \text{Drinks}(x,\text{coffee})\) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(\forall x\ \text{Man}(x) \implies \text{Drinks}(x,\text{coffee})\) <span class="mark"></span></button>
+            <button class="opt">\(\exists x\ \text{Man}(x) \implies \text{Drinks}(x,\text{coffee})\) <span class="mark"></span></button>
+            <button class="opt">\(\forall x\ \text{Drinks}(x,\text{coffee})\) <span class="mark"></span></button>
+            <div class="explain">Universals pair with implication; conjunction would claim everything is a man.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Existential Instantiation replaces \(\exists x P(x)\) by:</div>
+            <button class="opt">\(P(c)\) for any existing constant \(c\) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(P(k)\) for a fresh Skolem constant \(k\) <span class="mark"></span></button>
+            <button class="opt">\(\forall x P(x)\) <span class="mark"></span></button>
+            <button class="opt">\(P(x)\) leaving \(x\) free <span class="mark"></span></button>
+            <div class="explain">You must invent a new name — otherwise you might pin the existence claim on the wrong object.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> Forward chaining is:</div>
+            <button class="opt" data-correct="1">Data-driven: facts fire rules until the query appears <span class="mark"></span></button>
+            <button class="opt">Goal-driven: start from the query and post subgoals <span class="mark"></span></button>
+            <button class="opt">The same as DPLL <span class="mark"></span></button>
+            <button class="opt">A sampling algorithm <span class="mark"></span></button>
+            <div class="explain">FC = from facts forward. BC = from the goal backward. Both use unification on definite clauses.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> \(\forall x\,\exists y\,\text{Loves}(x,y)\) means:</div>
+            <button class="opt">Someone is loved by everyone <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Everyone loves at least one (possibly different) person <span class="mark"></span></button>
+            <button class="opt">Nobody loves anybody <span class="mark"></span></button>
+            <button class="opt">There is one person who loves everyone <span class="mark"></span></button>
+            <div class="explain">The existential is inside the universal, so the loved person can depend on \(x\). Swap the quantifiers and you get a single celebrity loved by all.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

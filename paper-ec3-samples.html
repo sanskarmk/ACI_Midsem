@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC3 Solved Samples · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="paper-ec3-samples">
+<main>
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="papers.html">Papers</a> › EC3 Samples</div>
+    <h1>EC3 — Previous-year sample problems</h1>
+    <div class="session-meta"><span class="pill">fully worked</span><span class="dim">Gaming · PL/DPLL · BN · HMM Viterbi (ride-share)</span></div>
+    <p class="lead" style="margin-top:10px">From <code>EC3_SolvedSamples.pdf</code> (faculty sample pack, not a timed paper). Board diagrams for the sliding-tile game and the fever BN are images — use them with the methods below. The ride-sharing Viterbi is fully numeric.</p>
+    <div style="margin-top:14px"><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">M3.</span> <span class="qmarks">Gaming · sliding-tile</span></div>
+    <p class="scenario">2-player sliding-tile: three A, three B, two empty (grey). Win = three of your tiles adjacent in a row or column. A starts. Moves: slide into an adjacent empty, or hop over one tile in the same row into empty. Expand the tree <strong>exactly 3 levels</strong>. Static eval: \(U=3(\text{MAX win-chance}-\text{MIN win-chance})+2(\text{MAX adjacent-pairs}-\text{MIN adjacent-pairs})\). Win-chance example: tiles adjacent to empty. Then Minimax, then Alpha-Beta.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (method)</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <ol class="steps">
+          <li>Copy the printed board as the root. Level 1 = every legal A-move (slide or hop); level 2 = B replies; level 3 = A again. Label whose turn. Do not go deeper than 3.</li>
+          <li>At each leaf, count (i) how many of MAX’s tiles sit next to an empty (win-chance), same for MIN; (ii) adjacent same-letter pairs. Plug into \(U\). Example they gave for the start: MAX win-chance 3, MIN 1.</li>
+          <li><strong>Minimax:</strong> MAX nodes take max of children, MIN take min. Backup to the root; the chosen level-1 move is MAX’s action. Write the backed-up number on every node (in-order if they ask).</li>
+          <li><strong>Alpha-Beta:</strong> same tree, left-to-right. α = best MAX so far (−∞ at start), β = best MIN so far (+∞). Prune when α ≥ β. Mark cut branches. Grading stops at the first wrong prune — but you keep marks up to there.</li>
+        </ol>
+        <p>If two moves look identical, expand both unless the paper says otherwise. This is a diagram question: neat boards beat prose.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">M4.</span> <span class="qmarks">Propositional logic · DPLL · resolution</span></div>
+    <p class="scenario">Marketing KB: all advertised products gain popularity; not all profitable products have been popular; all popular products have been profitable; profitable products attract corporate investment. Represent in PL (no quantifiers), CNF, three complete DPLL models. Then a query about a customer with \(\neg T\) (not tech-savvy): prove by contradiction / resolution whether they get electronics recommendations (extra clauses on the slide).</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>Proposition letters (one product / the industry as a unit, since no quantifiers): \(A\) advertised, \(U\) popular, \(R\) profitable, \(I\) investments.</p>
+        <ul>
+          <li>Advertised → popular: \(A\to U\)</li>
+          <li>Popular → profitable: \(U\to R\)</li>
+          <li>Profitable → investment: \(R\to I\)</li>
+          <li>Not all profitable are popular: \(\neg(R\to U)\equiv R\land\neg U\)</li>
+        </ul>
+        <p>CNF: \(\{\neg A\lor U,\;\neg U\lor R,\;\neg R\lor I,\; R,\; \neg U\}\).</p>
+        <p><strong>DPLL:</strong> unit \(R\) and \(\neg U\). From \(\neg U\lor R\) nothing new. From \(\neg A\lor U\) and \(\neg U\) get \(\neg A\) (unit). \(I\) follows from \(R\) and \(\neg R\lor I\). \(A\) is forced false; \(U\) false; \(R,I\) true. That is already a complete assignment: \((A,U,R,I)=(F,F,T,T)\). Extra free variables (if the slide added \(T,E,\ldots\)) give the other two models by splitting on an unassigned letter after BCP — report three total SAT solutions as asked. If the clause set is already unique, say so and exhibit that one plus two extensions of any extra atoms from the figure.</p>
+        <p><strong>Query / resolution:</strong> copy the extra customer clauses. To answer “KB \(\models Q\)?”, add \(\neg Q\) to the CNF and resolve until \(\square\) (yes) or saturation (no / unknown). With \(\neg T\) certain, any rule that needed \(T\) to recommend electronics will not fire — the agent answers no unless another path remains. Write the complementary pair and the unifier (none in pure PL).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">M5.</span> <span class="qmarks">Bayesian nets</span></div>
+    <p class="scenario"><strong>Problem 1.</strong> Exact: \(P(\neg\mathrm{Fever}\mid\mathrm{viral},\mathrm{dehydration})\). Then prior / rejection / likelihood weighting on the given random stream.<br>
+    <strong>Problem 2.</strong> Build a BN from the scenario. Joint: ardent cricket fan, parent of two, never misses IPL, not stressed, viral infection, does well in the comprehensive — \(P(F,P,W,\neg S,V,G)\). D-separation: is exam performance independent of work-stress given viral infection?</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (method)</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <h4>Problem 1 — exact + sampling</h4>
+        <p>Copy the DAG and CPTs from the slide (the random list is the stream for sampling). Query \(P(F=0\mid V=1,D=1)\).</p>
+        <ol class="steps">
+          <li>Factorisation from the graph. Hide every variable that is neither query nor evidence.</li>
+          <li>Enumerate those hidden assignments; each row is the product of the CPT entries. Sum rows with \(F=0\) and with \(F=1\); \(\alpha\) so they add to 1. The \(F=0\) entry is the answer.</li>
+          <li><strong>Prior sampling:</strong> walk the randoms left-to-right, topological order, one \(u\) per node, CDF of that CPT row. Count complete samples where \(V=1,D=1\), then the fraction with \(F=0\).</li>
+          <li><strong>Rejection:</strong> same, drop any sample that misses \(V=1\) or \(D=1\).</li>
+          <li><strong>Likelihood weighting:</strong> clamp \(V,D\) to true; do not sample them; multiply \(w\leftarrow w\cdot P(e\mid\mathrm{parents})\). Weighted fraction with \(F=0\).</li>
+        </ol>
+        <h4>Problem 2 — construct + d-separation</h4>
+        <p>Typical skeleton (adjust to the printed names): Fan / Parent as possible roots; Watch-IPL depends on Fan; Stress on work; Viral maybe on stress; Grade on viral (and maybe watch). Joint they wrote \(P(F,P,W,\neg S,V,G)\) — chain rule along the DAG, plug CPT cells, one number.</p>
+        <p><strong>D-separation:</strong> \(G \perp S \mid V\). Look at every undirected path \(G\)—…—\(S\). If every path is blocked given \(V\) (chain/fork: observe the middle; collider: do <em>not</em> observe the collider or its descendants), the independence holds. The slide’s intended answer is that viral is the mediator, so observing \(V\) blocks \(S\to V\to G\). Confirm no other open path (e.g. a collider opened by observing \(G\) itself — you are not observing \(G\) in the independence statement).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qblock">
+    <div class="qhead"><span class="qno">M6.</span> <span class="qmarks">HMM · Viterbi · ride-sharing</span></div>
+    <p class="scenario">Rides: Economy, Premium, Luxury. Emissions: Economy 80% short-trip (so 20% long); Premium 70% long (30% short); Luxury 30% long (70% short). Transitions: from Economy 60% upgrade to Premium, 40% stay; from Premium 75% stay, 20% Luxury, 5% Economy; from Luxury 90% stay, 10% Premium. Observations: <strong>(short-trip, long-trip)</strong>. Most likely ride-category sequence. Class two-incoming-paths table only.</p>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Solution (worked)</span> Show <span class="chev">›</span></button>
+      <div class="sol-body">
+        <p>States \(E,P,L\). Prior not stated → uniform \(\pi=1/3\) (state it). Evidence \(e_1=\mathrm{short},\; e_2=\mathrm{long}\).</p>
+        <div class="formula">
+          \(P(\mathrm{sh}\mid E)=0.8,\; P(\mathrm{lo}\mid E)=0.2\)<br>
+          \(P(\mathrm{sh}\mid P)=0.3,\; P(\mathrm{lo}\mid P)=0.7\)<br>
+          \(P(\mathrm{sh}\mid L)=0.7,\; P(\mathrm{lo}\mid L)=0.3\)<br>
+          \(E\to E,P,L = 0.40,\;0.60,\;0\) · \(P\to E,P,L = 0.05,\;0.75,\;0.20\) · \(L\to E,P,L = 0,\;0.10,\;0.90\)
+        </div>
+        <h4>t = 1 (short)</h4>
+        <p>\(v_1(x)=\pi(x)\,P(\mathrm{sh}\mid x)\): \(E=0.2667\), \(P=0.1000\), \(L=0.2333\).</p>
+        <h4>t = 2 (long) — max over predecessors</h4>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>To \ from</th><th>E (0.2667)</th><th>P (0.1000)</th><th>L (0.2333)</th><th>max · ptr</th></tr>
+          <tr><td>E · em=0.2</td><td>0.2667×0.40×0.2 = <b>0.0213</b></td><td>0.1000×0.05×0.2 = 0.0010</td><td>0</td><td>0.0213 ← E</td></tr>
+          <tr><td>P · em=0.7</td><td>0.2667×0.60×0.7 = <b>0.1120</b></td><td>0.1000×0.75×0.7 = 0.0525</td><td>0.2333×0.10×0.7 = 0.0163</td><td>0.1120 ← E</td></tr>
+          <tr><td>L · em=0.3</td><td>0</td><td>0.1000×0.20×0.3 = 0.0060</td><td>0.2333×0.90×0.3 = <b>0.0630</b></td><td>0.0630 ← L</td></tr>
+        </table></div>
+        <p>Last-column argmax is <strong>Premium</strong> (0.112). Pointer is Economy. Most likely sequence: <strong>Economy → Premium</strong>.</p>
+        <p>Sense-check: short trip first favours Economy; then a long trip favours upgrading to Premium rather than jumping to Luxury (Luxury is sticky but weak on a single long observation after a short start).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager">
+    <a class="card" href="paper-ec3-makeup.html"><div class="dir">‹ Previous</div><div class="ttl">EC3 Makeup Sample</div></a>
+    <a class="card next" href="papers.html"><div class="dir">Next ›</div><div class="ttl">All papers</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

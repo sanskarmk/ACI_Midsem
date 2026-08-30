@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S9 · Propositional Logic &amp; DPLL · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session9">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 9</div>
+    <h1>Knowledge Representation — Propositional Logic</h1>
+    <div class="session-meta">
+      <span class="pill">CS#9</span><span class="pill orange">Module 4 · Logics</span>
+      <span class="dim">KB agents · Wumpus · entailment · TT-entail · resolution · DPLL</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#kb">Knowledge-based agents</a>
+      <a href="#wumpus">Wumpus World</a>
+      <a href="#logic">Logic: syntax, models, entailment</a>
+      <a href="#pl">Propositional logic</a>
+      <a href="#tt">TT-Entail</a>
+      <a href="#theorem">Theorem proving</a>
+      <a href="#cnf">CNF &amp; resolution</a>
+      <a href="#dpll">DPLL</a>
+      <a href="#proscons">Pros &amp; cons</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Search finds a path through a state space. A <strong>knowledge-based agent</strong> instead <em>represents</em> what it knows as sentences and <em>infers</em> what follows. This session is the exam core of Module 4: given a bunch of facts and a query, prove whether the query is entailed — by truth table, theorem proving, CNF resolution, or DPLL.</p>
+
+      <section id="kb">
+        <h2>Knowledge-based agents</h2>
+        <p>The central store is a <strong>Knowledge Base (KB)</strong> — a set of sentences in a knowledge-representation language, not English. A sentence taken as given (not derived) is an <strong>axiom</strong>.</p>
+        <div class="grid cols-2">
+          <div class="card"><strong>TELL</strong> — add a sentence to the KB (a percept, or the action just taken).</div>
+          <div class="card"><strong>ASK</strong> — query the KB for what action to take. The answer may require extensive reasoning about possible outcomes.</div>
+        </div>
+        <p>Each time the agent is called it does three things: TELL the KB the current percepts → ASK what action to do → TELL the KB the chosen action, then execute it.</p>
+        <div class="box intuition"><div class="box-title">Intuition</div>The KB is the agent's memory of the world. TELL is writing; ASK is reading-with-inference. The power is that ASK can conclude facts that were never stored explicitly.</div>
+      </section>
+
+      <section id="wumpus">
+        <h2>Wumpus World — the running example</h2>
+        <p>A 4×4 cave. The agent starts at <strong>[1,1] facing right</strong>. Gold, pits and a Wumpus are placed at random. The agent dies if it enters a pit or a live Wumpus. Goal: get the gold and climb out.</p>
+        <div data-diagram="wumpus-grid" data-caption="4×4 Wumpus cave. Agent starts at [1,1]. Adjacent (not diagonal) squares of a pit have a breeze; of the Wumpus, a stench."></div>
+
+        <h3>PEAS</h3>
+        <div class="tbl-wrap"><table>
+          <tr><th>P</th><td>+1000 climb out with gold · −1000 pit or eaten · −1 per action · −10 for using the arrow</td></tr>
+          <tr><th>E</th><td>4×4 grid; start [1,1] facing right; Wumpus &amp; gold random; pits random; agent dies on pit / live Wumpus</td></tr>
+          <tr><th>A</th><td>Forward · TurnLeft 90° · TurnRight 90° · Grab · Shoot (one arrow) · Climb (only from [1,1])</td></tr>
+          <tr><th>S</th><td>Stench · Breeze · Glitter · Bump · Scream. Percept = [Stench?, Breeze?, Glitter?, Bump?, Scream?]</td></tr>
+        </table></div>
+
+        <h3>Environment characterisation</h3>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Observable</th><th>Deterministic</th><th>Episodic</th><th>Static</th><th>Discrete</th><th>Agents</th></tr>
+          <tr><td>No — local sensors only</td><td>Yes</td><td>No — sequential</td><td>Yes (Wumpus &amp; pits don't move)</td><td>Yes</td><td>Single (Wumpus is a feature, not an agent)</td></tr>
+        </table></div>
+        <p>Notation: A = agent, B = breeze, G = gold/glitter, OK = safe, P = pit, S = stench, V = visited, W = Wumpus.</p>
+        <div class="box exam"><div class="box-title">★ From the recordings</div>Typical exam move: given English facts, <strong>first represent</strong> them (PEAS / PL sentences), <strong>then infer</strong> a query. Representation is step one — "very important."</div>
+      </section>
+
+      <section id="logic">
+        <h2>Logic: syntax, semantics, models, entailment</h2>
+        <ul>
+          <li><strong>Syntax</strong> — which strings are well-formed sentences. Arithmetic: \(x+y=4\) is a sentence; \(xy{+}4=\) is not.</li>
+          <li><strong>Semantics</strong> — meaning: when a sentence is true in a possible world. If \(x=2,y=2\) then \(x+y=4\) is true; if \(x=1,y=1\) it is not. In classical logic every sentence is <em>True or False</em> — never in between.</li>
+          <li><strong>Model</strong> — any possible world: an assignment of truth values to the sentences. For two sentences S1, S2 there are 4 models. \(M(\alpha)\) = the set of models that satisfy \(\alpha\).</li>
+        </ul>
+        <div class="box def"><div class="box-title">Entailment</div>\(\alpha \models \beta\) ("\(\alpha\) entails \(\beta\)") iff in <strong>every</strong> model where \(\alpha\) is true, \(\beta\) is also true. Inference algorithms try to decide entailment.</div>
+        <p>Wumpus example: agent at [2,1] feels a breeze. Squares [1,2], [2,2], [3,1] might contain a pit (\(2^3 = 8\) models). The KB also says [1,1] had no breeze, so [2,1] itself has no pit. Entailment lets the agent conclude which of those 8 worlds are still possible.</p>
+      </section>
+
+      <section id="pl">
+        <h2>Propositional logic</h2>
+        <p>A <strong>proposition</strong> is a declarative sentence that is True or False, never both. "The sun rises in the east" is a proposition; "Will you go to office?" and "\(X-3=6\)" are not (no fixed truth value).</p>
+        <p>A <strong>proposition symbol</strong> stands for one proposition — usually an uppercase letter, optionally subscripted. \(W_{1,3}\) means "Wumpus is in [1,3]".</p>
+
+        <h3>Syntax</h3>
+        <p><strong>Atomic</strong> sentence = one symbol. <strong>Complex</strong> sentence = atoms joined by connectives and parentheses. A <strong>literal</strong> is an atom or its negation.</p>
+        <div class="tbl-wrap"><table>
+          <tr><th>Connective</th><th>Name</th><th>True when…</th></tr>
+          <tr><td>\(\lnot\)</td><td>negation</td><td>the operand is false</td></tr>
+          <tr><td>\(\land\)</td><td>conjunction (AND)</td><td>both conjuncts true</td></tr>
+          <tr><td>\(\lor\)</td><td>disjunction (OR)</td><td>at least one disjunct true</td></tr>
+          <tr><td>\(\implies\)</td><td>implication (if–then)</td><td>false <em>only</em> when premise true and conclusion false</td></tr>
+          <tr><td>\(\iff\)</td><td>biconditional (iff)</td><td>both sides same truth value; \(\equiv (p\implies q)\land(q\implies p)\)</td></tr>
+        </table></div>
+        <div class="box intuition"><div class="box-title">Why false ⇒ anything is true</div>Implication \(p \implies q\) <em>promises</em> that when \(p\) holds, \(q\) holds. If \(p\) never happened, the promise was never tested — so we do not call it false.</div>
+        <p><strong>Precedence</strong> (tightest first): \(\lnot,\; \land,\; \lor,\; \implies,\; \iff\). So \(\lnot A \land B\) means \((\lnot A)\land B\), not \(\lnot(A\land B)\).</p>
+      </section>
+
+      <section id="tt">
+        <h2>Inference by truth table (TT-Entail)</h2>
+        <p>To decide whether \(\text{KB} \models \alpha\): enumerate all \(2^n\) models of the \(n\) symbols; keep those where <em>every</em> KB sentence is true; check that \(\alpha\) is true in all of them.</p>
+        <p>Wumpus pit-reasoning KB:</p>
+        <div class="formula">
+          \(R_1:\ \lnot P_{1,1}\)<br>
+          \(R_2:\ B_{1,1} \iff (P_{1,2} \lor P_{2,1})\)<br>
+          \(R_3:\ B_{2,1} \iff (P_{1,1} \lor P_{2,2} \lor P_{3,1})\)<br>
+          \(R_4:\ \lnot B_{1,1}\)<br>
+          \(R_5:\ B_{2,1}\)<br>
+          Query: \(\lnot P_{1,2}\)
+        </div>
+        <p>Relevant symbols: \(B_{1,1}, B_{2,1}, P_{1,1}, P_{1,2}, P_{2,1}, P_{2,2}, P_{3,1}\). In the three models where the whole KB is true, \(\lnot P_{1,2}\) holds in all three → <strong>entailed</strong> (no pit in [1,2]). \(P_{2,2}\) is true in two of those three and false in one → <strong>not entailed</strong> (unknown).</p>
+        <div class="box"><div class="box-title">Complexity</div>Time \(O(2^n)\), space \(O(n)\) (depth-first enumeration). Fine for the exam's tiny KBs; hopeless for large ones — which is why we need resolution / DPLL.</div>
+      </section>
+
+      <section id="theorem">
+        <h2>Theorem proving</h2>
+        <p>Apply inference rules directly to sentences, without enumerating models. Two sentences are <strong>logically equivalent</strong> (\(\alpha \equiv \beta\)) if they are true in exactly the same models — e.g. \(P\lor B\) and \(B\lor P\).</p>
+        <div class="grid cols-2">
+          <div class="card"><strong>Modus Ponens</strong><div class="formula">\(\dfrac{\alpha \implies \beta,\ \ \alpha}{\beta}\)</div>"If tired then rest" + "I am tired" \(\vdash\) "I need to rest."</div>
+          <div class="card"><strong>And-Elimination</strong><div class="formula">\(\dfrac{\alpha \land \beta}{\alpha}\quad\dfrac{\alpha \land \beta}{\beta}\)</div>From (Tired ∧ Sleepy) infer Tired, or Sleepy.</div>
+        </div>
+        <p>Other rules used constantly: <strong>biconditional elimination</strong> \(\alpha \iff \beta \equiv (\alpha\implies\beta)\land(\beta\implies\alpha)\); <strong>contraposition</strong> \(\alpha\implies\beta \equiv \lnot\beta\implies\lnot\alpha\); <strong>De Morgan</strong> \(\lnot(\alpha\lor\beta)\equiv\lnot\alpha\land\lnot\beta\).</p>
+        <p>On the Wumpus KB, theorem proving yields \(\lnot P_{1,2}\) in a few lines (full trace in Worked examples).</p>
+      </section>
+
+      <section id="cnf">
+        <h2>Proof by contradiction, CNF, and resolution</h2>
+        <p><strong>Proof by contradiction:</strong> to show \(\text{KB} \models \alpha\), assume \(\lnot\alpha\), derive <strong>False</strong> (the empty clause). If the assumption blows up, \(\alpha\) must be true.</p>
+        <p>A formula is in <strong>CNF</strong> (conjunctive normal form) if it is a conjunction of clauses, each clause a disjunction of literals — a product of sums. Example: \((A\lor B)\land(A\lor B\lor\lnot C)\land\lnot A\).</p>
+        <h3>Conversion recipe (memorise the order)</h3>
+        <ol class="steps">
+          <li><strong>Eliminate \(\iff\):</strong> \(\alpha\iff\beta \;\to\; (\alpha\implies\beta)\land(\beta\implies\alpha)\).</li>
+          <li><strong>Eliminate \(\implies\):</strong> \(\alpha\implies\beta \;\to\; \lnot\alpha\lor\beta\).</li>
+          <li><strong>Move \(\lnot\) inward</strong> (De Morgan, double-negation).</li>
+          <li><strong>Distribute \(\lor\) over \(\land\)</strong> until you have a conjunction of clauses.</li>
+        </ol>
+        <p><strong>Resolution:</strong> from \((p\lor A)\) and \((\lnot p\lor B)\) infer \((A\lor B)\) — the complementary literals cancel. <strong>Unit resolution</strong> is the special case where one clause is a single literal. The empty clause \(\{\}\) means contradiction.</p>
+        <div class="box exam"><div class="box-title">★ Exam pattern</div>"Facts + a query → convert KB to CNF → prove the query by contradiction using resolution." Show every conversion step; the empty clause is the boxed answer that the query is entailed.</div>
+      </section>
+
+      <section id="dpll">
+        <h2>DPLL</h2>
+        <p>The <strong>Davis–Putnam–Logemann–Loveland</strong> algorithm decides satisfiability of a CNF formula by backtracking search, with three improvements over naïve enumeration:</p>
+        <ol class="steps">
+          <li><strong>Early termination</strong> — if any clause is already true under the partial assignment, ignore it; if any clause is already false, backtrack immediately.</li>
+          <li><strong>Pure-literal heuristic</strong> — a symbol that appears with only one polarity can be set to make that literal true (it never hurts).</li>
+          <li><strong>Unit-clause heuristic</strong> — a clause with one remaining unassigned literal <em>must</em> take the value that satisfies it (unit propagation). This is the workhorse — it chains.</li>
+        </ol>
+        <p>DPLL is complete: it finds a satisfying assignment if one exists (a BSAT solution), or reports unsatisfiable. Exam questions often ask for <strong>one sample complete BSAT assignment</strong>.</p>
+      </section>
+
+      <section id="proscons">
+        <h2>Pros &amp; cons of propositional logic</h2>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">Strengths</h3>Declarative · handles partial / disjunctive / negated information · compositional (meaning of \(B_{1,1}\land P_{1,2}\) comes from the parts) · context-independent.</div>
+          <div class="card"><h3 style="margin-top:0">Weakness</h3>Very limited expressive power. Cannot say "pits cause breezes in adjacent squares" except by writing <em>one sentence per square</em>. Cannot say "some students are brilliant." That is why Session 10 introduces first-order logic.</div>
+        </div>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Theorem proving: \(\text{KB} \models \lnot P_{1,2}\) <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>KB as above. Query \(\lnot P_{1,2}\).</p>
+            <ol class="steps">
+              <li>Biconditional elim on \(R_2\): \(R_6:\ (B_{1,1}\implies(P_{1,2}\lor P_{2,1})) \land ((P_{1,2}\lor P_{2,1})\implies B_{1,1})\).</li>
+              <li>And-elim: \(R_7:\ (P_{1,2}\lor P_{2,1})\implies B_{1,1}\).</li>
+              <li>Contraposition: \(R_8:\ \lnot B_{1,1} \implies \lnot(P_{1,2}\lor P_{2,1})\).</li>
+              <li>Modus Ponens with \(R_4\) (\(\lnot B_{1,1}\)): \(R_9:\ \lnot(P_{1,2}\lor P_{2,1})\).</li>
+              <li>De Morgan: \(R_{10}:\ \lnot P_{1,2} \land \lnot P_{2,1}\).</li>
+              <li>And-elim: \(R_{11}:\ \lnot P_{1,2}\). <strong>Query proved.</strong></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> CNF conversion of \(R_2, R_3\) then resolution <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p><strong>\(R_2\):</strong> \(\iff\)-elim → \((B_{1,1}\implies(P_{1,2}\lor P_{2,1}))\land((P_{1,2}\lor P_{2,1})\implies B_{1,1})\).</p>
+            <p>\(\implies\)-elim → \((\lnot B_{1,1}\lor P_{1,2}\lor P_{2,1}) \land (\lnot(P_{1,2}\lor P_{2,1})\lor B_{1,1})\).</p>
+            <p>De Morgan on the second conjunct → \((\lnot P_{1,2}\land\lnot P_{2,1})\lor B_{1,1}\), then distribute: \((\lnot P_{1,2}\lor B_{1,1})\land(\lnot P_{2,1}\lor B_{1,1})\).</p>
+            <p>Clauses from \(R_2\): \(R_6:\ \lnot B_{1,1}\lor P_{1,2}\lor P_{2,1}\), \(R_7:\ \lnot P_{1,2}\lor B_{1,1}\), \(R_8:\ \lnot P_{2,1}\lor B_{1,1}\).</p>
+            <p>Same recipe on \(R_3\) produces \(R_9\)–\(R_{12}\). To prove \(\lnot P_{1,2}\) by contradiction, add the assumption \(P_{1,2}\) and resolve:</p>
+            <div class="formula">\(\lnot B_{1,1}\) with \((\lnot P_{1,2}\lor B_{1,1})\) \(\;\vdash\;\) \(\lnot P_{1,2}\)<br>then \(\lnot P_{1,2}\) with assumed \(P_{1,2}\) \(\;\vdash\;\) \(\{\}\) (empty clause).</div>
+            <p>Assumption is false → the query is entailed: <strong>no pit at [1,2]</strong>.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> Tiny DPLL / unit resolution <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>CNF: \((A\lor B)\land(A\lor B\lor\lnot C)\land\lnot A\). Unit clause \(\lnot A\) forces \(A=\text{False}\). First clause becomes \(B\) (unit) so \(B=\text{True}\). Second clause is then true regardless of \(C\). One BSAT solution: \(A=\text{F},\; B=\text{T},\; C\) free (e.g. \(C=\text{T}\)).</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> KB entails \(\alpha\) means:</div>
+            <button class="opt">\(\alpha\) is true in some model of the KB <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(\alpha\) is true in every model of the KB <span class="mark"></span></button>
+            <button class="opt">The KB is unsatisfiable <span class="mark"></span></button>
+            <button class="opt">\(\alpha\) is an axiom <span class="mark"></span></button>
+            <div class="explain">Entailment is truth in <em>all</em> models where the KB holds — a stronger claim than "possible".</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> \(p \implies q\) is false only when:</div>
+            <button class="opt">\(p\) false, \(q\) true <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(p\) true, \(q\) false <span class="mark"></span></button>
+            <button class="opt">both false <span class="mark"></span></button>
+            <button class="opt">both true <span class="mark"></span></button>
+            <div class="explain">An implication is a broken promise only when the premise happened and the conclusion didn't.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> To prove KB \(\models \alpha\) by resolution you:</div>
+            <button class="opt">Enumerate all \(2^n\) models <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Add \(\lnot\alpha\), convert to CNF, derive the empty clause <span class="mark"></span></button>
+            <button class="opt">Apply only Modus Ponens <span class="mark"></span></button>
+            <button class="opt">Set every symbol true <span class="mark"></span></button>
+            <div class="explain">Proof by contradiction: KB ∪ {¬α} unsatisfiable ⇔ KB entails α.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Which is a DPLL improvement over brute-force SAT?</div>
+            <button class="opt">Gradient descent <span class="mark"></span></button>
+            <button class="opt">Alpha-beta pruning <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Unit-clause (unit propagation) heuristic <span class="mark"></span></button>
+            <button class="opt">Pheromone update <span class="mark"></span></button>
+            <div class="explain">DPLL = backtracking SAT + early termination + pure literals + unit propagation.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/diagrams.js"></script>
+</body>
+</html>

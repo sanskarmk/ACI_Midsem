@@ -107,9 +107,10 @@ nav.links a.active { color: var(--text); background: var(--bg-card); }
 .dropdown { position: relative; }
 .dropdown > a::after { content: " ▾"; font-size: 11px; color: var(--text-faint); }
 .dropdown-menu {
-  position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 230px;
+  position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 280px;
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
   box-shadow: var(--shadow); padding: 8px; display: none; flex-direction: column; gap: 2px;
+  max-height: min(70vh, 560px); overflow-y: auto;
 }
 .dropdown:hover .dropdown-menu { display: flex; }
 .dropdown-menu a { padding: 8px 12px; border-radius: 8px; color: var(--text-dim); font-size: 14px; }

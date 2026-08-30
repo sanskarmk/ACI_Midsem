@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S14 · Multi-Agent Decision Making · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session14">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 14</div>
+    <h1>Multi-Agent Decision Making &amp; Game Theory</h1>
+    <div class="session-meta">
+      <span class="pill">CS#14</span><span class="pill orange">Module 7 · Multi-agent</span>
+      <span class="dim">Nash · mixed strategies · repeated games · SPNE · imperfect information</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#why">Why game theory</a>
+      <a href="#elements">Elements of a game</a>
+      <a href="#types">Types of games</a>
+      <a href="#nash">Nash equilibrium</a>
+      <a href="#minimax">Minimax, revisited</a>
+      <a href="#mixed">Mixed strategies &amp; maximin</a>
+      <a href="#repeated">Repeated games</a>
+      <a href="#seq">Sequential games &amp; SPNE</a>
+      <a href="#imperfect">Imperfect information</a>
+      <a href="#coop">Cooperative notes</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Most of the course assumed a <em>passive</em> environment. Multi-agent worlds have other intelligent decision-makers. <strong>Game theory</strong> is the maths of "what should I do, given that they are also choosing?" This session recaps minimax, then adds Nash, mixed strategies, repeated-game automata, and sequential / imperfect-information ideas. The professor called a lot of it <em>theory</em> — know the definitions and be able to read a payoff matrix.</p>
+
+      <section id="why">
+        <h2>Why game theory in AI</h2>
+        <p>Path planning, classification, speech — the world doesn't fight back. Chess, driving, auctions, cybersecurity — it does. Three questions an agent must answer: <strong>What should I do? What will my opponent do? What is the best response?</strong></p>
+        <p>Applications listed: chess, autonomous vehicles, robot soccer, cybersecurity, negotiation, auctions, trading, multi-robot systems.</p>
+      </section>
+
+      <section id="elements">
+        <h2>Elements of a game</h2>
+        <div class="grid cols-2">
+          <div class="card"><strong>Players</strong> — humans, AI agents, firms, robots.</div>
+          <div class="card"><strong>Actions</strong> — the legal moves (Left, Raise, Attack…).</div>
+          <div class="card"><strong>Strategy</strong> — a <em>complete plan</em> for every situation, not one move.</div>
+          <div class="card"><strong>Payoff / utility</strong> — the number each player gets at a terminal history.</div>
+          <div class="card"><strong>Information</strong> — complete / partial / imperfect. What you know when you choose.</div>
+        </div>
+        <p>Two players can pick the <em>same</em> action and still get different payoffs — payoff is a function of the <em>profile</em> (everyone's actions). Rational ≠ selfish: a rational agent maximises <em>its</em> expected utility, which may mean cooperating.</p>
+        <p>Assumptions: players know the rules and their actions, prefer higher utility, never pick a dominated option on purpose.</p>
+      </section>
+
+      <section id="types">
+        <h2>Types of games</h2>
+        <div class="tbl-wrap"><table>
+          <tr><th>Kind</th><th>Idea</th><th>Example</th></tr>
+          <tr><td>Zero-sum</td><td>My gain = your loss; total constant</td><td>Chess, tic-tac-toe</td></tr>
+          <tr><td>Non-zero-sum</td><td>Both can win (or both lose)</td><td>Trade, climate, traffic</td></tr>
+          <tr><td>Cooperative</td><td>Players can communicate / form binding deals</td><td>Multi-robot coordination</td></tr>
+          <tr><td>Non-cooperative</td><td>Act independently</td><td>Chess, poker, auctions</td></tr>
+        </table></div>
+        <p>Poker = <strong>non-cooperative, imperfect information</strong>.</p>
+        <p>Representations: <strong>payoff matrix</strong> (simultaneous), <strong>game tree / extensive form</strong> (sequential: decision nodes, chance nodes, information sets, utilities), <strong>finite-state machines</strong> (repeated strategies).</p>
+      </section>
+
+      <section id="nash">
+        <h2>Nash equilibrium — Prisoner's Dilemma</h2>
+        <div data-diagram="prisoners" data-caption="Years in prison. Each prisoner's best reply to the other is Confess. {Confess, Confess} is the unique Nash — a no-regret profile that is not group-optimal."></div>
+        <ul>
+          <li>Silent / Silent → 1 year each (best for the pair).</li>
+          <li>One confesses, the other silent → confessor walks, silent gets 15 years.</li>
+          <li>Confess / Confess → 10 years each.</li>
+        </ul>
+        <p>Whatever Ben does, Alan is better off confessing (10 &lt; 15 if Ben confesses; 0 &lt; 1 if Ben is silent). Symmetric for Ben. So <strong>{Confess, Confess}</strong> is Nash: no one wants to deviate unilaterally. It is a <em>no-regret</em> solution, <strong>not</strong> necessarily the socially optimal one. That gap is the whole dilemma.</p>
+        <div class="box def"><div class="box-title">Nash equilibrium</div>A strategy profile \(s^*\) such that for every player \(i\), \(u_i(s_i^*, s_{-i}^*) \ge u_i(s_i, s_{-i}^*)\) for all alternative \(s_i\). Best response to everyone else's equilibrium play.</div>
+      </section>
+
+      <section id="minimax">
+        <h2>Minimax, again</h2>
+        <p>For two-player zero-sum games this is Session 7. Generate the tree, label leaves, MIN takes min, MAX takes max. The root value is the <strong>best worst-case</strong> payoff. MAX does <em>not</em> grab the shiniest leaf — MIN controls the next move. Even a negative root is still the guaranteed payoff against a perfect opponent.</p>
+        <p>Pure strategies (always the same action) fail when the opponent can predict you — the goalkeeper who always dives left. Hence mixed strategies.</p>
+      </section>
+
+      <section id="mixed">
+        <h2>Mixed strategies &amp; maximin</h2>
+        <p>A mixed strategy is a probability distribution over pure actions (70% One, 30% Two). Randomness is strategic, not decorative: it makes every action equally unexploitable.</p>
+        <p><strong>Maximin mixed strategy:</strong> choose the probabilities that <em>maximise the minimum expected payoff</em>. Graphically, plot expected payoff vs \(p\) for each of the opponent's replies; the opponent will pick the lower envelope; you pick \(p\) at the <strong>intersection</strong> of those lines.</p>
+        <p>Morra / two-finger: the first player mixing with probability \(q\) turns the game tree into a <em>parameterised</em> tree. Utility becomes a function of \(q\); optimise \(q\).</p>
+      </section>
+
+      <section id="repeated">
+        <h2>Repeated games</h2>
+        <p>One-shot: no history, short-term, little cooperation. Repeated: history matters, reputation, punishment, cooperation can emerge even when the stage game is a dilemma.</p>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><th>Strategy</th><th>First move</th><th>On defection</th><th>Forgives?</th><th>Fits</th></tr>
+          <tr><td>Hawk</td><td>Defect</td><td>Always defect</td><td>No</td><td>Highly competitive</td></tr>
+          <tr><td>Dove</td><td>Cooperate</td><td>Keep cooperating</td><td>Yes</td><td>Cooperative systems</td></tr>
+          <tr><td>Grim</td><td>Cooperate</td><td>Defect <em>forever</em></td><td>No</td><td>Stable, noiseless</td></tr>
+          <tr><td>Tit-for-Tat</td><td>Cooperate</td><td>Copy last move</td><td>Yes</td><td>Most real-world (nice, retaliatory, forgiving)</td></tr>
+          <tr><td>Tat-for-Tit</td><td>Defect</td><td>Then copy</td><td>Limited</td><td>Defensive / deceptive</td></tr>
+        </table></div>
+        <p>Tit-for-Tat beats Grim when the channel is noisy — one accident shouldn't end cooperation. Implement these as <strong>finite-state machines</strong>: state = current intent (C or D); input = opponent's last action; output = your action. Tit-for-Tat is a 2-state machine.</p>
+      </section>
+
+      <section id="seq">
+        <h2>Sequential games, backward induction, SPNE</h2>
+        <p>Players move in order; later players may observe earlier moves. Represented in <strong>extensive form</strong>. Solve with <strong>backward induction</strong>: optimal action at every last decision, replace the subtree by that payoff, walk back to the root.</p>
+        <div class="box def"><div class="box-title">Subgame-perfect Nash equilibrium (SPNE)</div>A Nash profile that is Nash in <em>every subgame</em>. Kills non-credible threats — "I will burn the factory if you enter" is not SPNE if burning would also hurt the threatener once entry has happened. Obtained by backward induction.</div>
+      </section>
+
+      <section id="imperfect">
+        <h2>Imperfect information</h2>
+        <p>Some history is hidden (poker, auctions, cybersecurity). Planning becomes probabilistic: Bayesian updating, opponent modelling, MCTS, CFR. Chess is perfect-information; poker is not — that's why poker is harder for AI than chess, even though the raw tree can be smaller.</p>
+        <p>Simplified poker on the slides (raise / fold / call / check, four-card deck) is the picture of an extensive-form game with information sets (you can't tell which of two nodes you're in).</p>
+      </section>
+
+      <section id="coop">
+        <h2>What comes next</h2>
+        <p>CS#14 ends on non-cooperative games. The last two classes are their own pages:</p>
+        <ul>
+          <li><a href="session15.html"><strong>Session 15</strong></a> — cooperative GT: Shapley (taxi-sharing \(2,5,35\)), core / imputation, plurality / Borda / IRV, Arrow &amp; Gibbard–Satterthwaite.</li>
+          <li><a href="session16.html"><strong>Session 16</strong></a> — Ethics in AI: ethics vs law, FAT, bias, ethics-by-design. EC3 short-answer shape.</li>
+        </ul>
+        <p>Assistance / paperclip games and the coalition-structure graph stay as optional AIMA pictures; the exam numerical is the taxi Shapley table.</p>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> Find the Nash of a 2×2 matrix <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>For each of Bob's columns, underline Alice's best reply (highest of her payoffs in that column). For each of Alice's rows, underline Bob's best reply. A cell with <em>both</em> payoffs underlined is a pure Nash. If none, mix: set the opponent indifferent (equate expected payoffs) and solve for \(p\).</p>
+            <p>Prisoner's Dilemma: Confess is a dominant strategy for both, so one underline-pass already yields {C,C}.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> Mixed maximin on two lines <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Player 1 plays action A with probability \(p\). Against opponent's X the expected payoff is a line \(\ell_X(p)\); against Y, \(\ell_Y(p)\). Opponent, playing after (or mixing), holds you to \(\min(\ell_X,\ell_Y)\). Maximise that: solve \(\ell_X(p)=\ell_Y(p)\). The intersection is the maximin mix. (That's the heavy-line figure in the slides.)</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> Nash equilibrium is:</div>
+            <button class="opt">Always the socially best outcome <span class="mark"></span></button>
+            <button class="opt" data-correct="1">A no-regret profile: no player wants to deviate alone <span class="mark"></span></button>
+            <button class="opt">The same as Pareto optimality <span class="mark"></span></button>
+            <button class="opt">Only defined for zero-sum games <span class="mark"></span></button>
+            <div class="explain">Prisoner's Dilemma is the counter-example: Nash is {Confess,Confess}, but both silent is better for the pair.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Tit-for-Tat is successful because it is:</div>
+            <button class="opt">Unforgiving and always defects <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Nice, retaliatory, and forgiving <span class="mark"></span></button>
+            <button class="opt">Random every turn <span class="mark"></span></button>
+            <button class="opt">A mixed strategy over Hawk and Dove <span class="mark"></span></button>
+            <div class="explain">Start C, copy last move. Grim never forgives; that's its weakness in noise.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> SPNE exists to:</div>
+            <button class="opt">Speed up minimax <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Eliminate Nash equilibria that rely on non-credible threats <span class="mark"></span></button>
+            <button class="opt">Handle mixed strategies <span class="mark"></span></button>
+            <button class="opt">Sample Bayesian nets <span class="mark"></span></button>
+            <div class="explain">Every subgame must itself be Nash. Backward induction produces SPNE.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Poker is harder for AI than chess primarily because:</div>
+            <button class="opt">The branching factor is larger <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Players decide with hidden information (imperfect information) <span class="mark"></span></button>
+            <button class="opt">It is zero-sum <span class="mark"></span></button>
+            <button class="opt">It uses a payoff matrix <span class="mark"></span></button>
+            <div class="explain">Quoted from the slides: incomplete information, not tree size, is the jump.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/diagrams.js"></script>
+</body>
+</html>

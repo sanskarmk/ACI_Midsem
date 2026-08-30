@@ -272,6 +272,72 @@ window.ACIDiagrams = (function () {
       s += T(330, 26, "repeat many iterations", { s: 11, c: FAINT });
       return wrap(u, "0 0 640 180", s);
     },
+
+    "wumpus-grid": (u) => {
+      const n = 4, cell = 70, ox = 80, oy = 36;
+      let s = T(320, 22, "Wumpus World  4×4  (origin [1,1] bottom-left)", { s: 12, w: 700, c: DIM });
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const x = ox + c * cell, y = oy + (n - 1 - r) * cell;
+          const col = c + 1, row = r + 1;
+          const start = col === 1 && row === 1;
+          s += `<rect x="${x}" y="${y}" width="${cell - 4}" height="${cell - 4}" rx="8" style="fill:${start ? ACC : "var(--bg-card-2)"};stroke:var(--border);stroke-width:2"/>`;
+          s += T(x + (cell - 4) / 2, y + 22, `[${col},${row}]`, { s: 11, c: start ? "#fff" : FAINT, w: 600 });
+          if (start) s += T(x + (cell - 4) / 2, y + 44, "START", { s: 11, c: "#fff", w: 800 });
+        }
+      }
+      s += T(320, 330, "breeze ↔ adjacent pit · stench ↔ adjacent Wumpus · glitter = gold here", { s: 11, c: FAINT });
+      return wrap(u, "0 0 640 350", s);
+    },
+
+    "burglary-bn": (u) => wrap(u, "0 0 640 280", `
+      ${B(70, 24, 130, 50, "Burglary", { stroke: ACC })}
+      ${B(440, 24, 140, 50, "Earthquake", { stroke: ACC })}
+      ${B(250, 110, 140, 50, "Alarm", { stroke: ACC2 })}
+      ${B(70, 200, 140, 50, "JohnCalls", { stroke: ACC3 })}
+      ${B(430, 200, 150, 50, "MaryCalls", { stroke: ACC3 })}
+      ${A(u, 160, 74, 280, 110, { accent: true, c: ACC })}
+      ${A(u, 480, 74, 360, 110, { accent: true, c: ACC })}
+      ${A(u, 280, 160, 180, 200, { accent: true, c: ACC2 })}
+      ${A(u, 360, 160, 470, 200, { accent: true, c: ACC2 })}
+      ${T(320, 268, "P(B,E,A,J,M) = P(B) P(E) P(A|B,E) P(J|A) P(M|A)", { s: 12, c: DIM, w: 600 })}
+    `),
+
+    "hmm-pressure": (u) => wrap(u, "0 0 640 260", `
+      ${C(160, 70, 28, "L", { stroke: ACC, sw: 2.5 })}
+      ${C(480, 70, 28, "H", { stroke: ACC2, sw: 2.5 })}
+      ${C(160, 190, 26, "S/R", { stroke: ACC3, s: 11 })}
+      ${C(480, 190, 26, "S/R", { stroke: ACC3, s: 11 })}
+      ${T(160, 28, "Low pressure", { s: 11, c: DIM })}
+      ${T(480, 28, "High pressure", { s: 11, c: DIM })}
+      <path d="M188,70 C260,40 380,40 452,70" style="fill:none;stroke:var(--text-faint);stroke-width:2" marker-end="url(#ah${u})"/>
+      <path d="M452,78 C380,110 260,110 188,78" style="fill:none;stroke:var(--text-faint);stroke-width:2" marker-end="url(#ah${u})"/>
+      ${T(320, 38, "0.5", { s: 11, c: FAINT })}
+      ${T(320, 118, "0.2", { s: 11, c: FAINT })}
+      <path d="M132,58 C90,20 70,20 70,70 C70,110 120,100 138,90" style="fill:none;stroke:var(--text-faint);stroke-width:2" marker-end="url(#ah${u})"/>
+      <path d="M508,58 C550,20 570,20 570,70 C570,110 520,100 502,90" style="fill:none;stroke:var(--text-faint);stroke-width:2" marker-end="url(#ah${u})"/>
+      ${T(70, 48, "0.5", { s: 11, c: FAINT })}
+      ${T(575, 48, "0.8", { s: 11, c: FAINT })}
+      ${A(u, 160, 98, 160, 164, { c: ACC3 })}
+      ${A(u, 480, 98, 480, 164, { c: ACC3 })}
+      ${T(118, 140, "emit", { s: 11, c: FAINT })}
+      ${T(320, 248, "hidden states on top · evidence below · TPM on the arrows", { s: 11, c: FAINT })}
+    `),
+
+    "prisoners": (u) => wrap(u, "0 0 560 260", `
+      ${T(330, 24, "Prisoner's Dilemma  (years in prison)", { s: 13, w: 800, c: DIM })}
+      ${T(330, 48, "Ben →", { s: 12, c: FAINT })}
+      ${T(70, 130, "Alan", { s: 12, c: FAINT, a: "middle" })}
+      ${B(140, 64, 120, 36, "Silent", { s: 12 })}
+      ${B(300, 64, 120, 36, "Confess", { s: 12 })}
+      ${B(40, 118, 90, 44, "Silent", { s: 12 })}
+      ${B(40, 178, 90, 44, "Confess", { s: 12 })}
+      ${B(140, 118, 120, 44, "1 , 1", { s: 14, stroke: GOOD })}
+      ${B(300, 118, 120, 44, "15 , 0", { s: 14 })}
+      ${B(140, 178, 120, 44, "0 , 15", { s: 14 })}
+      ${B(300, 178, 120, 44, "10 , 10", { s: 14, fill: ACC, stroke: ACC, tc: "#fff" })}
+      ${T(360, 242, "Nash = {Confess, Confess}", { s: 12, w: 700, c: ACC })}
+    `),
   };
 
   function init(root) {

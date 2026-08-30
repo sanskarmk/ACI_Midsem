@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S12 · Exact &amp; Approximate Inference · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session12">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 12</div>
+    <h1>Exact &amp; Approximate Inference in Bayesian Nets</h1>
+    <div class="session-meta">
+      <span class="pill">CS#12</span><span class="pill orange">Module 5 · Uncertainty</span>
+      <span class="dim">Enumeration · variable elimination · d-separation · prior / rejection / likelihood weighting</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#exact">Exact inference</a>
+      <a href="#enum">Enumeration</a>
+      <a href="#dsep">D-separation</a>
+      <a href="#ve">Variable elimination</a>
+      <a href="#approx">Approximate inference</a>
+      <a href="#prior">Prior sampling</a>
+      <a href="#reject">Rejection sampling</a>
+      <a href="#lw">Likelihood weighting</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Once the network is drawn, you still have to <em>answer queries</em>. Exact methods (enumeration, variable elimination) give the true probability; sampling methods approximate it from random complete assignments. The exam will happily mix both on the same net.</p>
+
+      <section id="exact">
+        <h2>Exact inference</h2>
+        <p>Two algorithms in this offering:</p>
+        <ul>
+          <li><strong>Enumeration</strong> — sum the joint over hidden variables (Session 11 burglary calculation is already this).</li>
+          <li><strong>Variable elimination</strong> — the same sums, but factors are multiplied and summed <em>one variable at a time</em>, and d-separated / irrelevant nodes are dropped first.</li>
+        </ul>
+        <p>Complexity of naïve enumeration: time and space \(O(d^n)\) — \(d\) = max arity, \(n\) = number of variables. That's the size of the joint. VE's cost depends on the <em>elimination order</em> (treewidth); still exponential in the worst case, but far cheaper on sparse exam nets.</p>
+      </section>
+
+      <section id="enum">
+        <h2>Enumeration — the recipe</h2>
+        <ol class="steps">
+          <li>Write \(P(Q\mid e)=\alpha P(Q,e)=\alpha\sum_h P(Q,e,h)\).</li>
+          <li>Expand \(P(Q,e,h)\) with the BN factorisation.</li>
+          <li>Enumerate every combination of the hidden variables; each row is a product of CPT lookups.</li>
+          <li>Add the rows for \(Q=\text{true}\) and for \(Q=\text{false}\); set \(\alpha\) so they sum to 1.</li>
+        </ol>
+        <p>Traffic-net queries from the slides (same idea, different topology):</p>
+        <ul>
+          <li>Joint: \(P(L,W,\lnot R,\lnot F,\lnot C)\) — one product, no sum.</li>
+          <li>Conditional: \(P(F\mid C)\), \(P(L\mid F)\) — hidden vars appear, so enumerate.</li>
+        </ul>
+      </section>
+
+      <section id="dsep">
+        <h2>D-separation</h2>
+        <p>Two variables are <strong>d-separated</strong> (hence conditionally independent) given evidence \(Z\) if every undirected path between them is blocked by \(Z\).</p>
+        <div class="tbl-wrap"><table>
+          <tr><th>Path shape</th><th>Blocked when…</th></tr>
+          <tr><td>Chain \(X\to Y\to Z\)</td><td>\(Y\) is observed</td></tr>
+          <tr><td>Fork \(X\leftarrow Y\to Z\)</td><td>\(Y\) is observed</td></tr>
+          <tr><td>Collider \(X\to Y\leftarrow Z\)</td><td>\(Y\) (and its descendants) are <em>not</em> observed</td></tr>
+        </table></div>
+        <p>Traffic-net drill from the slides:</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>X</th><th>Y</th><th>Evidence Z</th><th>d-separated?</th></tr>
+          <tr><td>F</td><td>W</td><td>C</td><td>No</td></tr>
+          <tr><td>L</td><td>W</td><td>R</td><td>No</td></tr>
+          <tr><td>R</td><td>L</td><td>C</td><td>Yes — \(P(R\mid L,C)=P(R\mid L)\)</td></tr>
+          <tr><td>B</td><td>R</td><td>C</td><td>No</td></tr>
+        </table></div>
+        <p>Fever net: Viral → Flu → Fever ← FoodPoison, and Viral ⟂ Fever given Flu (chain blocked), Viral ⟂ FoodPoison given Flu? Viral → Flu ← FoodPoison is a collider at Flu — observing Flu <em>opens</em> that path (explaining away). The slide's "V F L Yes / V D L Yes" is the chain/fork case along Viral–Flu–Fever.</p>
+        <div class="box exam"><div class="box-title">★ Exam pattern</div>"Performance in the exam is independent of work-stress given viral infection" → write \(G \perp S \mid V\) and check d-separation on the net you just drew.</div>
+      </section>
+
+      <section id="ve">
+        <h2>Variable elimination</h2>
+        <p>Three ideas stacked:</p>
+        <ol class="steps">
+          <li>Drop nodes that are neither query, nor evidence, nor ancestors of either (they cannot affect the answer).</li>
+          <li>Use d-separation to skip factors that are independent of the query given evidence.</li>
+          <li>Eliminate remaining hidden variables one by one: join every factor mentioning \(X\), sum \(X\) out, replace them by the resulting factor.</li>
+        </ol>
+        <p>Fever-net sketch (Viral \(V\), Flu \(L\), FoodPoison \(D\), Fever \(F\)):</p>
+        <div class="formula">
+          \(P(V)=\langle 0.6, 0.4\rangle,\quad P(L\mid V)=\begin{cases}0.8 & V\\0.01 & \lnot V\end{cases}\)<br>
+          Join \(P(V)\) with \(P(L\mid V)\): \(P(V,L)=\langle 0.48, 0.12, 0.004, 0.396\rangle\). Sum \(V\) → \(P(L)=\langle 0.484, 0.516\rangle\).<br>
+          Then join with \(P(D)\) and \(P(F\mid L,D)\) and sum the hidden vars demanded by the query.
+        </div>
+        <p>The professor's slogan: if the query node is still dependent, <em>eliminate the parents that make it dependent</em> until it is a root you can read off a CPT.</p>
+      </section>
+
+      <section id="approx">
+        <h2>Approximate inference</h2>
+        <p>When the net is large, sample complete assignments and count. Three algorithms in CS#11–12, always with a given stream of random numbers in \([0,1]\). Map a random \(u\) to a value by walking the CDF of the relevant CPT row: if \(P(X=\text{T})=0.6\), then \(u&lt;0.6\Rightarrow\text{T}\) else \(\text{F}\).</p>
+        <p>Generate nodes in topological order (parents before children) so every CPT is well-defined.</p>
+      </section>
+
+      <section id="prior">
+        <h2>Prior sampling</h2>
+        <p>Ignore evidence while sampling. Each sample is a full assignment. Estimate</p>
+        <div class="formula">\(\hat P(Q\mid e) \approx \dfrac{\#\text{ samples with }Q\text{ and }e}{\#\text{ samples with }e}\)</div>
+        <p>Samples that miss \(e\) are wasted (they only contribute to the denominator's "not \(e\)" bucket — actually they are thrown away for a conditional). That's why rejection sampling exists. Slide counts on 8 samples: \(P(L)=3/8\), \(P(F,L)=3/8\), \(P(L\mid F)=3/5\), \(P(\lnot V\mid F)=2/5\).</p>
+      </section>
+
+      <section id="reject">
+        <h2>Rejection sampling</h2>
+        <p>Same generation as prior sampling, but <strong>discard</strong> any sample that disagrees with the evidence. Estimate = fraction of the surviving samples in which \(Q\) holds. Slide: evidence \(D=\text{T}\), eight kept samples, five have \(F=\text{T}\) → \(P(F\mid D)=5/8\).</p>
+        <p>Problem: rare evidence → almost everything is rejected (burglary is 0.001 — you may wait forever).</p>
+      </section>
+
+      <section id="lw">
+        <h2>Likelihood weighting</h2>
+        <p>Never reject. For every evidence variable, <em>clamp</em> it to the observed value and multiply the sample's weight by \(P(\text{evidence}\mid\text{parents})\) instead of sampling it. Non-evidence variables are still sampled from their CPTs.</p>
+        <div class="formula">\(\hat P(Q\mid e) = \dfrac{\sum_{\text{samples with }Q} w}{\sum_{\text{all samples}} w},\qquad w=\prod_{e_i\in e} P(e_i\mid\text{parents}(e_i))\)</div>
+        <p>Slides:</p>
+        <ul>
+          <li>\(P(\lnot F\mid D,\lnot V)\): clamp \(D=\text{T},V=\text{F}\); weight includes \(P(D)P(\lnot V)\ldots\); one worked weight \(0.4\times 1\times 0.1\times 1=0.04\).</li>
+          <li>\(P(F\mid D,\lnot L)= (0.099+0.099)/(3\times 0.099 + 0.02)\).</li>
+        </ul>
+        <p>Every sample counts; rare evidence just gets a tiny weight. (Gibbs sampling is the next method in AIMA — not in this slide deck.)</p>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Method</span> Prior sampling with a random stream <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Fever net: \(P(V=\text{T})=0.6\), \(P(L\mid V=\text{T})=0.8\), \(P(D=\text{T})=0.1\), \(P(F\mid L,D)\) as in the CPT. Stream starts \(0.3, 0.2, 0.6, 0.58,\ldots\)</p>
+            <ol class="steps">
+              <li>\(V\): \(0.3 &lt; 0.6\) → \(V=\text{T}\).</li>
+              <li>\(L\mid V=\text{T}\): \(0.2 &lt; 0.8\) → \(L=\text{T}\).</li>
+              <li>\(D\): \(0.6 \not&lt; 0.1\) → \(D=\text{F}\).</li>
+              <li>\(F\mid L=\text{T},D=\text{F}\): \(P(F=\text{T})=0.8\); \(0.58 &lt; 0.8\) → \(F=\text{T}\).</li>
+            </ol>
+            <p>Sample 1 = \((V,L,D,F)=(\text{T},\text{T},\text{F},\text{T})\). Repeat. Count. <strong>Always show which random number was consumed by which node</strong> — that is the trace the examiner wants.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> Which sampler when? <span class="chev">›</span></button>
+          <div class="sol-body">
+            <ul>
+              <li><strong>Prior</strong> — no evidence, or evidence is common. Simplest write-up.</li>
+              <li><strong>Rejection</strong> — evidence present but not rare. Show discarded rows explicitly.</li>
+              <li><strong>Likelihood weighting</strong> — evidence is rare or the question asks for weights. Clamp evidence, multiply \(w\), never drop a row.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> Variable elimination improves on enumeration by:</div>
+            <button class="opt">Sampling instead of summing <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Dropping irrelevant nodes and summing one hidden variable at a time <span class="mark"></span></button>
+            <button class="opt">Using A* on the graph <span class="mark"></span></button>
+            <button class="opt">Ignoring CPTs <span class="mark"></span></button>
+            <div class="explain">Same exact answer as enumeration on a small net; the algebra is factored.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> A collider \(X\to Y\leftarrow Z\) is blocked when:</div>
+            <button class="opt" data-correct="1">\(Y\) is <em>not</em> observed (and neither are its descendants) <span class="mark"></span></button>
+            <button class="opt">\(Y\) is observed <span class="mark"></span></button>
+            <button class="opt">Always <span class="mark"></span></button>
+            <button class="opt">Never <span class="mark"></span></button>
+            <div class="explain">Observing the common effect <em>opens</em> the path (explaining away). Opposite of chains and forks.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> Likelihood weighting handles evidence by:</div>
+            <button class="opt">Throwing away mismatched samples <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Clamping evidence nodes and weighting by \(P(e\mid\text{parents})\) <span class="mark"></span></button>
+            <button class="opt">Setting all weights to 1 <span class="mark"></span></button>
+            <button class="opt">Running DPLL <span class="mark"></span></button>
+            <div class="explain">That's the whole point — no rejection, just a weight.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Naïve enumeration of a net with \(n\) binary vars is:</div>
+            <button class="opt">\(O(n)\) <span class="mark"></span></button>
+            <button class="opt">\(O(n^2)\) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(O(2^n)\) time and space for the joint <span class="mark"></span></button>
+            <button class="opt">\(O(\log n)\) <span class="mark"></span></button>
+            <div class="explain">That's why we build BNs (compact CPTs) and why we sample.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

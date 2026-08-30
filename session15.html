@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S15 · Cooperative GT, Shapley &amp; Voting · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session15">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 15</div>
+    <h1>Cooperative Game Theory, Shapley Value &amp; Voting</h1>
+    <div class="session-meta">
+      <span class="pill">CS#15</span><span class="pill orange">Module 7 · Multi-agent</span>
+      <span class="dim">Coalitions · Shapley · core · imputation · plurality · Borda · IRV · Arrow</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#coop">Cooperative vs non-cooperative</a>
+      <a href="#shapley">Shapley value</a>
+      <a href="#taxi">Taxi-sharing numerical</a>
+      <a href="#core">Core &amp; imputation</a>
+      <a href="#vote">Voting for collective decisions</a>
+      <a href="#theorems">Arrow &amp; Gibbard–Satterthwaite</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Session 14 asked what to do when agents <em>compete</em>. Here they already form a <strong>grand coalition</strong> — the question is how to split the payoff fairly, and how a group should pick one option from three or more. Built from the live classes (taxi-sharing Shapley, Goa/Mysore/Ooty voting) plus the EC3 syllabus items <em>Shapley, Voting and others</em>.</p>
+
+      <section id="coop">
+        <h2>Cooperative games</h2>
+        <p>Players can make binding agreements. We assume they <em>will</em> collaborate (no side-deals to walk out). The remaining question: <strong>how much did each agent actually contribute?</strong> Splitting 12 rupees three ways as 4+4+4 is not fair if one person added 2 and another added 8.</p>
+        <div class="box def"><div class="box-title">Characteristic function</div>\(v(S)\) = worth of coalition \(S\subseteq N\). Usually \(v(\emptyset)=0\). Superadditive if \(v(S\cup T)\ge v(S)+v(T)\) for disjoint \(S,T\) — bigger groups are at least as valuable.</div>
+      </section>
+
+      <section id="shapley">
+        <h2>Shapley value</h2>
+        <p>Imagine an empty room. Agents enter <strong>one by one</strong> (they must not enter as a blob). Each time someone walks in, measure the <em>extra</em> value that appeared — their <strong>marginal contribution</strong> \(v(S\cup\{i\})-v(S)\).</p>
+        <p>Order matters, so average over <em>every</em> permutation of the \(n\) players (\(n!\) of them):</p>
+        <div class="formula">\(\displaystyle \phi_i = \frac{1}{n!}\sum_{\pi} \bigl( v(P_i^\pi \cup\{i\}) - v(P_i^\pi) \bigr)\)</div>
+        <p>\(P_i^\pi\) = the set of players who arrived before \(i\) in permutation \(\pi\). Equivalent closed form:</p>
+        <div class="formula">\(\displaystyle \phi_i = \sum_{S\subseteq N\setminus\{i\}} \frac{|S|!\,(n-|S|-1)!}{n!}\bigl(v(S\cup\{i\})-v(S)\bigr)\)</div>
+        <p>Axioms it uniquely satisfies: <strong>efficiency</strong> (\(\sum\phi_i=v(N)\)), <strong>symmetry</strong> (equal contributors get equal shares), <strong>dummy</strong> (zero marginals ⇒ \(\phi_i=0\)), <strong>additivity</strong>.</p>
+        <div class="box intuition"><div class="box-title">From the class</div>"Don't divide 12 as 4, 4, 4. Compute each person's marginal contribution and pay them off based on that." The room-entering story is the whole algorithm.</div>
+      </section>
+
+      <section id="taxi">
+        <h2>Taxi-sharing — the class numerical</h2>
+        <p>Three colleagues share a taxi. Solo fares: \(C_1=6,\; C_2=12,\; C_3=42\). <strong>Cost of any group = the maximum individual cost in that group</strong> (the meter runs to the farthest drop).</p>
+        <div class="formula">
+          \(v(\{1\})=6,\; v(\{2\})=12,\; v(\{3\})=42\)<br>
+          \(v(\{1,2\})=12,\; v(\{1,3\})=42,\; v(\{2,3\})=42,\; v(N)=42\)
+        </div>
+        <p>Six arrival orders. Marginal <em>cost</em> each rider adds (what they should pay in that order):</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th>Order</th><th>1 pays</th><th>2 pays</th><th>3 pays</th></tr>
+          <tr><td>1–2–3</td><td>6</td><td>6</td><td>30</td></tr>
+          <tr><td>1–3–2</td><td>6</td><td>0</td><td>36</td></tr>
+          <tr><td>2–1–3</td><td>0</td><td>12</td><td>30</td></tr>
+          <tr><td>2–3–1</td><td>0</td><td>12</td><td>30</td></tr>
+          <tr><td>3–1–2</td><td>0</td><td>0</td><td>42</td></tr>
+          <tr><td>3–2–1</td><td>0</td><td>0</td><td>42</td></tr>
+          <tr><th>Sum / 6</th><td><b>2</b></td><td><b>5</b></td><td><b>35</b></td></tr>
+        </table></div>
+        <p>Rider 1 only ever pays when they enter <em>first</em> (two of six orders) — hence \(12/6=2\). Shapley vector \(\phi=(2,5,35)\). Sum = 42 = \(v(N)\) (efficiency). Fairer than "the last drop pays the whole 42."</p>
+        <div class="box exam"><div class="box-title">★ From the recordings</div>He worked order 2–1–3 live: 2 enters first → pays 12; 1 enters → already past 1's house, pays 0; 3 pays the remaining 30. Always write all \(n!\) rows, then average. That table is the exam write-up.</div>
+      </section>
+
+      <section id="core">
+        <h2>Imputation and the core</h2>
+        <ul>
+          <li><strong>Imputation:</strong> an efficient split \(\sum x_i=v(N)\) that is individually rational (\(x_i\ge v(\{i\})\)). Nobody is paid less than they can get alone.</li>
+          <li><strong>Core:</strong> an imputation that is also <em>coalitionally</em> rational: for every \(S\), \(\sum_{i\in S}x_i \ge v(S)\). No subset wants to walk out.</li>
+        </ul>
+        <p>Taxi Shapley \((2,5,35)\): rider 1 gets a better deal than going alone (pays 2 &lt; 6); no pair can hire a cheaper taxi than they pay inside the grand coalition — so they stay. (He noted: this is <em>not</em> how Uber actually bills; it's a fairness benchmark.)</p>
+        <p><strong>Weighted voting / investors:</strong> three shareholders 45%, 45%, 10%; a motion needs &gt;50%. Any pair wins. Investor 3 (10%) is a pivot in exactly as many permutations as the 45% holders, so Shapley is equal: \(\phi=(1/3,1/3,1/3)\). Ownership ≠ power.</p>
+      </section>
+
+      <section id="vote">
+        <h2>Making collective decisions — voting</h2>
+        <p>When ≥3 alternatives exist, a group of self-interested agents must pick one. Class running example: 10 students rank <strong>Goa (A), Mysore (B), Ooty (C)</strong>. Same machinery for reviewer-agents ranking code approaches.</p>
+
+        <h3>1. Plurality</h3>
+        <p>Count <em>only first-place</em> votes. Example: Goa 4, Mysore 3, Ooty 3 → <strong>Goa wins</strong>. Ignores every second/third preference. Weakness: a candidate the majority ranks last can still win if first-places split.</p>
+
+        <h3>2. Borda count</h3>
+        <p>For \(M\) alternatives, a voter's top choice gets \(M-1\) points, next \(M-2\), …, last gets 0. Sum across voters; highest total wins. Uses the <em>whole</em> ranking — a broadly acceptable second choice can beat a polarising first choice. Weakness: <strong>tactical misreporting</strong> — rank a rival last even if you actually prefer them, to depress their score.</p>
+
+        <h3>3. Instant runoff (plurality with elimination)</h3>
+        <p>If nobody has a strict majority of first-place votes, drop the option with the fewest firsts and redistribute those ballots to each voter's next remaining choice. Repeat until someone clears 50%.</p>
+
+        <h3>Condorcet</h3>
+        <p>A <strong>Condorcet winner</strong> beats every other alternative in pairwise (head-to-head) majority votes. Need not exist: A beats B, B beats C, C beats A — the <strong>Condorcet paradox</strong> (class IPL example: MI&gt;CSK&gt;KKR&gt;MI).</p>
+      </section>
+
+      <section id="theorems">
+        <h2>Two impossibility theorems</h2>
+        <p>Every protocol above has a flaw. Mechanism designers wanted a perfect rule. Two theorems say it is mathematically impossible once there are three or more alternatives (binary votes are fine).</p>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">Arrow's impossibility</h3>No ranked voting system turns individual rankings into a stable community-wide ranking without violating at least one reasonable axiom (unrestricted domain, Pareto, independence of irrelevant alternatives, non-dictatorship).</div>
+          <div class="card"><h3 style="margin-top:0">Gibbard–Satterthwaite</h3>For any protocol that picks a <em>single winner</em> from ≥3 options: it is strategy-proof (nobody ever wants to lie about their ranking) <strong>if and only if</strong> it is a dictatorship.</div>
+        </div>
+        <div class="box exam"><div class="box-title">★ Exam angle</div>Name the protocol, apply it to a small preference table, then one sentence on a flaw. Plus: "no perfect ranked rule exists for 3+ alternatives" (Arrow / G–S). Don't need the full axiom list — need the punchline.</div>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Shapley on the taxi, order 2–1–3 <span class="chev">›</span></button>
+          <div class="sol-body">
+            <ol class="steps">
+              <li>Empty taxi. 2 enters first → group cost \(v(\{2\})=12\). Marginal of 2 = 12.</li>
+              <li>1 enters. Group is {1,2}, cost = max(6,12)=12. Marginal of 1 = 12−12 = <strong>0</strong> (already past 1's stop).</li>
+              <li>3 enters. Cost = 42. Marginal of 3 = 42−12 = <strong>30</strong>.</li>
+            </ol>
+            <p>One row of the table. Average all six rows → \(\phi=(2,5,35)\).</p>
+          </div>
+        </div>
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> Plurality vs Borda on 4–3–3 <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Plurality: Goa 4 firsts wins, even if the other 6 all rank Goa last. Borda (points 2,1,0): those 6 dump 0 on Goa and 2+1 on Mysore/Ooty, so a compromise can overtake Goa. That's why Borda "rewards a candidate who is acceptable to more people," and why it is gameable.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> Shapley value of player \(i\) is:</div>
+            <button class="opt">\(v(N)/n\) always <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(i\)'s average marginal contribution over all arrival orders <span class="mark"></span></button>
+            <button class="opt">The Nash equilibrium of the stage game <span class="mark"></span></button>
+            <button class="opt">\(v(\{i\})\) <span class="mark"></span></button>
+            <div class="explain">Average the extra value \(i\) adds in each of the \(n!\) permutations.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Taxi fares 6, 12, 42. Shapley pay-vector is:</div>
+            <button class="opt">(14, 14, 14) <span class="mark"></span></button>
+            <button class="opt">(6, 12, 24) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">(2, 5, 35) <span class="mark"></span></button>
+            <button class="opt">(0, 0, 42) <span class="mark"></span></button>
+            <div class="explain">Worked live; sums to 42. Closest rider often free-rides on someone already going further.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> Plurality uses:</div>
+            <button class="opt">The full ranking with points \(M-1,\ldots,0\) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">First-place votes only <span class="mark"></span></button>
+            <button class="opt">Pairwise majority <span class="mark"></span></button>
+            <button class="opt">Elimination until 50% <span class="mark"></span></button>
+            <div class="explain">That's Borda, Condorcet, and IRV respectively.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Gibbard–Satterthwaite says a 3+ winner-selection rule is strategy-proof iff it is:</div>
+            <button class="opt">Plurality <span class="mark"></span></button>
+            <button class="opt">Borda <span class="mark"></span></button>
+            <button class="opt" data-correct="1">A dictatorship <span class="mark"></span></button>
+            <button class="opt">Condorcet <span class="mark"></span></button>
+            <div class="explain">No non-dictatorial single-winner rule is immune to tactical voting.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -14,12 +14,15 @@
   <div class="page-head">
     <div class="breadcrumb"><a href="index.html">Home</a> › Practice</div>
     <h1>Practice Question Bank</h1>
-    <p class="lead">~90 extra questions across all 8 modules, mixing concept &amp; numerical. Reveal each answer only after attempting it. Filter by module below.</p>
+    <p class="lead">Extra questions across all 16 sessions, mixing concept &amp; numerical. Reveal each answer only after attempting it. Filter by module below.</p>
     <div class="tabs" id="module-filter">
       <span class="tab active" data-f="all">All</span>
       <span class="tab" data-f="m1">S1</span><span class="tab" data-f="m2">S2</span><span class="tab" data-f="m3">S3</span>
       <span class="tab" data-f="m4">S4</span><span class="tab" data-f="m5">S5</span><span class="tab" data-f="m6">S6</span>
       <span class="tab" data-f="m7">S7</span><span class="tab" data-f="m8">S8</span>
+      <span class="tab" data-f="m9">S9</span><span class="tab" data-f="m10">S10</span><span class="tab" data-f="m11">S11</span>
+      <span class="tab" data-f="m12">S12</span><span class="tab" data-f="m13">S13</span><span class="tab" data-f="m14">S14</span>
+      <span class="tab" data-f="m15">S15</span><span class="tab" data-f="m16">S16</span>
     </div>
     <div><button class="btn ghost sm" onclick="ACIToggleAll(true)">Expand all</button> <button class="btn ghost sm" onclick="ACIToggleAll(false)">Collapse all</button></div>
   </div>
@@ -143,6 +146,91 @@
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> When is MCTS preferable to alpha-beta? <span class="chev">›</span></button><div class="sol-body">When branching is huge or a good static eval is hard to design (e.g. Go). MCTS needs no hand-crafted eval and is anytime.</div></div>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q9</span> How are stochastic games handled? <span class="chev">›</span></button><div class="sol-body">Add chance nodes that back up the <em>expected</em> value (Σ probability × child value) — expectiminimax (e.g. backgammon).</div></div>
     <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q10</span> Preconditions for a combinatorial game (for MCTS)? <span class="chev">›</span></button><div class="sol-body">Two players, sequential (alternating turns), perfect information, a finite set of well-defined moves (chess, Go, tic-tac-toe).</div></div>
+  </section>
+
+  <!-- ============ S9 ============ -->
+  <section data-module="m9">
+    <h2>Session 9 · Propositional Logic &amp; DPLL</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> What does a knowledge-based agent do on each call? <span class="chev">›</span></button><div class="sol-body">TELL the KB the percepts, ASK what action to take, TELL the KB the chosen action, then execute it.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Define entailment \(\alpha\models\beta\). <span class="chev">›</span></button><div class="sol-body">In every model where \(\alpha\) is true, \(\beta\) is also true. Stronger than "possible in some model".</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> When is \(p\implies q\) false? <span class="chev">›</span></button><div class="sol-body">Only when \(p\) is true and \(q\) is false. A false premise makes the implication true (the promise was never tested).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Give the four-step CNF conversion order. <span class="chev">›</span></button><div class="sol-body">Eliminate \(\iff\); eliminate \(\implies\) as \(\lnot\alpha\lor\beta\); move \(\lnot\) inward (De Morgan); distribute \(\lor\) over \(\land\).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> How do you prove KB \(\models\alpha\) by resolution? <span class="chev">›</span></button><div class="sol-body">Assume \(\lnot\alpha\), convert KB \(\cup\{\lnot\alpha\}\) to CNF, resolve until the empty clause. That contradiction means \(\alpha\) is entailed.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Name DPLL's three improvements over brute-force SAT. <span class="chev">›</span></button><div class="sol-body">Early termination, pure-literal heuristic, unit-clause / unit propagation. It is complete.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q7</span> Wumpus: is the environment fully observable? Single-agent? <span class="chev">›</span></button><div class="sol-body">Not fully observable (local sensors only). Single-agent — the Wumpus is treated as a natural feature, not an opponent.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q8</span> Main limitation of propositional logic? <span class="chev">›</span></button><div class="sol-body">Cannot quantify ("pits cause breezes in adjacent squares" needs one sentence per square; cannot say "some students are brilliant"). That's why FOL exists.</div></div>
+  </section>
+
+  <!-- ============ S10 ============ -->
+  <section data-module="m10">
+    <h2>Session 10 · FOL, Unification &amp; Chaining</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Translate: all birds fly; some boys play cricket. <span class="chev">›</span></button><div class="sol-body">\(\forall x\,\text{Bird}(x)\implies\text{Fly}(x)\). \(\exists x\,\text{Boy}(x)\land\text{Play}(x,\text{Cricket})\). Universal ↔ implication; existential ↔ conjunction.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Why is \(\forall x\,\text{Man}(x)\land\text{Mortal}(x)\) wrong for "all men are mortal"? <span class="chev">›</span></button><div class="sol-body">It claims everything in the universe is a man <em>and</em> mortal. Use \(\implies\).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Existential Instantiation gives you which kind of constant? <span class="chev">›</span></button><div class="sol-body">A <em>fresh</em> Skolem constant that does not already appear in the KB. You don't reuse Socrates.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Forward vs backward chaining in one line each. <span class="chev">›</span></button><div class="sol-body">FC is data-driven (facts fire rules until the query appears). BC is goal-driven (query posts subgoals until they match facts), using unification.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> In the West/Nono KB, which new facts does FC add before Criminal(West)? <span class="chev">›</span></button><div class="sol-body">Weapon(M1), Sells(West, Nono, M1), Hostile(Nono) — then the criminal rule fires.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> \(\forall x\,\exists y\,\text{Loves}(x,y)\) vs \(\exists y\,\forall x\,\text{Loves}(x,y)\). <span class="chev">›</span></button><div class="sol-body">Everyone loves someone (possibly different). vs. There is one person loved by everyone. Quantifier order matters.</div></div>
+  </section>
+
+  <!-- ============ S11 ============ -->
+  <section data-module="m11">
+    <h2>Session 11 · Probability &amp; Bayesian Nets</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Write Bayes' rule and say when you use it. <span class="chev">›</span></button><div class="sol-body">\(P(A\mid B)=P(B\mid A)P(A)/P(B)\). Diagnostic queries: you know \(P(\text{symptom}\mid\text{cause})\) and want the reverse.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> BN joint factorisation. <span class="chev">›</span></button><div class="sol-body">\(P(x_{1:n})=\prod_i P(x_i\mid\text{parents}(X_i))\). Each CPT is local; the product is the full joint.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Why no edge between Toothache and Catch? <span class="chev">›</span></button><div class="sol-body">They are conditionally independent given Cavity (common cause). \(P(T,C\mid\text{Cavity})=P(T\mid\text{Cavity})P(C\mid\text{Cavity})\).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Compute \(P(j,m,a,\lnot b,\lnot e)\) from the standard burglary CPTs. <span class="chev">›</span></button><div class="sol-body">\(0.90\times 0.70\times 0.001\times 0.999\times 0.998\approx 0.000628\). Write the factorisation first.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> How do you turn \(P(Q\mid E)\) into joints? <span class="chev">›</span></button><div class="sol-body">\(P(Q\mid E)=\alpha P(Q,E)\). Compute \(P(Q,E)\) and \(P(\lnot Q,E)\) by summing hidden vars, then \(\alpha\) so they add to 1.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Atul 0.8, Kavya 0.6, independent. \(P(\text{neither})\)? \(P(\text{at least one})\)? <span class="chev">›</span></button><div class="sol-body">\(0.2\times 0.4=0.08\). At least one = \(1-0.08=0.92\).</div></div>
+  </section>
+
+  <!-- ============ S12 ============ -->
+  <section data-module="m12">
+    <h2>Session 12 · Exact &amp; Approximate Inference</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Complexity of naïve enumeration? <span class="chev">›</span></button><div class="sol-body">\(O(d^n)\) time and space — size of the joint (\(d\) = arity, \(n\) = variables).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> When is a collider path blocked? <span class="chev">›</span></button><div class="sol-body">When the collider (and its descendants) are <em>not</em> observed. Observing it <em>opens</em> the path (explaining away). Opposite of chains/forks.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Prior vs rejection vs likelihood weighting. <span class="chev">›</span></button><div class="sol-body">Prior: sample the joint, count. Rejection: drop samples that miss evidence. LW: clamp evidence, weight by \(P(e\mid\text{parents})\), keep every sample.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Why is rejection sampling bad for \(P(B\mid J,M)\)? <span class="chev">›</span></button><div class="sol-body">Burglary prior is 0.001 — almost all samples are rejected. Likelihood weighting clamps \(J,M\) so every sample counts.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> In sampling, how is a random \(u=0.3\) mapped if \(P(X=\text{T})=0.6\)? <span class="chev">›</span></button><div class="sol-body">\(0.3&lt;0.6\) → \(X=\text{T}\). Walk the CDF of that CPT row. Consume one random per sampled node, in topological order.</div></div>
+  </section>
+
+  <!-- ============ S13 ============ -->
+  <section data-module="m13">
+    <h2>Session 13 · MDPs &amp; HMMs</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Name the five HMM inference tasks. Which two are exam-focus? <span class="chev">›</span></button><div class="sol-body">Sequence likelihood, filtering, prediction, smoothing, most-likely-explanation (Viterbi). Exam: <strong>filtering + Viterbi</strong>.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Filtering vs Viterbi — one structural difference. <span class="chev">›</span></button><div class="sol-body">Same recurrence; filtering <em>sums</em> over previous states (then normalises), Viterbi takes <em>max</em> and stores pointers for backtracking.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Electronics chain: \(P(C,M,M,C)\) given start-at-C. <span class="chev">›</span></button><div class="sol-body">\(1\times 0.6\times 0.8\times 0.2=\mathbf{0.096}\).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Class pressure HMM, evidence S–S–R. Sequence probability? <span class="chev">›</span></button><div class="sol-body">Sum of the last unnormalised forward column: \(0.0916+0.1502=\mathbf{0.2418}\).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> As \(k\to\infty\), what happens to \(P(R_k\mid U_1=\text{T})\)? <span class="chev">›</span></button><div class="sol-body">The influence of day-1 evidence dies out; the distribution converges to the chain's stationary distribution. Prediction becomes the prior of the process.</div></div>
+  </section>
+
+  <!-- ============ S14 ============ -->
+  <section data-module="m14">
+    <h2>Session 14 · Multi-Agent Decision Making</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Five elements of a game? <span class="chev">›</span></button><div class="sol-body">Players, actions, strategies, payoffs (utilities), information.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Nash of the Prisoner's Dilemma, and why it isn't "best". <span class="chev">›</span></button><div class="sol-body">{Confess, Confess}. No unilateral deviation helps, but Silent/Silent is better for both. Nash = no-regret, not group-optimal.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Why mix? Where is the maximin \(p\)? <span class="chev">›</span></button><div class="sol-body">Pure strategies are exploitable if predicted. Maximin \(p\) is where the opponent's expected-payoff lines intersect — max of the min.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Tit-for-Tat vs Grim in one contrast. <span class="chev">›</span></button><div class="sol-body">Both start cooperating. Grim defects forever after one betrayal; Tit-for-Tat copies the last move and therefore forgives. Better in noisy environments.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> What does SPNE add over Nash? <span class="chev">›</span></button><div class="sol-body">The profile must be Nash in every subgame — no non-credible threats. Found by backward induction.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q6</span> Why is poker harder for AI than chess (per the slides)? <span class="chev">›</span></button><div class="sol-body">Imperfect / hidden information — you must reason with beliefs, not a fully observed state.</div></div>
+  </section>
+
+  <!-- ============ S15 ============ -->
+  <section data-module="m15">
+    <h2>Session 15 · Shapley &amp; Voting</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Taxi costs 6, 12, 42; group = max. Shapley pay-vector? <span class="chev">›</span></button><div class="sol-body">Average the six arrival orders: \(\phi=(2,5,35)\). Sum = 42. Closest rider often pays 0 when someone already going further entered first.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> In order 2–1–3, who pays what? <span class="chev">›</span></button><div class="sol-body">2 enters first → 12. 1 enters → already past 1's stop → 0. 3 pays \(42-12=30\).</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Investors 45%, 45%, 10%; majority 50%. Shapley? <span class="chev">›</span></button><div class="sol-body">Any pair is winning. The 10% holder is pivotal as often as the others → \((1/3,1/3,1/3)\). Ownership ≠ voting power.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Plurality vs Borda vs IRV in one line each. <span class="chev">›</span></button><div class="sol-body">Plurality: first-place counts only. Borda: points \(M-1,\ldots,0\) on the whole ranking. IRV: drop fewest firsts, redistribute, until 50%.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q5</span> Gibbard–Satterthwaite punchline? <span class="chev">›</span></button><div class="sol-body">For 3+ alternatives, a single-winner rule is strategy-proof iff it is a dictatorship. Arrow is the ranking-aggregator twin.</div></div>
+  </section>
+
+  <!-- ============ S16 ============ -->
+  <section data-module="m16">
+    <h2>Session 16 · Ethics in AI</h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q1</span> Ethics vs law, one contrast. <span class="chev">›</span></button><div class="sol-body">Ethics is should (morals, values); law is must (codified rules). They overlap but are not the same, and laws differ by country.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q2</span> Expand FAT. <span class="chev">›</span></button><div class="sol-body">Fairness, Accountability, Transparency. Use it as the skeleton of an EC3 paragraph; add privacy if the scenario has data.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q3</span> Fairness in a goal-based agent. <span class="chev">›</span></button><div class="sol-body">The goal can encode harm. State whose welfare is in the performance measure, check disparate impact, keep a human override.</div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Q4</span> Learning agents in healthcare / AVs — four bullets. <span class="chev">›</span></button><div class="sol-body">Constrained / sim updates; freeze irreversible actuators; monitor subgroup error on new data; log accountability; human-in-the-loop. Don't claim ethics is solved.</div></div>
   </section>
 
 </main>

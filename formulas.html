@@ -71,6 +71,44 @@
     <div class="fcard"><h4>Five agent types</h4><div class="fmeta">reflex model goal utility learning</div>Simple reflex (reacts) · model-based (remembers) · goal-based (aims) · utility-based (optimises) · learning (improves).</div>
     <div class="fcard"><h4>Problem formulation (5 parts)</h4><div class="fmeta">initial actions transition goal cost</div>Initial state · actions · transition model RESULT(s,a) · goal test · path cost.</div>
 
+    <h2>Propositional &amp; first-order logic</h2>
+    <div class="fcard"><h4>Entailment</h4><div class="fmeta">models · KB · query</div><div class="formula">\(\alpha \models \beta\) iff every model of \(\alpha\) is a model of \(\beta\)</div>TT-entail enumerates \(2^n\) models (\(O(2^n)\) time, \(O(n)\) space).</div>
+    <div class="fcard"><h4>Implication &amp; biconditional</h4><div class="fmeta">connectives · precedence</div>\(p\implies q\) is false only when \(p\) true and \(q\) false. \(p\iff q \equiv (p\implies q)\land(q\implies p)\). Precedence: \(\lnot,\;\land,\;\lor,\;\implies,\;\iff\).</div>
+    <div class="fcard"><h4>Modus Ponens &amp; And-Elimination</h4><div class="fmeta">inference rules</div><div class="formula">\(\dfrac{\alpha\implies\beta,\;\alpha}{\beta}\qquad \dfrac{\alpha\land\beta}{\alpha}\)</div></div>
+    <div class="fcard"><h4>CNF conversion order</h4><div class="fmeta">resolution · SAT</div>Eliminate \(\iff\) → eliminate \(\implies\) (\(\alpha\implies\beta \to \lnot\alpha\lor\beta\)) → move \(\lnot\) in (De Morgan) → distribute \(\lor\) over \(\land\).</div>
+    <div class="fcard"><h4>Resolution / proof by contradiction</h4><div class="fmeta">empty clause · unit</div>To show KB \(\models\alpha\): add \(\lnot\alpha\), convert to CNF, resolve complementary literals until \(\{\}\). Unit resolution: one clause is a single literal.</div>
+    <div class="fcard"><h4>DPLL</h4><div class="fmeta">SAT · BSAT</div>Backtracking SAT on CNF + (1) early termination (2) pure-literal heuristic (3) unit-clause / unit propagation. Complete: returns a satisfying assignment or unsat.</div>
+    <div class="fcard"><h4>Quantifier encoding</h4><div class="fmeta">FOL · forall · exists</div>"All P are Q" → \(\forall x\,P(x)\implies Q(x)\). "Some P are Q" → \(\exists x\,P(x)\land Q(x)\). \(\lnot\forall x\,P \equiv \exists x\,\lnot P\). Mixed order of \(\forall/\exists\) matters.</div>
+    <div class="fcard"><h4>UI / EI / unification</h4><div class="fmeta">instantiation · MGU</div>UI: \(\forall x P(x) \vdash P(g)\) for any ground \(g\). EI: \(\exists x P(x) \vdash P(k)\) for a <em>fresh</em> Skolem constant. UNIFY(\(\alpha,\beta\)) = MGU \(\theta\).</div>
+    <div class="fcard"><h4>Forward vs backward chaining</h4><div class="fmeta">Horn · definite clause</div>FC: facts fire rules until query appears (data-driven). BC: start at query, post unified subgoals until facts (goal-driven / Prolog).</div>
+
+    <h2>Probability &amp; Bayesian networks</h2>
+    <div class="fcard"><h4>Axioms &amp; conditional</h4><div class="fmeta">product rule · chain rule</div><div class="formula">\(P(A\mid B)=\dfrac{P(A,B)}{P(B)}\qquad P(X_{1:n})=\prod_i P(X_i\mid X_{1:i-1})\)</div></div>
+    <div class="fcard"><h4>Bayes' rule</h4><div class="fmeta">posterior · diagnostic</div><div class="formula">\(P(A\mid B)=\dfrac{P(B\mid A)P(A)}{P(B)}=\alpha\,P(B\mid A)P(A)\)</div>Flip \(P(\text{effect}\mid\text{cause})\) into \(P(\text{cause}\mid\text{effect})\).</div>
+    <div class="fcard"><h4>BN factorisation</h4><div class="fmeta">CPT · joint</div><div class="formula">\(P(x_{1:n})=\prod_i P(x_i\mid\text{parents}(X_i))\)</div>Node ⟂ non-descendants | parents. Markov blanket = parents + children + co-parents.</div>
+    <div class="fcard"><h4>Conditional query via \(\alpha\)</h4><div class="fmeta">enumeration · hidden</div><div class="formula">\(P(Q\mid e)=\alpha\sum_h P(Q,e,h)\)</div>Compute both \(Q\) and \(\lnot Q\), then normalise. Enumeration \(O(d^n)\).</div>
+    <div class="fcard"><h4>D-separation (blocked paths)</h4><div class="fmeta">conditional independence</div>Chain / fork: blocked if the middle node is observed. Collider \(X\to Y\leftarrow Z\): blocked if \(Y\) (and descendants) are <em>un</em>observed. Observing a collider opens the path (explaining away).</div>
+    <div class="fcard"><h4>Sampling estimators</h4><div class="fmeta">prior · rejection · likelihood weighting</div>Prior: count. Rejection: drop samples that miss \(e\). LW: clamp \(e\), weight \(w=\prod P(e_i\mid\text{parents}(e_i))\), never drop. Map \(u\sim U(0,1)\) through the CPT CDF in topological order.</div>
+
+    <h2>Temporal models &amp; HMMs</h2>
+    <div class="fcard"><h4>First-order Markov</h4><div class="fmeta">TPM · belief</div><div class="formula">\(P(X_t\mid X_{0:t-1})=P(X_t\mid X_{t-1})\)</div>HMM adds emission \(P(E_t\mid X_t)\).</div>
+    <div class="fcard"><h4>HMM inference tasks</h4><div class="fmeta">filtering · Viterbi</div>Filtering \(P(X_t\mid e_{1:t})\); prediction \(P(X_{t+k}\mid e_{1:t})\); smoothing \(P(X_k\mid e_{1:t}), k&lt;t\); MLE / Viterbi \(\arg\max P(x_{1:t}\mid e_{1:t})\). <strong>Exam focus: filtering + Viterbi.</strong></div>
+    <div class="fcard"><h4>Forward (filtering)</h4><div class="fmeta">predict · update</div>Predict: sum over previous state × transition. Update: × emission, then renormalise. Sequence likelihood = sum of last unnormalised column. Class S–S–R: \(P=0.2418\).</div>
+    <div class="fcard"><h4>Viterbi</h4><div class="fmeta">most likely path</div><div class="formula">\(v_t(x)=P(e_t\mid x)\max_{x'}[P(x\mid x')v_{t-1}(x')]\)</div>Same as forward with max instead of sum; backtrack argmax pointers.</div>
+    <div class="fcard"><h4>Electronics chain (class)</h4><div class="fmeta">C · M</div>\(P(C\to M)=0.6,\; P(M\to M)=0.8,\; P(M\to C)=0.2\). \(P(C,M,M,C)=0.096\). Greedy continuation from C: (C, M, M, M).</div>
+
+    <h2>Game theory (multi-agent)</h2>
+    <div class="fcard"><h4>Nash equilibrium</h4><div class="fmeta">best response · no regret</div>Profile where no player gains by a unilateral deviation. Prisoner's Dilemma Nash = {Confess, Confess} — not group-optimal.</div>
+    <div class="fcard"><h4>Mixed maximin</h4><div class="fmeta">probability · intersection</div>Mix to maximise the minimum expected payoff. Optimal \(p\) is where the opponent's payoff lines intersect.</div>
+    <div class="fcard"><h4>Repeated-game strategies</h4><div class="fmeta">tit-for-tat · grim</div>Tit-for-Tat: start C, copy last move (nice, retaliatory, forgiving). Grim: C until one D, then D forever. Represent as FSMs.</div>
+    <div class="fcard"><h4>SPNE</h4><div class="fmeta">backward induction · credible</div>Nash in every subgame. Drops non-credible threats. Computed by backward induction on the extensive form.</div>
+    <div class="fcard"><h4>Shapley value</h4><div class="fmeta">cooperative · taxi</div><div class="formula">\(\displaystyle \phi_i=\frac{1}{n!}\sum_\pi\bigl(v(P_i^\pi\cup\{i\})-v(P_i^\pi)\bigr)\)</div>Taxi 6/12/42, group = max: \(\phi=(2,5,35)\). Efficiency \(\sum\phi_i=v(N)\). Core: imputations no coalition blocks.</div>
+    <div class="fcard"><h4>Voting protocols</h4><div class="fmeta">plurality · Borda · IRV</div>Plurality = first-place only. Borda: \(M\) options, points \(M-1,\ldots,0\). Instant runoff: drop fewest firsts until 50%. Condorcet winner may not exist (cycle).</div>
+    <div class="fcard"><h4>Arrow &amp; Gibbard–Satterthwaite</h4><div class="fmeta">3+ alternatives</div>Arrow: no ranked aggregator hits all fairness axioms. G–S: a single-winner rule is strategy-proof iff it is a dictatorship.</div>
+
+    <h2>Ethics in AI</h2>
+    <div class="fcard"><h4>FAT</h4><div class="fmeta">fairness · accountability · transparency</div>Skeleton for EC3 short answers. Add privacy. Ethics ≠ law. Bias lives in the data; ethics-by-design, not a disclaimer. Still an open issue.</div>
+    <div class="fcard"><h4>Safe learning agents</h4><div class="fmeta">EC3 · healthcare / AV</div>Adapt in sim/shadow; freeze irreversible actuators; monitor subgroup error; log who approved the update; human override.</div>
   </div>
   <div class="card" id="noresult" style="display:none;text-align:center">No formulas match — try another keyword.</div>
 </main>

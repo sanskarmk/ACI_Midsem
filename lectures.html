@@ -14,7 +14,7 @@
   <div class="page-head">
     <div class="breadcrumb"><a href="index.html">Home</a> › Class Notes</div>
     <h1>Class Notes — straight from the recordings</h1>
-    <p class="lead">This section is built <strong>only from the 8 class recordings</strong> (Prof. Parthasarathy). It captures the numericals he actually worked <em>live</em> in class and the things he explicitly <strong>flagged as important for the mid-sem</strong> — nothing else.</p>
+    <p class="lead">This section is built from the class recordings (Prof. Parthasarathy). Mid-sem (CS1–CS8) plus the comprehensive recap covering logic, Bayes, HMMs, cooperative games, voting and ethics — the numericals he worked <em>live</em> and what he <strong>flagged as important</strong>.</p>
     <div class="box warning"><div class="box-title">Read me</div>Paraphrased from the live sessions; a few spoken numbers were stated loosely on the recording, so cross-check exact arithmetic against the <a href="numericals.html">Numericals Masterclass</a> and <a href="papers.html">solved papers</a>. The "★ flagged" items are the professor's own emphasis, not a guarantee of what will appear.</div>
     <div class="tabs" id="sessfilter">
       <span class="tab active" data-f="all">All</span>
@@ -22,6 +22,10 @@
       <span class="tab" data-f="s1">CS1</span><span class="tab" data-f="s2">CS2</span><span class="tab" data-f="s3">CS3</span>
       <span class="tab" data-f="s4">CS4</span><span class="tab" data-f="s5">CS5</span><span class="tab" data-f="s6">CS6</span>
       <span class="tab" data-f="s7">CS7</span><span class="tab" data-f="s8">CS8</span>
+      <span class="tab" data-f="s9">CS9</span><span class="tab" data-f="s10">CS10</span>
+      <span class="tab" data-f="s11">CS11</span><span class="tab" data-f="s12">CS12</span>
+      <span class="tab" data-f="s13">CS13</span><span class="tab" data-f="s14">CS14</span>
+      <span class="tab" data-f="s15">CS15</span><span class="tab" data-f="s16">CS16</span>
     </div>
   </div>
 
@@ -201,6 +205,114 @@
 
     <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
       <strong>Alpha-Beta:</strong> understand the <strong>parent/child contradiction</strong> rather than memorising; grading <strong>stops at your first mistake</strong> (cross out pruned branches clearly); <strong>"use alpha-beta"</strong> — it can only help (and pruning may legitimately not occur). <strong>MCTS:</strong> just know the <strong>four phases</strong> (Selection, Expansion, Simulation, Back-propagation) and that UCB/UCB1 drives selection — "you won't get a full-fledged problem." This completes the mid-sem portion.</div>
+  </section>
+
+  <!-- ============ CS9 ============ -->
+  <section data-sess="s9">
+    <h2>CS9 · Propositional Logic <span class="pill">CS#9</span></h2>
+    <h4>Worked in class / flagged</h4>
+    <ul>
+      <li><strong>KB agent loop:</strong> TELL percepts → ASK action → TELL the action. Representation first, inference second.</li>
+      <li><strong>Wumpus PEAS</strong> and the six environment properties (partially observable, deterministic, sequential, static, discrete, single-agent).</li>
+      <li><strong>TT-entail</strong> on the breeze KB: \(\lnot P_{1,2}\) is entailed; \(P_{2,2}\) is not (true in 2 of 3 remaining models).</li>
+      <li><strong>Theorem proving</strong> of the same query via biconditional-elim → contraposition → MP → De Morgan → and-elim.</li>
+      <li><strong>CNF + unit resolution / proof by contradiction</strong> to the empty clause. <strong>DPLL</strong> with early termination, pure literals, unit propagation — produce one BSAT assignment.</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      "A bunch of facts, you are asked for a query, and the agent is supposed to answer that query" — <strong>really important</strong>. Methods he named: truth table, theorem proving, DPLL, or CNF + negation + unit resolution. PL cannot say ∀/∃ — that's the bridge into CS10.</div>
+  </section>
+
+  <!-- ============ CS10 ============ -->
+  <section data-sess="s10">
+    <h2>CS10 · Predicate Logic &amp; Chaining <span class="pill">CS#10</span></h2>
+    <h4>Worked in class / flagged</h4>
+    <ul>
+      <li>Translate English with \(\forall\) (use \(\implies\)) and \(\exists\) (use \(\land\)). Quantifier order matters.</li>
+      <li><strong>Two inference routes:</strong> propositionalise then reuse CS9 tools, <em>or</em> forward / backward chaining directly on the predicates (West / Nono / America crime KB).</li>
+      <li>Forward: facts fire rules until \(\text{Criminal}(\text{West})\). Backward: start at the query, post subgoals, unify.</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      For Module 4 <em>and</em> 5: given plain English, <strong>first represent</strong> (PL or FOL or a BN). Representation is "the first step, very important." Then apply the inference algorithm named in the question.</div>
+  </section>
+
+  <!-- ============ CS11 ============ -->
+  <section data-sess="s11">
+    <h2>CS11 · Bayes &amp; Bayesian Networks <span class="pill">CS#11</span></h2>
+    <h4>Worked in class / flagged</h4>
+    <ul>
+      <li>Logic is brittle under uncertainty → probability. Draw the BN from English (nodes + edges + CPTs).</li>
+      <li><strong>Joint query:</strong> linearise the net, write the factorisation, read CPT values, multiply.</li>
+      <li><strong>Conditional query:</strong> cannot do that directly — convert with \(\alpha\), marginalise hidden variables, <em>then</em> the same product. Burglary: \(P(B\mid J,M)\approx 0.28\).</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      Two query types only: joint vs conditional. Know diagnostic / causal / intercausal / mixed as labels. "If it's independent you can read the net; if not, eliminate until it is" (bridge into CS12).</div>
+  </section>
+
+  <!-- ============ CS12 ============ -->
+  <section data-sess="s12">
+    <h2>CS12 · Exact &amp; Approximate Inference <span class="pill">CS#12</span></h2>
+    <h4>Worked in class / flagged</h4>
+    <ul>
+      <li><strong>Exact:</strong> enumeration (sum hidden) or variable elimination (drop irrelevant / d-separated nodes, then sum one var at a time).</li>
+      <li><strong>Approximate:</strong> prior sampling, rejection sampling, likelihood weighting — always with a given random stream. Show which \(u\) was used for which node.</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      He listed these by name as the Module 5 inference toolkit. D-separation ("performance ⟂ stress | viral") is a likely one-liner on a net you just constructed.</div>
+  </section>
+
+  <!-- ============ CS13 ============ -->
+  <section data-sess="s13">
+    <h2>CS13 · HMMs <span class="pill">CS#13</span></h2>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> Forward algorithm — evidence S–S–R <span class="chev">›</span></button><div class="sol-body">
+      <p>Prior 0.5/0.5. After S: unnormalised 0.1, 0.3 → \(\langle 0.25, 0.75\rangle\). After second S: 0.055 / 0.435. After R: 0.0916 / 0.1502. Sequence probability <strong>0.2418</strong>.</p>
+    </div></div>
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">Worked live</span> Electronics Markov chain <span class="chev">›</span></button><div class="sol-body">
+      <p>\(P(C{\to}M)=0.6, P(M{\to}M)=0.8, P(M{\to}C)=0.2\). \(P(C,M,M,C)=0.096\). Most likely continuation from C: <strong>(C, M, M, M)</strong>.</p>
+    </div></div>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      Five HMM query types exist, but: <strong>"We'll only have filtering and Viterbi's algorithm"</strong> — prediction and smoothing "not really" as direct questions. "Strictly follow the approach as discussed in class" = the two-incoming-paths table, not a black-box matrix. Umbrella example is extra practice (AIMA 15.2) and shows up on the EC3 sample.</div>
+  </section>
+
+  <!-- ============ CS14 ============ -->
+  <section data-sess="s14">
+    <h2>CS14 · Multi-agent / Game Theory <span class="pill">CS#14</span></h2>
+    <h4>Worked in class / flagged</h4>
+    <ul>
+      <li>Mostly theory recap of game-playing plus Nash, mixed strategies, repeated-game FSMs, extensive form, SPNE, imperfect information.</li>
+      <li><strong>Prisoner's Dilemma</strong> walked live: {Confess, Confess} is Nash — "no regret, not necessarily the most optimal."</li>
+      <li>Tit-for-Tat preferred over Grim because it forgives noise. Last class after this module is <strong>Ethics</strong>.</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      Know definitions well enough to classify a game (zero-sum? cooperative? perfect information?) and to pick the Nash of a small matrix. Mixed maximin = intersection of the opponent's payoff lines. Shapley, voting and ethics are the <em>next</em> two classes — see CS15 / CS16.</div>
+  </section>
+
+  <!-- ============ CS15 ============ -->
+  <section data-sess="s15">
+    <h2>CS15 · Cooperative GT, Shapley &amp; Voting <span class="pill">from recordings</span></h2>
+    <h4>Worked in class / flagged</h4>
+    <ul>
+      <li>Don't split 12 as 4+4+4. Each agent's share is their <strong>average marginal contribution</strong> over every arrival order (Shapley).</li>
+      <li><strong>Taxi-sharing:</strong> solo costs 6, 12, 42; group cost = max individual. All 6 permutations → Shapley <strong>(2, 5, 35)</strong>. Order 2–1–3 live: 2 pays 12, 1 pays 0, 3 pays 30.</li>
+      <li>Core / imputation: individually rational + no coalition wants to leave. Investor 45/45/10 with majority 50% → Shapley <strong>1/3 each</strong> (ownership ≠ power).</li>
+      <li>Voting running example: 10 students, Goa / Mysore / Ooty. Plurality (firsts only) 4–3–3 Goa wins. Borda: top gets \(M-1\) down to 0. Instant runoff / plurality with elimination. Condorcet paradox (IPL: MI&gt;CSK&gt;KKR&gt;MI).</li>
+      <li>Tactical misreporting on Borda. <strong>Arrow</strong> (no perfect ranked aggregator) and <strong>Gibbard–Satterthwaite</strong> (strategy-proof single-winner iff dictatorship, 3+ alternatives).</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      Write the \(n!\)-row Shapley table; box the average. Name a voting protocol, apply it to a small preference table, one sentence on a flaw, plus "no perfect ranked rule for 3+ alternatives."</div>
+  </section>
+
+  <!-- ============ CS16 ============ -->
+  <section data-sess="s16">
+    <h2>CS16 · Ethics in AI <span class="pill">from recordings</span></h2>
+    <h4>Worked in class / flagged</h4>
+    <ul>
+      <li>Ethics (should) ≠ law (must). Unethical can drift toward illegal; laws differ by country.</li>
+      <li>AI ethics = guidelines for <em>design and outcomes</em>, not a vendor slogan. "The main enemy is bias in the data" (healthcare racial bias named in class).</li>
+      <li><strong>FAT:</strong> fairness, accountability, transparency — teaser for the later FAT / FATIMA course. Moral Machine (MIT) as a feel for conflicting values in AVs.</li>
+      <li>Ethics <em>by design</em>: explainability / white-box where stakes demand it, diverse tests, human override. "Ethics in AI is still an open issue."</li>
+    </ul>
+    <div class="box exam"><div class="box-title">★ Flagged for the exam</div>
+      EC3 sample: fairness in a goal-based agent; learning agents that adapt without compromising safety in healthcare / AVs. Structure: mechanism + safety envelope + FAT + human override. Session 1 risks (lethal autonomy, labour→capital) still count.</div>
   </section>
 
 </main>

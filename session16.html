@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S16 · Ethics in AI · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session16">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 16</div>
+    <h1>Ethics in AI</h1>
+    <div class="session-meta">
+      <span class="pill">CS#16</span><span class="pill orange">Module 8 · Ethics</span>
+      <span class="dim">Ethics vs law · FAT · bias · ethics-by-design · exam short answers</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#what">What ethics is</a>
+      <a href="#aieth">AI ethics</a>
+      <a href="#fat">FAT — fairness, accountability, transparency</a>
+      <a href="#bias">Bias</a>
+      <a href="#design">Ethics by design</a>
+      <a href="#exam">How this is asked</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">The last class. No numericals — short, scenario-tied writing. The professor's takeaway: <strong>ethics in AI is still an open issue</strong>, overshadowed for years by "incredible results," and now unavoidable because AI is pervasive. Built from that lecture plus the risks already flagged in Session 1.</p>
+
+      <section id="what">
+        <h2>Ethics vs law</h2>
+        <p><strong>Ethics</strong> is about morals — right and wrong, the nature of ultimate value, the standards by which actions are judged. It is tied to a person's, community's or country's principles. <strong>Law</strong> is a set of established rules. Unethical can drift toward illegal, but they are not the same: something can be legal in one country and illegal in another; laws themselves can be questioned ("who wrote them, and are they forever?").</p>
+        <div class="box intuition"><div class="box-title">Don't collapse the two</div>An EC3-style answer that says "be legal" for an ethics question misses the mark. Ethics is the <em>should</em>; law is the <em>must</em>. High-stakes agents need both.</div>
+      </section>
+
+      <section id="aieth">
+        <h2>What is AI ethics?</h2>
+        <p>A set of guidelines that advise on the <strong>design and the outcomes</strong> of AI:</p>
+        <ul>
+          <li>Moral values the system must comply with.</li>
+          <li>Regulations, guidelines and constraints that development must follow.</li>
+        </ul>
+        <p>If every vendor simply declares "my product is ethical," it goes haywire — nobody can see what everyone is building. So the field tries to make those constraints <em>shared and checkable</em>, not a slogan on a slide.</p>
+        <p>Session 1 already named two concrete risks he called exam-important: <strong>lethal autonomous weapons</strong> (locate/select/eliminate without a human; the danger is scale) and <strong>employment / inequality</strong> ("AI shifts wealth from labour to capital").</p>
+      </section>
+
+      <section id="fat">
+        <h2>FAT — fairness, accountability, transparency</h2>
+        <p>The class teaser for the later FAT / "FATIMA" course. Three headings you can structure any ethics paragraph around:</p>
+        <div class="grid cols-2">
+          <div class="card"><strong>Fairness</strong> — comparable people are treated comparably; protected groups are not systematically harmed. Know <em>which</em> fairness you mean (equal opportunity vs equal outcome) when you write.</div>
+          <div class="card"><strong>Accountability</strong> — when the system errs, a human or organisation can be held responsible. "The model decided" is not an answer in healthcare or AVs.</div>
+          <div class="card"><strong>Transparency</strong> — stakeholders can inspect how an input became an output (or at least get a faithful explanation). Prefer white-box where the stakes demand it.</div>
+          <div class="card"><strong>Privacy</strong> — training data and logs are people. Collection, retention and secondary use need a purpose and a limit.</div>
+        </div>
+        <p>He pointed at MIT's <strong>Moral Machine</strong> (moralmachine.net) — a 13-round self-driving-car dilemma — as a way to <em>feel</em> that different communities encode different values. There is no universal ranking of "save the passengers vs save the pedestrians."</p>
+      </section>
+
+      <section id="bias">
+        <h2>Bias — "the main enemy is the data"</h2>
+        <p>Models learn our history, including our biases. Class examples: racial bias in a major healthcare algorithm; hiring/beauty/horns/authority/conformity biases that leak into labels. If the <em>source</em> is biased, a perfectly fitted model will be biased — "bias-free" as a claim is almost always false.</p>
+        <p>Fairness in a <strong>goal-based agent</strong> (EC3 wording): the goal itself can encode harm (optimise arrests → over-police a neighbourhood). A fair goal-based agent states whose welfare is in the performance measure, checks disparate impact, and keeps a human able to override.</p>
+      </section>
+
+      <section id="design">
+        <h2>Ethics by design (not after the fact)</h2>
+        <p>Don't bolt ethics on retrospectively. From the first design pass:</p>
+        <ul>
+          <li><strong>Pro-ethical design</strong> — constraints are requirements, like latency.</li>
+          <li><strong>Explainable models first</strong> where you can; for black boxes, test until the input–output mapping is actually inferred (attention, counterfactuals, probes).</li>
+          <li><strong>Diverse test data</strong> until failure modes show up <em>before</em> deployment.</li>
+          <li><strong>Human-in-the-loop</strong> for irreversible actions (diagnosis, braking, weapons).</li>
+        </ul>
+        <div class="box exam"><div class="box-title">Takeaway, quoted</div>"Ethics in AI is still an open issue." Marketing will claim transparency; the literature is catching up. It was not taught to AI scholars until recently because results crowded it out. Write as someone who knows it is unfinished — not as a checklist you pretend is solved.</div>
+      </section>
+
+      <section id="exam">
+        <h2>How this is asked</h2>
+        <p>EC3 sample (5 marks): <em>"How can learning agents be designed to adapt to new environments without compromising the safety and ethical standards required in high-stakes applications such as healthcare or autonomous vehicles?"</em></p>
+        <p>A mark-earning shape:</p>
+        <ol class="steps">
+          <li>Adaptation mechanism (online learning, critic, constrained updates) — one sentence, tied to the scenario.</li>
+          <li>Safety envelope: freeze/actuation limits, simulation before real-world update, rollback.</li>
+          <li>FAT: fairness check on new data, who is accountable, what is logged/explained.</li>
+          <li>Human override for irreversible acts.</li>
+          <li>Don't claim the problem is solved.</li>
+        </ol>
+        <p>Also expect: fairness in a goal-based agent; PEAS for a voice assistant with a privacy line under Sensors/Performance; lethal-autonomy / labour-capital from CS1.</p>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> Ethics and law:</div>
+            <button class="opt">Are the same <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Overlap but are distinct — ethics is should, law is must <span class="mark"></span></button>
+            <button class="opt">Ethics is always stricter <span class="mark"></span></button>
+            <button class="opt">Law is always stricter <span class="mark"></span></button>
+            <div class="explain">He spent several minutes on this split. Legal ≠ moral, and laws differ by country.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> FAT expands to:</div>
+            <button class="opt">Forward, A*, Time <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Fairness, Accountability, Transparency <span class="mark"></span></button>
+            <button class="opt">Fitness, ACO, Temperature <span class="mark"></span></button>
+            <button class="opt">Filtering, Approximate, Temporal <span class="mark"></span></button>
+            <div class="explain">The teaser for the later ML-ethics course; use it as the skeleton of an EC3 paragraph.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> The class line on bias was:</div>
+            <button class="opt">Bias is solved by bigger models <span class="mark"></span></button>
+            <button class="opt" data-correct="1">The main enemy is bias in the data <span class="mark"></span></button>
+            <button class="opt">Only humans are biased, not models <span class="mark"></span></button>
+            <button class="opt">Bias only matters in games <span class="mark"></span></button>
+            <div class="explain">A fitted model reproduces the history it was shown — including healthcare and hiring harms.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> Ethics by design means:</div>
+            <button class="opt">A disclaimer after launch <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Build constraints, explanations and human override in from the start <span class="mark"></span></button>
+            <button class="opt">Only follow the law <span class="mark"></span></button>
+            <button class="opt">Disable learning <span class="mark"></span></button>
+            <div class="explain">Pro-ethical / white-box-first, not a retrospective patch.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

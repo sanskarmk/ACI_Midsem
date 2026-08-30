@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S11 · Probability, Bayes &amp; Bayesian Nets · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="session11">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › Session 11</div>
+    <h1>Probability, Bayes' Theorem &amp; Bayesian Networks</h1>
+    <div class="session-meta">
+      <span class="pill">CS#11</span><span class="pill orange">Module 5 · Uncertainty</span>
+      <span class="dim">Axioms · conditional · Bayes · BN syntax · CPTs · joint queries</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="toc">
+      <div class="toc-title">On this page</div>
+      <a href="#why">Why probability</a>
+      <a href="#basics">Axioms &amp; conditionals</a>
+      <a href="#bayes">Bayes' rule</a>
+      <a href="#bn">Bayesian networks</a>
+      <a href="#dentist">Dentist net</a>
+      <a href="#burglary">Burglary alarm</a>
+      <a href="#queries">Joint vs conditional</a>
+      <a href="#worked">Worked examples</a>
+      <a href="#quiz">Self-test</a>
+    </aside>
+
+    <div>
+      <p class="lead">Logic is brittle: it cannot encode exceptions or statistical regularities. The world is full of sensor noise, actuator error and missing information. <strong>Probability</strong> is the new foundation — and a <strong>Bayesian network</strong> is how we write a compact joint distribution so an agent can still decide under uncertainty.</p>
+
+      <section id="why">
+        <h2>Monotonic vs non-monotonic reasoning</h2>
+        <div class="tbl-wrap"><table class="compact">
+          <tr><th></th><th>Monotonic (logic)</th><th>Non-monotonic (probability)</th></tr>
+          <tr><td>Consistency</td><td>Strict</td><td>Relaxed</td></tr>
+          <tr><td>Knowledge</td><td>Assumed complete</td><td>Incomplete is fine</td></tr>
+          <tr><td>World</td><td>Static</td><td>Dynamic / learning</td></tr>
+          <tr><td>Tool</td><td>Predicate logic</td><td>Probabilistic model</td></tr>
+        </table></div>
+        <p>"You can reach BLR airport from MG Road in 90 minutes via route A" is uncertain (partial observability, non-determinism). Enumerating every possible world as a logical sentence does not scale. Probability lets the agent keep degrees of belief instead.</p>
+      </section>
+
+      <section id="basics">
+        <h2>Probability basics</h2>
+        <p>Sample space \(S\) (e.g. 6 die faces). Each atomic event \(x\in S\) has \(0\le P(x)\le 1\) and \(\sum P(x)=1\). An <strong>event</strong> is a subset of \(S\). A <strong>random variable</strong> maps sample points to a range (reals, Booleans, …).</p>
+        <div class="formula">Axioms: \(0 \le P(A) \le 1,\quad P(\top)=1,\quad P(\bot)=0,\quad P(A\lor B)=P(A)+P(B)-P(A\land B)\)</div>
+        <p><strong>Conditional / posterior</strong> \(P(A\mid B)\) = probability of \(A\) given that \(B\) is all we know.</p>
+        <div class="formula">\(P(A\mid B) = \dfrac{P(A\land B)}{P(B)}\qquad\) (product / chain rule: \(P(A,B)=P(A\mid B)\,P(B)\))</div>
+        <p>Evidence can be irrelevant: \(P(\text{cavity}\mid\text{toothache},\text{sunny})=P(\text{cavity}\mid\text{toothache})\) if weather doesn't affect teeth. That independence judgement is domain knowledge — and it's what Bayesian nets capture graphically.</p>
+        <p>Full chain rule (any order):</p>
+        <div class="formula">\(P(X_1,\ldots,X_n)=P(X_1)\,P(X_2\mid X_1)\,P(X_3\mid X_1,X_2)\cdots P(X_n\mid X_1,\ldots,X_{n-1})\)</div>
+      </section>
+
+      <section id="bayes">
+        <h2>Bayes' rule</h2>
+        <div class="formula">\(P(A\mid B)=\dfrac{P(B\mid A)\,P(A)}{P(B)}=\dfrac{P(B\mid A)\,P(A)}{\sum_{a}P(B\mid a)\,P(a)}\)</div>
+        <p>Diagnostic reasoning: we know \(P(\text{symptom}\mid\text{cause})\) from science, and we want \(P(\text{cause}\mid\text{symptom})\). Bayes flips them. The denominator is a normaliser — often written \(\alpha\), and you compute both \(P(A,B)\) and \(P(\lnot A,B)\) then scale so they sum to 1.</p>
+      </section>
+
+      <section id="bn">
+        <h2>Bayesian networks</h2>
+        <p>A compact graphical notation for conditional independencies, and therefore for a full joint that would otherwise be size \(O(d^n)\).</p>
+        <ul>
+          <li>One node per random variable.</li>
+          <li>A directed acyclic graph: an edge \(X\to Y\) means "\(X\) directly influences \(Y\)".</li>
+          <li>Each node stores a <strong>CPT</strong> — \(P(X_i \mid \text{Parents}(X_i))\) for every parent configuration.</li>
+        </ul>
+        <div class="formula">Joint: \(P(x_1,\ldots,x_n)=\prod_i P(x_i\mid \text{parents}(X_i))\)</div>
+        <div class="box def"><div class="box-title">Local Markov condition</div>A node is conditionally independent of its <strong>non-descendants</strong> given its <strong>parents</strong>. Given its Markov blanket (parents + children + children's other parents), it is independent of the entire rest of the net.</div>
+        <div class="box exam"><div class="box-title">★ From the recordings</div>Learning objective #1: if English is given, <strong>draw the Bayesian network</strong> (representation). Then reason. Two query types: <strong>joint</strong> (linearise the BN, apply the chain/factorisation, read CPTs) vs <strong>conditional</strong> (rewrite with \(\alpha\), marginalise hidden variables, then the same).</div>
+      </section>
+
+      <section id="dentist">
+        <h2>Example 1 — dentist world</h2>
+        <p>Variables: Weather, Toothache, Cavity, Catch. Weather is independent of the dental variables. Toothache and Catch are <strong>conditionally independent given Cavity</strong>:</p>
+        <div class="formula">\(P(\text{Toothache},\text{Catch}\mid\text{Cavity})=P(\text{Toothache}\mid\text{Cavity})\,P(\text{Catch}\mid\text{Cavity})\)</div>
+        <p>Cavity is a direct cause of both; there is no Toothache–Catch edge. (On the slides, "ML" next to a node means <em>marginalisation</em>, not machine learning.)</p>
+      </section>
+
+      <section id="burglary">
+        <h2>Example 2 — burglary alarm (AIMA)</h2>
+        <p>The alarm is fairly reliable for burglary but also responds to earthquakes. John almost always calls when he hears it (and sometimes confuses the phone ring). Mary likes loud music and often misses it. Given who called, estimate \(P(\text{Burglary})\).</p>
+        <div data-diagram="burglary-bn" data-caption="Classic burglary BN. Alarm is a common effect of Burglary and Earthquake; JohnCalls and MaryCalls are effects of Alarm."></div>
+        <p>Standard CPTs (memorise the topology; the numbers are given in the question):</p>
+        <div class="tbl-wrap"><table class="compact center-cells">
+          <tr><th></th><th>\(P(\cdot=\text{true})\)</th></tr>
+          <tr><td>\(B\)</td><td>0.001</td></tr>
+          <tr><td>\(E\)</td><td>0.002</td></tr>
+          <tr><td>\(A \mid B,E\)</td><td>0.95 / 0.94 / 0.29 / 0.001 for \((B,E)\) = TT, TF, FT, FF</td></tr>
+          <tr><td>\(J \mid A\)</td><td>0.90 if A, else 0.05</td></tr>
+          <tr><td>\(M \mid A\)</td><td>0.70 if A, else 0.01</td></tr>
+        </table></div>
+      </section>
+
+      <section id="queries">
+        <h2>Two query types</h2>
+        <div class="grid cols-2">
+          <div class="card"><h3 style="margin-top:0">Joint</h3><p>Write the query in the BN's factorisation (every node given only its parents) and multiply the CPT entries. No hidden variables → one product.</p>
+            <p>Example: \(P(j, m, a, \lnot b, \lnot e)=P(j\mid a)P(m\mid a)P(a\mid\lnot b,\lnot e)P(\lnot b)P(\lnot e)\).</p></div>
+          <div class="card"><h3 style="margin-top:0">Conditional</h3><p>\(P(Q\mid E)=\alpha\,P(Q,E)\). Compute the joint for \(Q\) and for \(\lnot Q\) (summing out hidden vars), then \(\alpha\) so they add to 1.</p>
+            <p>That summation is <strong>enumeration</strong> — Session 12. Variable elimination does the same sums cheaper by pushing them in.</p></div>
+        </div>
+        <p>Inference <em>types</em> on a belief net, from the slides: diagnostic (effect → cause), causal (cause → effect), intercausal (explaining away), mixed.</p>
+      </section>
+
+      <section id="worked">
+        <h2>Worked examples</h2>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Joint: alarm, no burglary, no earthquake, both called <span class="chev">›</span></button>
+          <div class="sol-body">
+            <div class="formula">
+              \(P(j,m,a,\lnot b,\lnot e)=P(j\mid a)\,P(m\mid a)\,P(a\mid\lnot b,\lnot e)\,P(\lnot b)\,P(\lnot e)\)<br>
+              \(=0.90\times 0.70\times 0.001\times 0.999\times 0.998 \approx 0.000628\)
+            </div>
+            <p>Always write the factorisation <em>before</em> substituting. That line is most of the method marks.</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Numerical</span> Conditional: \(P(B\mid J,M)\) by enumeration <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>\(P(B\mid JM)=\alpha\,P(B,J,M)\) and \(\alpha^{-1}=P(B,J,M)+P(\lnot B,J,M)\). Hidden: \(A,E\).</p>
+            <div class="formula">\(P(B,J,M)=\sum_A\sum_E P(J\mid A)P(M\mid A)P(A\mid B,E)P(B)P(E)\)</div>
+            <p>Four terms for \(B=\text{true}\) (A,E ∈ {T,F}):</p>
+            <ul>
+              <li>\(0.90\cdot 0.70\cdot 0.95\cdot 0.001\cdot 0.002 = 0.000001197\)</li>
+              <li>\(0.05\cdot 0.01\cdot 0.05\cdot 0.001\cdot 0.002 \approx 5\times 10^{-11}\)</li>
+              <li>\(0.90\cdot 0.70\cdot 0.94\cdot 0.001\cdot 0.998 \approx 0.000592\)</li>
+              <li>\(0.05\cdot 0.01\cdot 0.06\cdot 0.001\cdot 0.998 \approx 0.00000003\)</li>
+            </ul>
+            <p>\(P(B,J,M)\approx 0.000593\). Repeating with \(P(\lnot B)=0.999\) and \(P(A\mid\lnot B,E)\in\{0.29,0.001\}\) gives \(P(\lnot B,J,M)\approx 0.0015\). Then</p>
+            <div class="formula">\(P(B\mid J,M)\approx \dfrac{0.000593}{0.000593+0.0015}\approx 0.28\)</div>
+            <p>Both called, yet burglary is still only ~28% — earthquakes and false alarms remain plausible. (Slide answer 0.2847.)</p>
+          </div>
+        </div>
+
+        <div class="solution">
+          <button class="sol-toggle"><span class="sol-badge">Concept</span> Atul, Kavya, Sruthi (EC3-style) <span class="chev">›</span></button>
+          <div class="sol-body">
+            <p>Atul joins with 0.8, Kavya 0.6, independent. Sruthi comes iff at least one of them does (OR).</p>
+            <ul>
+              <li>\(P(\text{neither})=0.2\times 0.4=0.08\).</li>
+              <li>\(P(\text{at least one})=1-0.08=0.92\).</li>
+              <li>BN: \(A\to S\leftarrow K\), with \(P(S\mid A,K)=1\) except \(P(S\mid\lnot A,\lnot K)=0\). No \(A\)–\(K\) edge (independence).</li>
+              <li>\(P(A\mid S,K)\): given Kavya came, Sruthi is already explained, but \(S\) is deterministic OR so \(P(A\mid S,K)=P(A)=0.8\) — \(A\) and \(K\) stay independent; \(S\) is a collider, and observing \(S\) <em>and</em> \(K\) does not open a path that would correlate \(A\) with \(K\) beyond the OR (in fact \(P(A\mid K,S)=P(A\mid K)=P(A)\)).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Self-test</h2>
+        <div class="quiz">
+          <div class="q">
+            <div class="q-text"><span class="qn">Q1.</span> The BN joint factorisation is:</div>
+            <button class="opt">\(P(X_1,\ldots,X_n)=\sum_i P(X_i)\) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">\(P(x_1,\ldots,x_n)=\prod_i P(x_i\mid\text{parents}(X_i))\) <span class="mark"></span></button>
+            <button class="opt">\(P=\alpha\,h(n)\) <span class="mark"></span></button>
+            <button class="opt">Every pair of nodes is independent <span class="mark"></span></button>
+            <div class="explain">Each CPT is local; the product reconstructs the full joint.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q2.</span> Bayes' rule is used mainly to:</div>
+            <button class="opt">Enumerate search trees <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Invert \(P(\text{evidence}\mid\text{cause})\) into \(P(\text{cause}\mid\text{evidence})\) <span class="mark"></span></button>
+            <button class="opt">Convert FOL to CNF <span class="mark"></span></button>
+            <button class="opt">Prune game trees <span class="mark"></span></button>
+            <div class="explain">Diagnostic queries flip the causal direction encoded in the CPTs.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q3.</span> In the dentist net, Toothache ⟂ Catch given Cavity because:</div>
+            <button class="opt">They are the same variable <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Cavity is the common cause; the two effects don't influence each other directly <span class="mark"></span></button>
+            <button class="opt">Weather d-separates them <span class="mark"></span></button>
+            <button class="opt">They are never independent <span class="mark"></span></button>
+            <div class="explain">Common-cause independence: given the cause, the effects don't correlate.</div>
+          </div>
+          <div class="q">
+            <div class="q-text"><span class="qn">Q4.</span> A conditional query \(P(Q\mid E)\) is turned into joints by:</div>
+            <button class="opt">Ignoring \(E\) <span class="mark"></span></button>
+            <button class="opt" data-correct="1">Writing \(\alpha P(Q,E)\) and normalising against \(P(\lnot Q,E)\), summing out hidden vars <span class="mark"></span></button>
+            <button class="opt">Setting every CPT to 0.5 <span class="mark"></span></button>
+            <button class="opt">Forward chaining <span class="mark"></span></button>
+            <div class="explain">This is the move the professor stressed: convert with α, then marginalise, then read the network.</div>
+          </div>
+          <div class="quiz-score"></div>
+        </div>
+      </section>
+
+      <div style="margin-top:30px"><button class="btn" id="mark-complete">Mark this session complete</button></div>
+      <div class="pager" id="session-pager"></div>
+    </div>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+<script src="assets/diagrams.js"></script>
+</body>
+</html>
