@@ -69,7 +69,11 @@
             <div class="dropdown"><a href="papers.html" data-p="papers">Papers</a>
               <div class="dropdown-menu"><a href="ec3.html"><b>EC3 briefing ★</b></a><a href="papers.html">All papers ▸</a>${paperLinks}</div></div>
             <a href="practice.html" data-p="practice">Practice</a>
-            <a href="numericals.html" data-p="numericals">Numericals</a>
+            <div class="dropdown"><a href="numericals.html" data-p="numericals">Numericals</a>
+              <div class="dropdown-menu">
+                <a href="numericals.html"><b>Masterclass — by type</b></a>
+                <a href="transcript-numericals.html">From the transcripts ★</a>
+              </div></div>
             <div class="dropdown"><a href="tools.html" data-p="tools">Visualizers</a>
               <div class="dropdown-menu">
                 <a href="tools.html"><b>All visualizers ▸</b></a>

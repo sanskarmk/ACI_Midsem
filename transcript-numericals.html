@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numericals from the Transcripts · ACI</title>
+<script>(function(){try{var t=localStorage.getItem('aci-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .ts { font-family: var(--mono); font-size: 13px; color: var(--accent); white-space: nowrap; }
+  .fname { font-family: var(--mono); font-size: 12px; color: var(--text-faint); word-break: break-all; }
+  .prov { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+  .prov.stated { background: rgba(69,212,131,.14); color: var(--good); }
+  .prov.derived { background: rgba(109,139,255,.16); color: var(--accent); }
+  .prov.recon { background: rgba(255,180,84,.15); color: var(--accent-3); }
+  .watch { border-left: 3px solid var(--accent-3); padding: 6px 0 6px 11px; margin: 10px 0 0; color: var(--text-dim); font-size: 14px; }
+  .watch strong { color: var(--accent-3); }
+  .given { background: var(--bg-card-2); border-radius: var(--radius-sm); padding: 10px 13px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; color: var(--text-dim); overflow-x: auto; margin: 0 0 12px; }
+  .given b { color: var(--text); }
+  .given .lbl { display:block; font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 5px; }
+  .ansline { background: rgba(109,139,255,.10); border-left: 3px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 13px; margin: 12px 0 0; }
+  .ansline .k { font-family: var(--mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 3px; }
+  .lecblock { margin-bottom: 22px; }
+  .lecblock > h3 { margin: 0 0 4px; }
+  .lecblock .fname { display: block; margin-bottom: 10px; }
+  .quoted { font-style: italic; color: var(--text-dim); }
+</style>
+</head>
+<body data-page="numericals">
+<main class="wide">
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">Home</a> › <a href="numericals.html">Numericals</a> › From the transcripts</div>
+    <h1>Numericals from the transcripts</h1>
+    <p class="lead">Every worked problem and assigned exercise across the nine post-midsem recordings, with the <strong>timestamp it starts at</strong>, so you can jump straight to him doing it. Then all 23 solved end to end. Companion to the <a href="numericals.html">Numericals Masterclass</a> — that page is organised by question type, this one by what actually happened in class.</p>
+  </div>
+
+  <div class="box exam"><div class="box-title">EC3 — as stated in the last two classes</div>
+    <strong>40 marks · 2.5 hours</strong> (+ upload buffer) · <strong>open book</strong>, watermarked PDFs only · online at a physical centre · <strong>subjective only, no MCQs</strong> · weighting <strong>90–95% post-midsem</strong>. Sample pack in the EC3 folder holds <strong>7–9 solved past-paper problems</strong>. <span class="fname">files …P D(6).vtt @ 0:21:01 · …P D(7).vtt @ 0:06:03, 1:52:03, 1:53:00, 1:54:00</span></div>
+
+  <section>
+    <h2>What carries numericals, and what doesn't</h2>
+    <div class="grid cols-2">
+      <div class="card"><h3 style="margin-top:0">In scope for problems</h3>
+        <ul>
+          <li>Worded problem → propositional logic → CNF → PL-resolution <em>(he names the technique)</em></li>
+          <li>Worded problem → FOL, then forward <em>or</em> backward chaining</li>
+          <li>Bayes net + CPTs from prose; joint by linearization; conditional by enumeration</li>
+          <li>Variable elimination when the query sits on a dependent variable</li>
+          <li>One approximate method — prior, rejection <em>or</em> likelihood weighting</li>
+          <li>HMM: build TPM + EPM from prose, then forward / filtering / Viterbi</li>
+          <li>Cooperative games: imputation, core, Shapley value</li>
+          <li>Classification 1–2 markers: joint vs conditional, diagnostic / causal / intercausal / mixed, game type</li>
+        </ul>
+      </div>
+      <div class="card"><h3 style="margin-top:0">Out of scope or self-study</h3>
+        <ul>
+          <li>Dynamic Bayesian networks — never covered</li>
+          <li>HMM smoothing and prediction — named only</li>
+          <li>Second- and higher-order Markov models</li>
+          <li>DPLL — <span class="quoted">"just a concept, you'll not have questions directly from here"</span></li>
+          <li>Theorem proving by equivalence laws — <span class="quoted">"not really useful for exam"</span></li>
+          <li>VCG; deeper game theory; Arrow / Gibbard–Satterthwaite depth</li>
+          <li>Prisoner's dilemma and Morra — <span class="quoted">"interesting, not for the exam"</span></li>
+          <li>Ethics — theory and judgement questions only, no numericals</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where he pointed hardest</h2>
+    <div class="grid cols-3">
+      <div class="card"><h3 style="margin-top:0">HMM from prose</h3><span class="quoted">"Creating TPM and EPM is 60% of the problem… get them wrong and you get <strong>0 marks</strong>."</span><div class="fname">…(S2-25).vtt @ 1:19:05</div></div>
+      <div class="card"><h3 style="margin-top:0">Logic pipeline</h3><span class="quoted">"<strong>These type of problems you can expect in the exam</strong> — a worded problem, convert to PL, convert to CNF…"</span><div class="fname">…P D(1).vtt @ 2:08:04</div></div>
+      <div class="card"><h3 style="margin-top:0">Variable elimination</h3><span class="quoted">"I've asked you a query directly on a dependent variable. You <strong>can't</strong> answer it using enumeration."</span><div class="fname">…P D(4).vtt @ 1:00:03</div></div>
+      <div class="card"><h3 style="margin-top:0">Core &amp; imputation</h3><span class="quoted">"If a question like this is asked, <strong>firstly check whether it is a valid imputation</strong>."</span><div class="fname">…P D(6).vtt @ 1:10:01</div></div>
+      <div class="card"><h3 style="margin-top:0">Sampling</h3><span class="quoted">"4-mark question… in the exam <strong>only one</strong> approximate and <strong>one</strong> exact technique."</span><div class="fname">…P D(4).vtt @ 2:07:00</div></div>
+      <div class="card"><h3 style="margin-top:0">Slide exercises</h3><span class="quoted">"Those questions are <strong>from past years only</strong> — last year or three, four years back papers."</span><div class="fname">…P D(6).vtt @ 0:26:01</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Index by recording</h2>
+    <p>Nine unique files — the tenth, in <code>imp-files/</code>, is byte-identical to <code>…P D(7).vtt</code>. Numbered by content order; the filenames were downloaded out of sequence. <span class="pill orange">flagged</span> marks a problem he tied to the exam.</p>
+
+    <div class="lecblock">
+      <h3>01 · Knowledge-based agents &amp; propositional logic</h3>
+      <span class="fname">…(S2-25) - Prof. Parthasarathy P D.vtt &nbsp;(no number in the filename)</span>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:23:01</td><td>PEAS table + environment classification for Wumpus World</td><td>Partially observable, deterministic, sequential, static, discrete, single-agent</td><td><span class="pill orange">asked in midsem</span></td></tr>
+        <tr><td class="ts">0:33:00</td><td>Encoding the rules — why ∧ forwards, ∨ backwards</td><td>P(x,y) ⇒ B ∧ B ∧ …, but B(x,y) ⇒ P ∨ P ∨ … He writes ∧ first, then corrects it</td><td></td></tr>
+        <tr><td class="ts">0:42:00</td><td>Wumpus board #1 — full deduction trace</td><td>Wumpus at (1,3), pit at (3,1), (2,2) safe</td><td></td></tr>
+        <tr><td class="ts">0:51:00</td><td>Wumpus board #2 — second configuration</td><td>Ends on glitter + stench + breeze; pit narrowed to two candidates</td><td></td></tr>
+        <tr><td class="ts">1:02:02</td><td>"Is it a proposition?" classification set</td><td>Questions, exclamations and open expressions are not; a false statement still is</td><td></td></tr>
+        <tr><td class="ts">1:18:01</td><td>Truth tables for ¬ ∧ ∨ ⇒ ⇔; vacuous truth</td><td>⇒ false only on T→F. <span class="quoted">"We will have all of this covered in your syllabus"</span></td><td><span class="pill orange">in scope</span></td></tr>
+        <tr><td class="ts">1:31:03</td><td>Build the Wumpus KB (R1–R5), count literals</td><td><strong>7 unique literals</strong> ⇒ 2⁷ = 128 rows</td><td></td></tr>
+        <tr><td class="ts">1:41:01</td><td>Truth-table entailment: KB ⊨ ¬P₁,₂?</td><td><strong>Entailed</strong> — 3 KB-true models of 128. <span class="quoted">"In your exam, it is not scalable"</span></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:54:02</td><td>Two follow-ups on the same table</td><td>¬P₂,₂ <strong>not</strong> entailed; ¬P₂,₁ entailed</td><td></td></tr>
+      </table></div>
+    </div>
+
+    <div class="lecblock">
+      <h3>02 · Theorem proving, CNF, PL-resolution, DPLL</h3>
+      <span class="fname">…(S2-25) - Prof. Parthasarathy P D(1).vtt</span>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:21:00</td><td>Theorem proving — derive ¬P₁,₂ in 6 steps</td><td>R6…R11. <span class="quoted">"For an exam point of view it's not really useful"</span></td><td><span class="pill pink">de-emphasised</span></td></tr>
+        <tr><td class="ts">0:47:00</td><td>Proof by contradiction — the polarity rule</td><td>Empty clause ⇒ assumption false ⇒ query true</td><td></td></tr>
+        <tr><td class="ts">0:55:01</td><td>Toy PL-resolution on A, B, C</td><td>Template example; defines clause, resolution rule, unit resolution</td><td></td></tr>
+        <tr><td class="ts">1:20:00</td><td>CNF conversion of R2, R3 — the fixed 4-step order</td><td>Trap: distributivity does <strong>not</strong> apply to OR-inside-OR</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:32:02</td><td>PL-resolution on the Wumpus KB</td><td>∅ reached ⇒ ¬P₁,₂ true. <span class="quoted">"You can't just write that — show the cancellation"</span></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:45:04</td><td>DPLL — pure-symbol matrix, then a tree</td><td><span class="quoted">"You'll not have questions directly from here"</span></td><td><span class="pill pink">not examinable</span></td></tr>
+        <tr><td class="ts">2:06:01</td><td>Assigned: online-shopping paragraph → PL → CNF → satisfiability → resolution</td><td><span class="quoted">"These type of problems you can expect in the exam"</span></td><td><span class="pill orange">strongest signal</span></td></tr>
+      </table></div>
+    </div>
+
+    <div class="lecblock">
+      <h3>03 · First-order logic, chaining, into probability</h3>
+      <span class="fname">…(S2-25) - Prof. Parthasarathy P D(2).vtt</span>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:27:00</td><td>Quantifier translation basics</td><td>∀ with implication (expands as ∧); ∃ with conjunction (expands as ∨)</td><td></td></tr>
+        <tr><td class="ts">0:34:00</td><td>"Professor John teaches ML for WILP students"; seller/products variant</td><td>Active verb → predicate; then who / what / for whom. <span class="quoted">"A very important example"</span></td><td></td></tr>
+        <tr><td class="ts">0:41:02</td><td>Exercise slide — batch of English → FOL</td><td>All birds fly · every man respects his parent · some boys play cricket · not all students…</td><td><span class="pill green">assigned</span></td></tr>
+        <tr><td class="ts">0:47:05</td><td>Nested quantifiers, negation, duality</td><td>∃x∀y ≠ ∀y∃x. <span class="quoted">"There used to be questions where students will make a mistake"</span></td><td><span class="pill orange">recurring trap</span></td></tr>
+        <tr><td class="ts">0:57:01</td><td>Universal &amp; existential instantiation</td><td>Skolem constant C₁</td><td></td></tr>
+        <tr><td class="ts">1:14:02</td><td>Colonel West — paragraph to knowledge base</td><td>4 facts + R1–R4; R3 (missile ⇒ weapon) is domain knowledge you must supply</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:28:02</td><td>Forward chaining — prove Criminal(West)</td><td>Weapon(M1) → Sells → Hostile(<strong>Nono</strong>) → Criminal(West)</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:41:02</td><td>Backward chaining — same query as a proof tree</td><td>Every branch reduces to ∅</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:49:00</td><td>Curiosity and the cat — assigned</td><td><span class="quoted">"1–2 marks to convert to predicate logic, another 1–2 to apply chaining"</span></td><td><span class="pill green">assigned</span></td></tr>
+        <tr><td class="ts">1:55:03</td><td>Trial table (12/20 = 0.6) and the dentist joint distribution</td><td>Marginalize by summing cells; P(cavity | toothache ∧ cavity) = 1</td><td></td></tr>
+      </table></div>
+    </div>
+
+    <div class="lecblock">
+      <h3>04 · Bayesian networks — construction and enumeration</h3>
+      <span class="fname">…(S2-25) - Prof. Parthasarathy P D(3).vtt</span>
+      <p class="quoted" style="margin-top:0">"There will definitely be some questions around this in the exam, so I want you to focus." (0:15:01)</p>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:16:01</td><td>Dentist world — build the net and CPTs</td><td>Rows sum to 1; never add a column</td><td></td></tr>
+        <tr><td class="ts">0:25:03</td><td>Joint query by linearization + chain rule</td><td><strong>0.096</strong>. <span class="quoted">"This is very important"</span></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">0:46:01</td><td>Burglary–alarm net from prose; completing CPTs</td><td>Telephone ring is <strong>not</strong> a node. <span class="quoted">"Everything will not be given"</span></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">0:57:00</td><td>Joint query on the alarm net</td><td>"Has sounded" is past tense but still not evidence</td><td></td></tr>
+        <tr><td class="ts">1:11:01</td><td>Markov blanket / minimal evidence set</td><td>Parents + children + children's other parents</td><td></td></tr>
+        <tr><td class="ts">1:17:00</td><td>Query-type classification drills</td><td>P(A|J,E) is <strong>mixed</strong>. <span class="quoted">"Type of querying will be asked"</span></td><td><span class="pill orange">1–2 markers</span></td></tr>
+        <tr><td class="ts">1:28:00</td><td>Translate-and-classify on the festival/airport net</td><td>joint · conditional diagnostic · conditional causal</td><td></td></tr>
+        <tr><td class="ts">1:31:04</td><td>P(B | J, M) by inference by enumeration</td><td><span class="quoted">"Lengthy from exam point of view… go ahead and practice this question"</span></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:52:00</td><td>Assigned: P(J|E), traffic net, the IPL question</td><td><span class="quoted">"This is some old question. This exam happened during IPL"</span></td><td><span class="pill orange">past paper</span></td></tr>
+      </table></div>
+    </div>
+
+    <div class="lecblock">
+      <h3>05 · D-separation, variable elimination, sampling</h3>
+      <span class="fname">…(S2-25) - Prof. Parthasarathy P D(4).vtt</span>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:14:02</td><td>D-separation, 5-step algorithm — P(C|W,B), P(R|L,C)</td><td>Remove the <strong>evidence</strong>, never the query — he retracts an on-air slip at 0:33:00</td><td></td></tr>
+        <tr><td class="ts">0:37:00</td><td>Which queries read straight off a CPT</td><td>P(V) = 0.6, P(¬D) = 0.9 yes; P(L), P(F) no</td><td></td></tr>
+        <tr><td class="ts">0:41:00</td><td>Variable elimination 1 — eliminate Viral</td><td><strong>P(flu) = 0.484</strong></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">0:50:01</td><td>Variable elimination 2 — eliminate Flu &amp; Food-poison</td><td><strong>P(fever) = 0.46.</strong> <span class="quoted">"It will be told to you"</span></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:13:00</td><td>Prior sampling — generate a row from randoms</td><td>(T, T, F, T) from 0.3, 0.2, 0.6, 0.58</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:25:02</td><td>Six queries against an 8-row sample set</td><td>3/8 · 3/8 · 3/5 · 2/5 · 0 · <strong>undefined</strong></td><td></td></tr>
+        <tr><td class="ts">1:31:00</td><td>Rejection sampling — P(F|D)</td><td><strong>5/8</strong></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:42:00</td><td>Likelihood weighting — two cases, second with unequal weights</td><td>0.04 throughout · then 0.099 vs 0.02</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:58:02</td><td><span class="quoted">"This is new, an exam question"</span> — 5-node net, exact + all three samplings</td><td>P(¬F | V, H), mixed/intercausal. <span class="quoted">"Four mark question"</span></td><td><span class="pill orange">exam question</span></td></tr>
+      </table></div>
+    </div>
+
+    <div class="lecblock">
+      <h3>06 · Markov models and HMMs</h3>
+      <span class="fname">…(S2-25) - Prof. Parthasarathy P D(5).vtt</span>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:24:02</td><td>Build the TPM from a Markov diagram</td><td>Rows = t, columns = t−1, columns sum to 1</td><td></td></tr>
+        <tr><td class="ts">0:31:02</td><td>Higher-order TPM sizing</td><td>8 cells, 16 cells, 2ᴺ — <strong>teaser only</strong></td><td><span class="pill pink">out of scope</span></td></tr>
+        <tr><td class="ts">0:36:00</td><td>Query 1 — next state by TPM × I</td><td><strong>C = 0.4, M = 0.6</strong></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">0:40:00</td><td>Query 2 — P(C → M → M → C)</td><td><strong>0.096.</strong> <span class="quoted">"We should not be applying chain rule"</span></td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">0:45:03</td><td>Query 3 — the "only" trap</td><td><strong>0.128</strong> — "only" forces the fourth visit</td><td><span class="pill orange">wording trap</span></td></tr>
+        <tr><td class="ts">0:49:00</td><td>Query 4 — most likely purchase pattern</td><td><strong>M, M, M</strong> — a pattern, not a probability</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:22:02</td><td>HMM setup: urn game, then annotating a trellis</td><td>Transition edges from TPM, emission edges from EPM</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:49:01</td><td>Forward algorithm — P(Sunny, Sunny, Rainy)</td><td><strong>0.2418</strong></td><td><span class="pill orange">flagged</span></td></tr>
+      </table></div>
+    </div>
+
+    <div class="lecblock">
+      <h3>07 · Filtering, Viterbi, and game theory</h3>
+      <span class="fname">…(S2-25).vtt &nbsp;(the file with no professor name)</span>
+      <p class="quoted" style="margin-top:0">"We'll only have questions on filtering and Viterbi's algorithm." (0:21:01) Prediction and smoothing are out.</p>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:32:00</td><td>Forward propagation re-worked</td><td><strong>0.2418.</strong> Normalization optional but all-or-nothing</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">0:47:03</td><td>Two extensions of the same problem</td><td>P(S,S,R,S) appends a layer; P(S,R,S,R) needs a full redraw</td><td><span class="pill green">assigned</span></td></tr>
+        <tr><td class="ts">0:53:00</td><td>Filtering on the same S, S, R data</td><td><strong>0.3788 / 0.6212 ⇒ High pressure.</strong> Normalization mandatory</td><td><span class="pill orange">in scope</span></td></tr>
+        <tr><td class="ts">1:08:03</td><td>Viterbi, then the comparison table</td><td><strong>H, H, H</strong> — max instead of sum</td><td><span class="pill orange">in scope</span></td></tr>
+        <tr><td class="ts">1:17:02</td><td>Fully worded HMM — student concentration vs grades</td><td><span class="quoted">"Creating TPM and EPM is 60% of the problem"</span></td><td><span class="pill orange">the flagged exam question</span></td></tr>
+        <tr><td class="ts">1:46:04</td><td>Prisoner's dilemma, Morra, mixed strategies</td><td><span class="quoted">"It's all not there for an exam, but it's all very interesting"</span></td><td><span class="pill pink">not examinable</span></td></tr>
+      </table></div>
+    </div>
+
+    <div class="lecblock">
+      <h3>08 · Cooperative game theory</h3>
+      <span class="fname">…(S2-25) - Prof. Parthasarathy P D(6).vtt &nbsp;· stated in class as the 15th session</span>
+      <p class="quoted" style="margin-top:0">"In all the slides, questions were there, and those questions are from past years only." (0:26:01) The rest of the module has "no numericals, only a little bit of concepts."</p>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:38:01</td><td>Coalitions, characteristic function, superadditivity</td><td>Merge only if v(C∪D) ≥ v(C) + v(D)</td><td></td></tr>
+        <tr><td class="ts">0:49:01</td><td>Imputation check</td><td>(40, 30, 30) valid; make v(A) = 50 and it fails</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">0:55:03</td><td>Core membership / defection test</td><td>(15, 5, 80) not in the core: 40 &gt; 20</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">1:09:00</td><td>Empty core on the simple-majority game</td><td>x({1,2}) = ⅔ &lt; 1 ⇒ <strong>core is empty</strong></td><td><span class="pill orange">past paper</span></td></tr>
+        <tr><td class="ts">1:26:01</td><td>Marginal contribution</td><td>10 → 12 gives <strong>2</strong>, not 4/4/4</td><td></td></tr>
+        <tr><td class="ts">1:29:01</td><td>Shapley value — taxi sharing, full permutation table</td><td><strong>φ = (2, 5, 35)</strong>; sum the columns, not the rows</td><td><span class="pill orange">biggest of the module</span></td></tr>
+        <tr><td class="ts">1:55:00</td><td>Startup synthesis — value, payoff, strategy, core</td><td>x(AB) = 20K &lt; v(AB) = 40K ⇒ not in the core</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">2:01:02</td><td>Weighted voting — Shapley as a power index</td><td><strong>33.3% each</strong> for 45 / 45 / 10</td><td><span class="pill orange">flagged</span></td></tr>
+      </table></div>
+    </div>
+
+    <div class="lecblock">
+      <h3>09 · Auctions, bargaining, voting, ethics — last class</h3>
+      <span class="fname">…(S2-25) - Prof. Parthasarathy P D(7).vtt &nbsp;· duplicated at imp-files/…Prof. Parthasarathy P D.vtt</span>
+      <p style="margin-top:0">A light-numerical session. He runs no Nash product, no Rubinstein discount, no full Borda table and no IRV elimination — those are gaps to fill yourself.</p>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>Starts</th><th>Problem</th><th>Answer / point</th><th></th></tr>
+        <tr><td class="ts">0:18:00</td><td>Contract Net Protocol — bid comparison</td><td>$15 idle beats $10 + $8 delay ⇒ <strong>Agent 1</strong></td><td></td></tr>
+        <tr><td class="ts">0:21:00</td><td>Auction mechanics; the Vickrey incentive argument</td><td>Final price = B₀ + D; second-price is truth-revealing</td><td></td></tr>
+        <tr><td class="ts">0:25:00</td><td>German spectrum auction, 1999</td><td>10% minimum increment ⇒ only <strong>2</strong> operators left</td><td></td></tr>
+        <tr><td class="ts">0:38:04</td><td>Plurality vs Borda on the same 10 ballots</td><td>Goa 4 / Mysore 3 / Ooty 3; Borda can reverse it</td><td><span class="pill orange">flagged</span></td></tr>
+        <tr><td class="ts">0:54:02</td><td>Condorcet paradox — pairwise table</td><td>A&gt;B, B&gt;C, C&gt;A ⇒ <strong>no Condorcet winner</strong></td><td><span class="pill orange">flagged</span></td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Worked solutions</h2>
+    <p>All 23, solved end to end. Every number traces back to something he read out or wrote on a slide; where he traced the arithmetic but never said the answer, it is computed here from his own figures and labelled so you know which is which.</p>
+    <div class="tag-row">
+      <span class="prov stated">stated · he gave this answer in class</span>
+      <span class="prov derived">derived · computed from the values he gave</span>
+      <span class="prov recon">reconstructed · data supplied to make the method runnable</span>
+    </div>
+
+    <h3>A · Propositional and first-order logic</h3>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">A1</span> Wumpus KB ⊨ ¬P₁,₂ by truth-table enumeration <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <div class="given"><span class="lbl">Knowledge base — file …P D.vtt @ 1:41:01</span>
+        R1 = ¬P₁,₁<br>R2 = B₁,₁ ⇔ (P₁,₂ ∨ P₂,₁)<br>R3 = B₂,₁ ⇔ (P₁,₁ ∨ P₂,₂ ∨ P₃,₁)<br>R4 = ¬B₁,₁ &nbsp;(no breeze at 1,1)<br>R5 = B₂,₁ &nbsp;(breeze at 2,1)<br>Query α = ¬P₁,₂</div>
+      <ol class="steps">
+        <li>Literals: P₁,₁, B₁,₁, P₁,₂, P₂,₁, P₂,₂, P₃,₁, B₂,₁ — <strong>7 unique</strong>, so 2⁷ = 128 rows.</li>
+        <li>R4 forces B₁,₁ = F, R5 forces B₂,₁ = T, R1 forces P₁,₁ = F. Only rows with those values survive.</li>
+        <li>With B₁,₁ = F, R2 reads F ⇔ (P₁,₂ ∨ P₂,₁), which holds only when <strong>P₁,₂ = F and P₂,₁ = F</strong>.</li>
+        <li>With B₂,₁ = T and P₁,₁ = F, R3 reads T ⇔ (F ∨ P₂,₂ ∨ P₃,₁), so at least one of P₂,₂, P₃,₁ is true — three ways.</li>
+        <li>That leaves exactly <strong>3 models</strong> where the whole KB is true: (P₂,₂, P₃,₁) = (F,T), (T,F), (T,T).</li>
+        <li>Check α in those rows only. P₁,₂ = F in all three ⇒ ¬P₁,₂ = T in all three.</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact center-cells">
+        <tr><th>model</th><th>P₁,₁</th><th>B₁,₁</th><th>P₁,₂</th><th>P₂,₁</th><th>P₂,₂</th><th>P₃,₁</th><th>B₂,₁</th><th>KB</th><th>¬P₁,₂</th></tr>
+        <tr><td>m₁</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+        <tr><td>m₂</td><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td><td>F</td><td>T</td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+        <tr><td>m₃</td><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+        <tr><td>other 125</td><td colspan="6">at least one Rᵢ false</td><td></td><td>F</td><td>ignored</td></tr>
+      </table></div>
+      <div class="ansline"><span class="k">answer</span><strong>KB ⊨ ¬P₁,₂ — entailed.</strong> Add it as R6. The same table gives <strong>KB ⊨ ¬P₂,₁</strong>, but <strong>not</strong> KB ⊨ ¬P₂,₂ (true in 2 of the 3).</div>
+      <p class="watch"><strong>Watch:</strong> the query must hold in <em>every</em> KB-true model. One counter-model kills entailment — that is the whole difference between the P₁,₂ and P₂,₂ answers.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">A2</span> Same query by theorem proving — six steps <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <ol class="steps">
+        <li><strong>Choose the starting rule.</strong> Only R2 and R3 are non-literal; R3 doesn't mention P₁,₂ and has four literals ⇒ start from R2.</li>
+        <li><strong>Biconditional elimination:</strong> R6 = (B₁,₁ ⇒ (P₁,₂ ∨ P₂,₁)) ∧ ((P₁,₂ ∨ P₂,₁) ⇒ B₁,₁)</li>
+        <li><strong>And-elimination</strong>, taking the conjunct whose consequent is B₁,₁: R7 = (P₁,₂ ∨ P₂,₁) ⇒ B₁,₁</li>
+        <li><strong>Contraposition</strong> — the step that manufactures a ¬B₁,₁ antecedent to match R4: R8 = ¬B₁,₁ ⇒ ¬(P₁,₂ ∨ P₂,₁)</li>
+        <li><strong>Modus ponens</strong> with R4: R9 = ¬(P₁,₂ ∨ P₂,₁)</li>
+        <li><strong>De Morgan:</strong> R10 = ¬P₁,₂ ∧ ¬P₂,₁ &nbsp;→&nbsp; <strong>and-elimination:</strong> R11 = ¬P₁,₂</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>¬P₁,₂ derived in 6 statements.</strong> R10 also hands you ¬P₂,₁ free, matching A1. <span class="fname">file …P D(1).vtt @ 0:21:00</span></div>
+      <p class="watch"><strong>Watch:</strong> the rule order isn't unique — a poorer choice reaches the same place in ~15 steps with backtracking. He de-emphasised the technique for the exam, but the equivalence laws themselves are fair game and are on the open-book slides.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">A3</span> Same query by CNF conversion + PL-resolution <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <div class="given"><span class="lbl">CNF conversion — fixed order</span><b>1</b> eliminate ⇔ → <b>2</b> eliminate ⇒ → <b>3</b> De Morgan → <b>4</b> distributivity</div>
+      <ol class="steps">
+        <li>R1, R4, R5 are already literals. Convert R2 = B₁,₁ ⇔ (P₁,₂ ∨ P₂,₁):<br>⇔ elim → (B₁,₁ ⇒ (P₁,₂∨P₂,₁)) ∧ ((P₁,₂∨P₂,₁) ⇒ B₁,₁)<br>⇒ elim → (¬B₁,₁ ∨ P₁,₂ ∨ P₂,₁) ∧ (¬(P₁,₂∨P₂,₁) ∨ B₁,₁)<br>De Morgan on the second → ((¬P₁,₂ ∧ ¬P₂,₁) ∨ B₁,₁)<br>distributivity → (¬P₁,₂ ∨ B₁,₁) ∧ (¬P₂,₁ ∨ B₁,₁)</li>
+        <li>R2 becomes three clauses: R6 = ¬B₁,₁∨P₁,₂∨P₂,₁, R7 = B₁,₁∨¬P₁,₂, R8 = B₁,₁∨¬P₂,₁. R3 expands the same way into R9–R12.</li>
+        <li><strong>Negate the query</strong> and add it: R13 = P₁,₂.</li>
+        <li><strong>Unit-resolve</strong> R4 (¬B₁,₁) with R7 (B₁,₁ ∨ ¬P₁,₂): B₁,₁ cancels ⇒ ¬P₁,₂.</li>
+        <li>Resolve that with R13 ⇒ <strong>∅, the empty clause</strong>.</li>
+        <li>Empty clause ⇒ inference false ⇒ assumption P₁,₂ false ⇒ <strong>the query ¬P₁,₂ is true</strong>.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>¬P₁,₂ is true</strong> — same result as A1 and A2, in two resolution steps. <span class="fname">file …P D(1).vtt @ 1:20:00 → 1:40:04</span></div>
+      <p class="watch"><strong>Watch 1:</strong> distributivity does <strong>not</strong> apply to ¬B₁,₁ ∨ (P₁,₂ ∨ P₂,₁) — you need opposite operators inside and outside the bracket. That clause is already CNF.</p>
+      <p class="watch"><strong>Watch 2:</strong> one side of every resolution must be a <strong>unit</strong> clause, and you must show the cancellation.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">A4</span> Toy PL-resolution — the template for the technique <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <div class="given"><span class="lbl">Given, already in CNF — file …P D(1).vtt @ 0:55:01</span>KB = (A ∨ B ∨ ¬C) ∧ (A ∨ ¬B) ∧ ¬A &nbsp;&nbsp; Query: ¬C</div>
+      <ol class="steps">
+        <li>Negate the query: ¬(¬C) = <strong>C</strong>. Add as R5.</li>
+        <li>Resolve (A ∨ B ∨ ¬C) with C ⇒ A ∨ B.</li>
+        <li>Resolve (A ∨ B) with (A ∨ ¬B) ⇒ A.</li>
+        <li>Resolve A with ¬A ⇒ <strong>∅</strong>.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span>Empty clause ⇒ assumption C is false ⇒ <strong>¬C is true, and entailed by the KB.</strong></div>
+      <p class="watch"><strong>Watch:</strong> he narrates the polarity backwards at one point in the recording. The rule that holds everywhere else, and the one to write in the exam: <strong>empty clause ⇒ negated query false ⇒ original query true.</strong></p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">A5</span> Colonel West — FOL KB, forward and backward chaining <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>"The law says it is a crime for an American to sell weapons to hostile nations. The country Nono, an enemy of America, has some missiles. All of its missiles were sold to it by Colonel West, who is an American." Prove West is a criminal.</p>
+      <div class="given"><span class="lbl">Step 1 — knowledge base</span>
+        <b>Facts</b> Missile(M1) · Owns(Nono, M1) · American(West) · Enemy(Nono, America)<br>
+        <b>R1</b> American(x) ∧ Weapon(y) ∧ Sells(x,y,z) ∧ Hostile(z) ⇒ Criminal(x)<br>
+        <b>R2</b> Missile(x) ∧ Owns(Nono,x) ⇒ Sells(West, x, Nono)<br>
+        <b>R3</b> Missile(x) ⇒ Weapon(x) &nbsp;← domain knowledge, not in the paragraph<br>
+        <b>R4</b> Enemy(x, America) ⇒ Hostile(x)</div>
+      <ol class="steps">
+        <li>"has some missiles" is ∃x Missile(x) ∧ Owns(Nono,x) — <strong>existential instantiation</strong> gives the Skolem constant M1, then and-elimination splits it into two facts.</li>
+        <li><strong>Forward chaining</strong> — match premises against known facts, add each conclusion back:<br>Missile(M1) + R3 ⇒ <strong>Weapon(M1)</strong><br>Missile(M1) ∧ Owns(Nono,M1) + R2 ⇒ <strong>Sells(West, M1, Nono)</strong><br>Enemy(Nono, America) + R4 ⇒ <strong>Hostile(Nono)</strong><br>American(West) ∧ Weapon(M1) ∧ Sells(…) ∧ Hostile(Nono) + R1 ⇒ <strong>Criminal(West)</strong></li>
+        <li><strong>Backward chaining</strong> — start at Criminal(West), unify with R1's conclusion (x/West), prove each subgoal:<br>American(West) → fact → ∅<br>Weapon(y) → R3 → Missile(M1) → fact → ∅<br>Sells(West, M1, Nono) → R2 → Missile(M1) ∧ Owns(Nono,M1) → facts → ∅<br>Hostile(z) → R4 → Enemy(Nono, America) → fact → ∅</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>Criminal(West) is proved.</strong> Every backward branch reduces to ∅; a branch that never reaches a fact would stay non-empty and the proof would fail. <span class="fname">file …P D(2).vtt @ 1:14:02 → 1:46:05</span></div>
+      <p class="watch"><strong>Watch:</strong> it is Hostile(<strong>Nono</strong>), not Hostile(M1) — he corrects a student on exactly this. And R3 is knowledge you supply; the paragraph never says a missile is a weapon.</p>
+      <p class="watch"><strong>Choosing the method:</strong> closed-ended query ⇒ backward. Open-ended ("list all hostile countries") ⇒ forward.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">A6</span> Curiosity and the cat — the assigned exercise, solved <span class="prov derived">derived</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>"Jack owns a dog. Every dog owner is an animal lover. No animal lover kills an animal. Either Jack or Curiosity killed the cat, who is named Tuna." Did Curiosity kill the cat?</p>
+      <div class="given"><span class="lbl">Step 1 — translate (worth 1–2 marks on its own)</span>
+        <b>A1</b> ∃x Dog(x) ∧ Owns(Jack, x) → EI → Dog(D), Owns(Jack, D)<br>
+        <b>A2</b> ∀x [∃y Dog(y) ∧ Owns(x,y)] ⇒ AnimalLover(x)<br>
+        <b>A3</b> ∀x AnimalLover(x) ⇒ ∀y Animal(y) ⇒ ¬Kills(x, y)<br>
+        <b>A4</b> Kills(Jack, Tuna) ∨ Kills(Curiosity, Tuna)<br>
+        <b>A5</b> Cat(Tuna) &nbsp;&nbsp; <b>A6</b> ∀x Cat(x) ⇒ Animal(x) ← domain knowledge<br>
+        Goal: Kills(Curiosity, Tuna)</div>
+      <ol class="steps">
+        <li>Dog(D) ∧ Owns(Jack, D) with A2 ⇒ <strong>AnimalLover(Jack)</strong>.</li>
+        <li>Cat(Tuna) with A6 ⇒ <strong>Animal(Tuna)</strong>.</li>
+        <li>AnimalLover(Jack) ∧ Animal(Tuna) with A3 ⇒ <strong>¬Kills(Jack, Tuna)</strong>.</li>
+        <li>A4 is a disjunction with one disjunct now false ⇒ by unit resolution the other holds.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>Yes — Curiosity killed the cat.</strong> <span class="fname">file …P D(2).vtt @ 1:49:00 — assigned, not solved in class</span></div>
+      <p class="watch"><strong>Which method:</strong> "Did Curiosity kill the cat?" is closed-ended ⇒ <strong>backward chaining</strong>. As "who killed the cat?" it becomes open-ended ⇒ forward chaining, which he called lengthy and unlikely to be asked.</p>
+      <p class="watch">The disjunction in A4 is the only thing that makes this harder than Colonel West — that proof tree is pure AND.</p>
+    </div></div>
+
+    <h3>B · Bayesian networks and inference</h3>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">B1</span> Joint query by linearization and the chain rule <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Dentist network. Probability of good weather, no toothache, no cavity, and a catch → P(W, ¬T, ¬V, C).</p>
+      <div class="given"><span class="lbl">Network &amp; CPTs — file …P D(3).vtt @ 0:25:03</span>
+        W isolated · V → T · V → C · no T–C edge<br>P(W) = 0.5 · P(V) = 0.4<br>P(T|V) = 0.3, P(T|¬V) = 0.2 · P(C|V) = 0.1, P(C|¬V) = 0.4</div>
+      <ol class="steps">
+        <li><strong>Classify.</strong> All terms comma-separated, no "given" ⇒ <strong>joint</strong>.</li>
+        <li><strong>Linearize</strong> so every child precedes its parent. As written ¬V sits before its child C — rewrite as P(W, ¬T, C, ¬V). Independent W goes anywhere; park it first.</li>
+        <li><strong>Chain rule:</strong> P(W | ¬T,C,¬V) · P(¬T | C,¬V) · P(C | ¬V) · P(¬V)</li>
+        <li><strong>Cancel irrelevant evidence.</strong> W is independent so its conditioners drop; T and C are conditionally independent given V so C drops from the second factor ⇒ P(W) · P(¬T|¬V) · P(C|¬V) · P(¬V)</li>
+        <li>Substitute: 0.5 × 0.8 × 0.4 × 0.6</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>0.096</strong></div>
+      <p class="watch"><strong>Watch:</strong> skip linearization and the chain rule returns nonsense — he notes you can end up above 1. CPT <em>rows</em> sum to 1; never add a column.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">B2</span> Joint query on the burglary–alarm network <span class="prov derived">derived</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Probability that the alarm sounded but neither burglary nor earthquake occurred, and both John and Mary called → P(A, ¬B, ¬E, J, M).</p>
+      <div class="given"><span class="lbl">CPTs — file …P D(3).vtt @ 0:57:00</span>
+        P(B) = 0.001 · P(E) = 0.002<br>P(A|B,E) = 0.95 · P(A|B,¬E) = 0.94 · P(A|¬B,E) = 0.29 · <b>P(A|¬B,¬E) = 0.001</b><br>P(J|A) = 0.90, P(J|¬A) = 0.05 · P(M|A) = 0.70, P(M|¬A) = 0.01</div>
+      <ol class="steps">
+        <li><strong>Classify.</strong> "The alarm <em>has sounded</em>" is past tense but there is no "given" — still a <strong>joint</strong> query.</li>
+        <li><strong>Linearize:</strong> P(J, M, A, ¬B, ¬E) — leaf callers first, then the alarm, then its parents.</li>
+        <li><strong>Chain rule + cancel:</strong> J and M depend only on A; B and E are independent ⇒ P(J|A) · P(M|A) · P(A|¬B,¬E) · P(¬B) · P(¬E)</li>
+        <li>= 0.90 × 0.70 × 0.001 × 0.999 × 0.998</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>≈ 0.000628</strong> (6.28 × 10⁻⁴)</div>
+      <p class="watch"><strong>Watch:</strong> P(A|¬B,¬E) = 0.001 is the false–false row, not 0.95. Reading the wrong CPT row is the commonest slip on this network. He traces this on the slide but never says the number.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">B3</span> P(B | J, M) by inference by enumeration <span class="prov derived">derived</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Probability that a burglary happened, given John and Mary both called. Conditional, diagnostic.</p>
+      <ol class="steps">
+        <li><strong>Normalize.</strong> P(B|J,M) + P(¬B|J,M) = 1. Apply P(A|B) = P(A,B)/P(B) to both and factor out α = 1 / [P(B,J,M) + P(¬B,J,M)], giving<br>P(B|J,M) = P(B,J,M) / [P(B,J,M) + P(¬B,J,M)] — the conditional is now purely joint.</li>
+        <li><strong>Marginalize the hidden variables.</strong> A and E aren't in the query ⇒ sum over both, 2² = 4 branches:<br>P(B,J,M) = Σ_E Σ_A P(J|A)·P(M|A)·P(A|B,E)·P(B)·P(E)</li>
+        <li>Expand and substitute, computing absent cells as 1 − p (e.g. P(¬A|B,E) = 0.05):</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>E</th><th>A</th><th>P(J|A)·P(M|A)</th><th>P(A|B,E)</th><th>P(E)</th><th>term</th></tr>
+        <tr><td>T</td><td>T</td><td>0.90 × 0.70 = 0.63</td><td>0.95</td><td>0.002</td><td>0.0011970</td></tr>
+        <tr><td>T</td><td>F</td><td>0.05 × 0.01 = 0.0005</td><td>0.05</td><td>0.002</td><td>0.00000005</td></tr>
+        <tr><td>F</td><td>T</td><td>0.63</td><td>0.94</td><td>0.998</td><td>0.5910412</td></tr>
+        <tr><td>F</td><td>F</td><td>0.0005</td><td>0.06</td><td>0.998</td><td>0.0000299</td></tr>
+        <tr><td colspan="5"><strong>× P(B) = 0.001</strong></td><td><strong>P(B,J,M) = 0.00059224</strong></td></tr>
+      </table></div>
+      <ol class="steps" start="4">
+        <li>Repeat for ¬B using the P(A|¬B,·) rows (0.29 and 0.001) and P(¬B) = 0.999 ⇒ <strong>P(¬B,J,M) = 0.00149186</strong>.</li>
+        <li>α denominator = 0.00059224 + 0.00149186 = 0.00208410</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>P(B | J, M) = 0.00059224 / 0.00208410 ≈ 0.284</strong> — about a 28% chance it really was a burglary. <span class="fname">file …P D(3).vtt @ 1:31:04</span></div>
+      <p class="watch"><strong>Watch 1:</strong> 1 − P(B,J,M) ≠ P(¬B,J,M). You must run the whole expansion twice.</p>
+      <p class="watch"><strong>Watch 2:</strong> marginalization ≠ linearization. Inside each product the chain-rule order matters; the order of the summed rows does not.</p>
+      <p class="watch"><strong>Watch 3:</strong> only marginalize hidden variables inside the Markov blanket. A node with no influence on the query is ignored.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">B4</span> Variable elimination — a query on a dependent variable <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Medical network. Find P(flu), then P(fever) — neither can be read off a CPT, and neither can be done by enumeration.</p>
+      <div class="given"><span class="lbl">Network &amp; CPTs — file …P D(4).vtt @ 0:41:00 → 1:01:02</span>
+        Viral → Flu → Fever ← Food-poison &nbsp;(Fever → Dehydration)<br>
+        P(V) = 0.6 · P(L|V) = 0.8, P(L|¬V) = 0.01 · P(D) = 0.1<br>
+        P(F|L,D) = 0.9 · P(F|L,¬D) = 0.8 · P(F|¬L,D) = 0.8</div>
+      <ol class="steps">
+        <li><strong>Why VE.</strong> P(V) = 0.6 and P(¬D) = 0.9 come straight from their tables because those nodes are independent. Flu and Fever have parents, so no cell holds their answer.</li>
+        <li><strong>Eliminate Viral.</strong> Join the V and Flu tables into a 4-row table over (L, V), each row linearized and expanded by the chain rule:</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>row</th><th>expansion</th><th>value</th></tr>
+        <tr><td>P(L, V)</td><td>P(L|V) · P(V) = 0.8 × 0.6</td><td><strong>0.48</strong></td></tr>
+        <tr><td>P(L, ¬V)</td><td>P(L|¬V) · P(¬V) = 0.01 × 0.4</td><td><strong>0.004</strong></td></tr>
+        <tr><td>P(¬L, V)</td><td>0.2 × 0.6</td><td>0.12</td></tr>
+        <tr><td>P(¬L, ¬V)</td><td>0.99 × 0.4</td><td>0.396</td></tr>
+      </table></div>
+      <ol class="steps" start="3">
+        <li><strong>Sum out V:</strong> P(flu) = 0.48 + 0.004 = <strong>0.484</strong>, P(¬flu) = 0.516. Flu is now a standalone 2-row table — the node is absorbed.</li>
+        <li><strong>Eliminate Flu and Food-poison.</strong> Join the reduced Flu table, the D table and the Fever CPT into an 8-row table over (L, D, F). Since L ⫫ D each row is P(F|L,D) · P(L) · P(D) — e.g. P(F,L,D) = 0.9 × 0.484 × 0.1, and P(¬F,¬L,D) = 0.048.</li>
+        <li>Collapse the D column by adding matching (L,F) pairs → 4 rows; collapse L → a 2-row table for Fever alone.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>P(flu) = 0.484 · P(fever) = 0.46</strong></div>
+      <p class="watch"><strong>Watch:</strong> do <strong>not</strong> get P(fever) by adding the "fever = true" column of its CPT — that sum can exceed 1. Elimination order is free.</p>
+      <p class="watch"><strong>Verify from your slide:</strong> P(F|¬L,¬D) is never spoken in the recording, so the 8-row table can't be reproduced cell-for-cell here. His stated total of 0.46 implies it sits around 0.05–0.06.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">B5</span> Prior sampling and rejection sampling <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <div class="given"><span class="lbl">Randoms 0.3, 0.2, 0.6, 0.58 — columns in reverse-linearized order V, L, D, F</span></div>
+      <ol class="steps">
+        <li><strong>V:</strong> P(V) = 0.6 ⇒ timeline [0, 0.6] true, [0.6, 1] false. 0.3 ⇒ <strong>V = True</strong>.</li>
+        <li><strong>L:</strong> parent V is true ⇒ read P(L|V) = 0.8 ⇒ [0, 0.8] true. 0.2 ⇒ <strong>L = True</strong>.</li>
+        <li><strong>D:</strong> P(D) = 0.1 ⇒ [0, 0.1] true. 0.6 ⇒ <strong>D = False</strong>.</li>
+        <li><strong>F:</strong> parents (L = T, D = F) ⇒ read P(F|L,¬D) = 0.8. 0.58 ⇒ <strong>F = True</strong>.</li>
+        <li>Row = <strong>(T, T, F, T)</strong>. Repeat to build the set, then answer by counting rows.</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>query</th><th>counting rule</th><th>answer</th></tr>
+        <tr><td>P(L)</td><td>rows with L true / 8</td><td><strong>3/8</strong></td></tr>
+        <tr><td>P(F ∧ L)</td><td>rows with both / 8</td><td><strong>3/8</strong></td></tr>
+        <tr><td>P(L | F)</td><td>L among the 5 F-rows</td><td><strong>3/5</strong></td></tr>
+        <tr><td>P(¬V | F)</td><td>¬V among the 5 F-rows</td><td><strong>2/5</strong></td></tr>
+        <tr><td>P(L | V, ¬F)</td><td>2 rows match, L in neither</td><td><strong>0</strong></td></tr>
+        <tr><td>P(F | D)</td><td>no row has D true</td><td><strong>undefined — denominator 0</strong></td></tr>
+      </table></div>
+      <ol class="steps" start="6">
+        <li><strong>Rejection sampling</strong> fixes that last row: generate as before but discard any sample whose evidence doesn't match — throw away every row with D = false (the first three went). Keep going until 8 valid rows exist; F is true in 5.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span>Prior sampling row = <strong>(T, T, F, T)</strong>. Rejection sampling gives <strong>P(F | D) = 5/8</strong>. <span class="fname">file …P D(4).vtt @ 1:13:00 → 1:39:03</span></div>
+      <p class="watch"><strong>Watch:</strong> fill columns in reverse-linearized order — a child can't be sampled before its parent, because the parent's value selects which CPT row builds the timeline.</p>
+      <p class="watch"><strong>Exam tip he gave:</strong> often only one side of a CPT pair is supplied. Derive the other as 1 − p, then build the 0→1 timeline.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">B6</span> Likelihood weighting — including unequal weights <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <ol class="steps">
+        <li><strong>Case 1 — P(F | D, ¬V), 7 rows.</strong> Fix V = False and D = True in every row; sample only L and F. Weight = product of the evidence variables' CPT lookups, non-evidence columns weigh 1:<br>w = P(¬V) × P(D) = 0.4 × 0.1 = <strong>0.04</strong>, identical in all 7 rows.</li>
+        <li>Numerator = weights of the 6 rows where F is true = 6 × 0.04; denominator = 7 × 0.04. The weights cancel ⇒ <strong>P(F | D, ¬V) = 6/7</strong>, and P(¬F | D, ¬V) = 1/7.</li>
+        <li><strong>Case 2 — P(F | D, ¬L), 4 rows.</strong> Fix D = True and L = False; sample V and F. Now the evidence variable L has a parent being sampled, so its CPT row — and the weight — changes with V:</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>rows</th><th>sampled V</th><th>weight = P(¬L | V) × P(D)</th><th>value</th></tr>
+        <tr><td>1–3</td><td>False</td><td>0.99 × 0.1</td><td><strong>0.099</strong></td></tr>
+        <tr><td>4</td><td>True</td><td>0.20 × 0.1</td><td><strong>0.02</strong></td></tr>
+      </table></div>
+      <ol class="steps" start="4">
+        <li>F is true in rows 2 and 3 ⇒ numerator 0.099 + 0.099 = 0.198; denominator 3(0.099) + 0.02 = 0.317.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span>Case 1: <strong>6/7 ≈ 0.857.</strong> Case 2: <strong>0.198 / 0.317 ≈ 0.625.</strong> <span class="fname">file …P D(4).vtt @ 1:42:00 → 1:58:02</span></div>
+      <p class="watch"><strong>Watch:</strong> weights are <strong>not</strong> probabilities and do <strong>not</strong> always cancel — that is the whole point of Case 2.</p>
+      <p class="watch"><strong>Why it wins:</strong> prior sampling burns one random per variable per row (5 for a 5-node net); likelihood weighting samples only non-evidence variables (3), so the same budget yields more rows.</p>
+    </div></div>
+
+    <h3>C · Markov models and HMMs</h3>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">C1</span> The four Markov query types on one chain <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <div class="given"><span class="lbl">TPM — rows = t, columns = t−1, columns sum to 1 · file …P D(5).vtt @ 0:36:00</span>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;C&nbsp;&nbsp;&nbsp;&nbsp;M<br>C&nbsp;&nbsp;0.4&nbsp;&nbsp;0.2<br>M&nbsp;&nbsp;0.6&nbsp;&nbsp;0.8</div>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>type</th><th>question</th><th>working</th><th>answer</th></tr>
+        <tr><td>1 · next state</td><td>Bought C today; what's next?</td><td>TPM × I, with I = [C=1, M=0]</td><td><strong>C = 0.4, M = 0.6</strong></td></tr>
+        <tr><td>2 · sequence</td><td>P(C → M → M → C)</td><td>1 × 0.6 × 0.8 × 0.2</td><td><strong>0.096</strong></td></tr>
+        <tr><td>3 · "only"</td><td>Bought M; buys M the next two visits <strong>only</strong></td><td>1 × 0.8 × 0.8 × <strong>0.2</strong></td><td><strong>0.128</strong></td></tr>
+        <tr><td>4 · likely pattern</td><td>Bought C; expected pattern over 3 visits</td><td>greedy walk: C→M (0.6&gt;0.4), M→M, M→M</td><td><strong>M, M, M</strong></td></tr>
+      </table></div>
+      <div class="ansline"><span class="k">answer</span>Type 4 returns a <strong>pattern, not a probability</strong> — nothing is multiplied. Types 2 and 3 use only first-order transitions; <strong>do not apply the Bayes-net chain rule.</strong></div>
+      <p class="watch"><strong>Watch:</strong> "only" in type 3 forces the fourth visit to be C, which is where the extra 0.2 comes from. Drop the word and it becomes 1 × 0.8 × 0.8 = 0.64.</p>
+      <p class="watch">If no initial state is given, assume 0.5 / 0.5 (or 1/n for n states).</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">C2</span> Forward algorithm — probability of an evidence sequence <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Weather HMM. Hidden Low / High pressure, observations Sunny / Rainy. Find P(Sunny, Sunny, Rainy).</p>
+      <div class="given"><span class="lbl">Matrices — reconciled against every figure he read out</span>
+        <b>TPM</b> P(L|L)=0.5 · P(H|L)=0.5 · P(L|H)=0.2 · P(H|H)=0.8<br>
+        <b>EPM</b> P(S|L)=0.2 · P(R|L)=0.8 · P(S|H)=0.6 · P(R|H)=0.4<br>
+        <b>Initial</b> not given ⇒ π(L) = π(H) = 0.5</div>
+      <ol class="steps">
+        <li><strong>Day 1 (Sunny):</strong> L = 0.5 × 0.2 = <strong>0.1</strong>, H = 0.5 × 0.6 = <strong>0.3</strong>. Normalized: <strong>0.25</strong> and <strong>0.75</strong>.</li>
+        <li><strong>Per-arc formula:</strong> previous node value × transition (TPM) × emission (EPM). Two incoming arcs per node; <strong>sum</strong> them.</li>
+        <li><strong>Day 2 (Sunny):</strong><br>L = 0.25×0.5×0.2 + 0.75×0.2×0.2 = 0.025 + 0.030 = <strong>0.055</strong><br>H = 0.25×0.5×0.6 + 0.75×0.8×0.6 = 0.075 + 0.360 = <strong>0.435</strong></li>
+        <li><strong>Day 3 (Rainy):</strong><br>L = 0.055×0.5×0.8 + 0.435×0.2×0.8 = 0.022 + 0.0696 = <strong>0.0916</strong><br>H = 0.055×0.5×0.4 + 0.435×0.8×0.4 = 0.011 + 0.1392 = <strong>0.1502</strong></li>
+        <li><strong>Final step: add</strong> the last layer.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>P(S, S, R) = 0.0916 + 0.1502 = 0.2418</strong> <span class="fname">files …P D(5).vtt @ 1:49:01 and …(S2-25).vtt @ 0:32:00</span></div>
+      <p class="watch"><strong>Normalization:</strong> optional here but <strong>all-or-nothing</strong> — every step or none. He normalizes day 1 and carries on, which is what produces the 0.055 / 0.435 on the slide.</p>
+      <p class="watch"><strong>Extending it:</strong> P(S,S,R,S) just appends a fourth layer. But P(S,<strong>R</strong>,S,R) changes an observation in the middle — redraw the whole trellis.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">C3</span> Filtering — the hidden state on the current day <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Same HMM, same evidence S, S, R. What was the pressure on day 3?</p>
+      <ol class="steps">
+        <li>Run the identical forward recursion, but <strong>normalization is mandatory at every step</strong>.</li>
+        <li>Day 1 → 0.25 / 0.75. Day 2 → 0.055 and 0.435, normalized to <strong>0.112</strong> and <strong>0.888</strong>.</li>
+        <li>Day 3 → 0.0916 and 0.1502, normalized: 0.0916/0.2418 = <strong>0.3788</strong>, 0.1502/0.2418 = <strong>0.6212</strong>.</li>
+        <li><strong>Final step is not addition</strong> — compare and take the larger.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span>0.6212 &gt; 0.3788 ⇒ day 3 was a <strong>High-pressure day</strong>. <span class="fname">file …(S2-25).vtt @ 0:53:00</span></div>
+      <p class="watch"><strong>Watch:</strong> filtering asks about the <em>last</em> time step. Prediction is a future step, smoothing a middle one — both out of scope, but telling the three apart is a free mark.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">C4</span> Viterbi — most likely explanation <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Same HMM, same evidence S, S, R. What is the most likely sequence of hidden states?</p>
+      <ol class="steps">
+        <li>Same trellis, one change: take the <strong>max</strong> of the incoming arcs instead of the sum, and prune the loser.</li>
+        <li><strong>Day 2:</strong> L = max(0.025, <strong>0.030</strong>) = 0.030 ← from H &nbsp;·&nbsp; H = max(0.075, <strong>0.360</strong>) = 0.360 ← from H</li>
+        <li><strong>Day 3:</strong> L = max(0.012, <strong>0.0576</strong>) = 0.0576 ← from H &nbsp;·&nbsp; H = max(0.006, <strong>0.1152</strong>) = 0.1152 ← from H</li>
+        <li>Largest day-3 value is H. <strong>Backtrack</strong> the surviving arcs: day 3 H ← day 2 H ← day 1 H.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>H, H, H</strong> — a state sequence, not a probability. <span class="fname">file …(S2-25).vtt @ 1:08:03</span></div>
+      <p class="watch"><strong>The board summary:</strong> forward → normalize optional, final step ADD. Filtering → normalize YES, final step MAX of the last node. Viterbi → normalize optional, MAX at every node.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">C5</span> Fully worded HMM — student concentration vs grades <span class="prov derived">derived</span> <span class="chev">›</span></button><div class="sol-body">
+      <p class="quoted">"Low concentration leads to low grades 80% of the time; high concentration produces good grades 95% of the time. 60% of the time students realise low concentration caused problems and decide to concentrate more next time. 30% of the time students are always prudent and proactively prepared. At course enrollment most students are willing to concentrate more." <strong>What is the most likely explanation of the behaviour observed as B, G, B?</strong></p>
+      <ol class="steps">
+        <li><strong>Split the prose.</strong> Anything observable (grades) goes in the EPM; anything unobservable (concentration) in the TPM. He rates this step at <strong>60% of the marks</strong>.</li>
+      </ol>
+      <div class="given"><span class="lbl">EPM — observation given hidden state</span>
+        P(Bad | LC) = 0.80 → P(Good | LC) = 0.20<br>P(Good | HC) = 0.95 → P(Bad | HC) = 0.05
+        <br><br><span class="lbl">TPM — next concentration given current, columns sum to 1</span>
+        P(HC | LC) = 0.60 → P(LC | LC) = 0.40<br>P(HC | HC) = 0.30 → P(LC | HC) = 0.70
+        <br><br><span class="lbl">Initial distribution</span>π(HC) = 0.98 &nbsp; π(LC) = 0.02</div>
+      <ol class="steps" start="2">
+        <li><strong>"Most likely explanation" ⇒ Viterbi.</strong> Three exams, observations B, G, B.</li>
+        <li><strong>Exam 1 (Bad):</strong> LC = 0.02 × 0.80 = <strong>0.016</strong> · HC = 0.98 × 0.05 = <strong>0.049</strong></li>
+        <li><strong>Exam 2 (Good):</strong><br>LC = max(0.016×0.40×0.20, 0.049×0.70×0.20) = max(0.00128, <strong>0.00686</strong>) ← from HC<br>HC = max(0.016×0.60×0.95, 0.049×0.30×0.95) = max(0.00912, <strong>0.013965</strong>) ← from HC</li>
+        <li><strong>Exam 3 (Bad):</strong><br>LC = max(0.00686×0.40×0.80, 0.013965×0.70×0.80) = max(0.002195, <strong>0.007820</strong>) ← from HC<br>HC = max(0.00686×0.60×0.05, 0.013965×0.30×0.05) = max(0.000206, <strong>0.000209</strong>) ← from HC</li>
+        <li>Largest at exam 3 is <strong>LC (0.007820)</strong>. Backtrack: exam 3 LC ← exam 2 HC ← exam 1 HC.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>HC, HC, LC</strong> — concentrated for the first two exams, lost it by the third. <span class="fname">file …(S2-25).vtt @ 1:17:02 — "these type of questions you can expect"</span></div>
+      <p class="watch"><strong>The trap he flagged:</strong> the enrollment percentage is the <strong>initial distribution</strong>, not a TPM cell. "Some students will put 0.5, 0.5 — zero marks."</p>
+      <p class="watch"><strong>Verify π against your slide.</strong> He reads the prose as "90%" once but fills and repeats 0.98 / 0.02 on the board; the working above uses 0.98. With 0.90 / 0.10 the arithmetic changes but the winning path does not.</p>
+      <p class="watch"><strong>Trigger phrases:</strong> "most likely explanation / sequence" ⇒ Viterbi. "Probability of this sequence of observations" ⇒ forward. "State now, given everything so far" ⇒ filtering.</p>
+    </div></div>
+
+    <h3>D · Cooperative games and voting</h3>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">D1</span> Imputation check, then core check <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <ol class="steps">
+        <li><strong>Imputation</strong> needs <strong>efficiency</strong> (Σxᵢ = v(N)) and <strong>individual rationality</strong> (xᵢ ≥ v({i}) for every i).</li>
+        <li>X = (40, 30, 30) with v(N) = 100: efficiency 100 ✓; with v(A) = 10, IR holds ✓ ⇒ <strong>valid imputation</strong>. Change v(A) to 50 and 40 &lt; 50 ⇒ <strong>not</strong> an imputation.</li>
+        <li><strong>Core</strong> adds a third condition: no sub-coalition does better alone — x(C) ≥ v(C) for <em>every</em> C.</li>
+        <li>Test X = (15, 5, 80) with v({A,B}) = 40: x({A,B}) = 20, and 40 &gt; 20.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span>A and B are better off leaving ⇒ <strong>(15, 5, 80) is not in the core.</strong> If v({A,B}) were 15, the split would be stable. <span class="fname">file …P D(6).vtt @ 0:49:01 → 0:59:04</span></div>
+      <p class="watch"><strong>Watch:</strong> v is <em>told</em> to you; x is what you <em>calculate</em>. Check imputation first — "firstly you should check: is this a valid imputation or not."</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">D2</span> The empty core <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>N = 3 players. v(C) = 1 if |C| ≥ 2, and 0 otherwise. Is X = (⅓, ⅓, ⅓) in the core?</p>
+      <ol class="steps">
+        <li><strong>Read the condition carefully</strong> — v(C) = 1 for <em>any</em> coalition of two or more. So all singletons are 0, and every pair as well as the triple is worth 1.</li>
+        <li><strong>Imputation?</strong> Efficiency ⅓+⅓+⅓ = 1 = v(N) ✓; IR ⅓ ≥ 0 ✓. Yes.</li>
+        <li><strong>Core?</strong> x({1,2}) = ⅔ but v({1,2}) = 1. Since ⅔ &lt; 1, players 1 and 2 gain by leaving — same for {1,3} and {2,3}.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>Not in the core — and the core is empty</strong>, because every split of 1 among three players leaves some pair with less than the 1 they could take alone. <span class="fname">file …P D(6).vtt @ 1:09:00 — from a past paper</span></div>
+      <p class="watch"><strong>Watch:</strong> he calls the |C| ≥ 2 clause "the mistake we made last time" — misreading it sinks the question. The core tests <em>subsets</em>; the grand coalition being fine doesn't rescue it.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">D3</span> Shapley value — the taxi-sharing problem <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Three riders share a taxi. Alone they'd pay 6, 12 and 42. A shared ride costs the maximum of its members' fares. How should the 42 be split?</p>
+      <div class="given"><span class="lbl">Coalition costs (cost = max of members)</span>c(1)=6 · c(2)=12 · c(3)=42<br>c(1,2)=12 · c(1,3)=42 · c(2,3)=42 · c(1,2,3)=42</div>
+      <ol class="steps">
+        <li><strong>Marginal contribution</strong> of player i joining C is c(C ∪ {i}) − c(C). Tabulate for all 3! = <strong>6 orderings</strong>.</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>order</th><th>player 1</th><th>player 2</th><th>player 3</th></tr>
+        <tr><td>1, 2, 3</td><td>6</td><td>12−6 = 6</td><td>42−12 = 30</td></tr>
+        <tr><td>1, 3, 2</td><td>6</td><td>42−42 = 0</td><td>42−6 = 36</td></tr>
+        <tr><td>2, 1, 3</td><td>12−12 = 0</td><td>12</td><td>42−12 = 30</td></tr>
+        <tr><td>2, 3, 1</td><td>42−42 = 0</td><td>12</td><td>42−12 = 30</td></tr>
+        <tr><td>3, 1, 2</td><td>42−42 = 0</td><td>0</td><td>42</td></tr>
+        <tr><td>3, 2, 1</td><td>0</td><td>42−42 = 0</td><td>42</td></tr>
+        <tr><td><strong>column sum</strong></td><td><strong>12</strong></td><td><strong>30</strong></td><td><strong>210</strong></td></tr>
+        <tr><td><strong>÷ 6</strong></td><td><strong>2</strong></td><td><strong>5</strong></td><td><strong>35</strong></td></tr>
+      </table></div>
+      <ol class="steps" start="2">
+        <li><strong>Imputation?</strong> 2 + 5 + 35 = 42 ✓ efficient. In cost form IR means each pays less than alone: 2 &lt; 6, 5 &lt; 12, 35 &lt; 42 ✓.</li>
+        <li><strong>Core?</strong> {1,2} pay 7 together against a standalone 12; {1,3} pay 37 against 42; {2,3} pay 40 against 42. All stable.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span><strong>φ = (2, 5, 35)</strong> — an imputation, and in the core. <span class="fname">file …P D(6).vtt @ 1:29:01</span></div>
+      <p class="watch"><strong>Watch:</strong> sum the <strong>columns</strong>, not the rows. He corrects a student who gets 240 instead of 210 for player 3.</p>
+      <p class="watch"><strong>Don't generalise:</strong> a Shapley value landing in the core is a property of <em>this</em> cost function, not a theorem. Shapley is fair by four axioms — efficiency, dummy, symmetry, additivity — not "100% fair".</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">D4</span> Weighted voting — Shapley value as a power index <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Three shareholders hold 45%, 45% and 10%. A resolution passes on a simple majority. What is each one's voting power?</p>
+      <ol class="steps">
+        <li><strong>Winning coalitions:</strong> {1,2} = 90 ✓, {1,3} = 55 ✓, {2,3} = 55 ✓, {1,2,3} = 100 ✓. No individual wins alone.</li>
+        <li><strong>Pivotal player:</strong> in each ordering, the one whose arrival first pushes the running total past 50%.</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>order</th><th>running total</th><th>pivot</th></tr>
+        <tr><td>1, 2, 3</td><td>45 → 90</td><td>player 2</td></tr>
+        <tr><td>1, 3, 2</td><td>45 → 55</td><td>player 3</td></tr>
+        <tr><td>2, 1, 3</td><td>45 → 90</td><td>player 1</td></tr>
+        <tr><td>2, 3, 1</td><td>45 → 55</td><td>player 3</td></tr>
+        <tr><td>3, 1, 2</td><td>10 → 55</td><td>player 1</td></tr>
+        <tr><td>3, 2, 1</td><td>10 → 55</td><td>player 2</td></tr>
+        <tr><td><strong>pivot count</strong></td><td></td><td><strong>2 / 2 / 2</strong></td></tr>
+      </table></div>
+      <div class="ansline"><span class="k">answer</span><strong>33.3% each.</strong> The 10% shareholder holds exactly as much power as either 45% holder. <span class="fname">file …P D(6).vtt @ 2:01:02</span></div>
+      <p class="watch">Same Shapley machinery as D3 with a 0/1 characteristic function — v(C) = 1 if the coalition clears the quota, else 0.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">D5</span> Condorcet paradox — the pairwise table <span class="prov stated">stated</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>Three agents rank three destinations. Agent 1: A &gt; B &gt; C. Agent 2: B &gt; C &gt; A. Agent 3: C &gt; A &gt; B. Is there a Condorcet winner?</p>
+      <ol class="steps">
+        <li>A <strong>Condorcet winner</strong> beats every other alternative in a head-to-head majority. Run all three pairings.</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>pairing</th><th>agent 1</th><th>agent 2</th><th>agent 3</th><th>result</th></tr>
+        <tr><td>A vs B</td><td>A</td><td>B</td><td>A</td><td><strong>A wins 2–1</strong></td></tr>
+        <tr><td>B vs C</td><td>B</td><td>B</td><td>C</td><td><strong>B wins 2–1</strong></td></tr>
+        <tr><td>C vs A</td><td>A</td><td>C</td><td>C</td><td><strong>C wins 2–1</strong></td></tr>
+      </table></div>
+      <div class="ansline"><span class="k">answer</span>A &gt; B, B &gt; C, but C &gt; A — a <strong>cycle</strong>. <strong>No Condorcet winner</strong>, so the outcome depends entirely on the order pairs are voted in: agenda manipulation. <span class="fname">file …P D(7).vtt @ 0:54:02</span></div>
+      <p class="watch"><strong>Why it matters:</strong> individual preferences are all transitive; the <em>group</em> preference is not. That is the result Arrow's theorem generalises — for three or more alternatives no ranked method escapes every such pathology. With two options a stable rule does exist.</p>
+    </div></div>
+
+    <div class="solution"><button class="sol-toggle"><span class="sol-badge">D6</span> Plurality vs Borda vs instant runoff <span class="prov recon">reconstructed</span> <span class="chev">›</span></button><div class="sol-body">
+      <p>10 student representatives rank Goa, Mysore and Ooty. First preferences come out <strong>Goa 4, Mysore 3, Ooty 3</strong>. Does the method change the winner?</p>
+      <div class="given"><span class="lbl">Ballots — a set consistent with his 4/3/3 tally, supplied so the methods can be run</span>
+        4 voters&nbsp;&nbsp;Goa &gt; Ooty &gt; Mysore<br>3 voters&nbsp;&nbsp;Mysore &gt; Ooty &gt; Goa<br>3 voters&nbsp;&nbsp;Ooty &gt; Mysore &gt; Goa</div>
+      <ol class="steps">
+        <li><strong>Plurality</strong> — first preferences only: Goa 4, Mysore 3, Ooty 3 ⇒ <strong>Goa wins</strong>. But 6 of 10 ranked it last. That gap is the spoiler effect.</li>
+        <li><strong>Borda</strong> — with M = 3, award 2 for first, 1 for second, 0 for third:</li>
+      </ol>
+      <div class="tbl-wrap"><table class="compact">
+        <tr><th>option</th><th>2-pt places</th><th>1-pt places</th><th>0-pt places</th><th>total</th></tr>
+        <tr><td>Goa</td><td>4 × 2 = 8</td><td>0</td><td>6</td><td>8</td></tr>
+        <tr><td>Mysore</td><td>3 × 2 = 6</td><td>3 × 1 = 3</td><td>4</td><td>9</td></tr>
+        <tr><td>Ooty</td><td>3 × 2 = 6</td><td>7 × 1 = 7</td><td>0</td><td><strong>13</strong></td></tr>
+      </table></div>
+      <ol class="steps" start="3">
+        <li><strong>Instant runoff</strong> — nobody has 6+ first places. Eliminate a lowest-placed option (Mysore and Ooty tie at 3; break toward Mysore) and redistribute its 3 ballots to their next choice, Ooty ⇒ Ooty 6, Goa 4 ⇒ <strong>Ooty wins</strong>.</li>
+        <li><strong>Condorcet check:</strong> Mysore beats Goa 6–4, Ooty beats Goa 6–4, Ooty beats Mysore 7–3 ⇒ <strong>Ooty is the Condorcet winner</strong>.</li>
+      </ol>
+      <div class="ansline"><span class="k">answer</span>Plurality elects <strong>Goa</strong>; Borda, instant runoff and the Condorcet test all elect <strong>Ooty</strong> — on identical ballots. Plurality finds "the option with the most fans"; Borda finds "the option most acceptable overall". <span class="fname">file …P D(7).vtt @ 0:38:04 — tallies stated, ballots not</span></div>
+      <p class="watch"><strong>Only the 4/3/3 tally is his.</strong> He never puts the individual ballots on the board, so the table above is a consistent reconstruction — use it to practise the mechanics, not as his answer key.</p>
+      <p class="watch"><strong>Each method's flaw:</strong> plurality → spoiler effect. Borda → tactical misreporting, burying a rival's favourite last. IRV → depends on elimination order, and ties need a tie-break rule.</p>
+    </div></div>
+  </section>
+
+  <div class="box warning"><div class="box-title">Two things to check against your slides</div>
+    <strong>P(M|A) / P(M|¬A)</strong> on the burglary–alarm network — the working here uses 0.70 / 0.01, the values the deck follows everywhere else and the ones that make 0.284 come out. And <strong>P(F | ¬L, ¬D)</strong> in the fever CPT, never audible in the recording; his stated P(fever) = 0.46 implies roughly 0.05–0.06.</div>
+
+  <div class="pager">
+    <a class="card" href="numericals.html"><div class="dir">‹ Numericals</div><div class="ttl">Numericals Masterclass — by type</div></a>
+    <a class="card next" href="ec3.html"><div class="dir">Next ›</div><div class="ttl">EC3 briefing</div></a>
+  </div>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>
