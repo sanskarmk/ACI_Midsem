@@ -68,7 +68,11 @@
               <div class="dropdown-menu cols-2">${sessLinks}</div></div>
             <div class="dropdown"><a href="papers.html" data-p="papers">Papers</a>
               <div class="dropdown-menu"><a href="ec3.html"><b>EC3 briefing ★</b></a><a href="papers.html">All papers ▸</a>${paperLinks}</div></div>
-            <a href="practice.html" data-p="practice">Practice</a>
+            <div class="dropdown"><a href="practice.html" data-p="practice">Practice</a>
+              <div class="dropdown-menu">
+                <a href="practice.html"><b>Question bank — all 16 sessions</b></a>
+                <a href="ec3-mock.html">EC3 scope &amp; mock paper ★</a>
+              </div></div>
             <div class="dropdown"><a href="numericals.html" data-p="numericals">Numericals</a>
               <div class="dropdown-menu">
                 <a href="numericals.html"><b>Masterclass — by type</b></a>
